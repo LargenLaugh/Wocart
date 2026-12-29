@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { canScope, RequireAuth, useIdentity } from "@/features/auth/components/RequireAuth";
 import { DashboardPage } from "@/components/layout/page";
 import { Alert, Badge, Card, LinkButton, PageHeader, Switch } from "@/components/ui";
+import { pickLocalized } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/react";
 import { listBuiltInExtensions, switchExtensionTools, toolsChangedMeanwhile } from "@/features/apps/api";
 import { notify } from "@/lib/notify";
@@ -87,8 +88,8 @@ function Reach({ extension }: { extension: BuiltInExtension }) {
             <ul className="space-y-1.5">
               {extension.storefront.map(({ block, label, about }) => (
                 <li key={block}>
-                  <span className="font-medium">{label[locale]}</span>
-                  {about && <span className="block text-xs text-muted-foreground">{about[locale]}</span>}
+                  <span className="font-medium">{pickLocalized(label, locale)}</span>
+                  {about && <span className="block text-xs text-muted-foreground">{pickLocalized(about, locale)}</span>}
                 </li>
               ))}
             </ul>
@@ -156,7 +157,10 @@ function Agents({ extension, isAdmin, onChanged }: { extension: BuiltInExtension
   const [saving, setSaving] = useState(false);
   const toolsSwitch = extension.mcp;
   if (!toolsSwitch || extension.tools.length === 0) return null;
-  const permissionLabel = (permission: string) => extension.permissions.find((entry) => entry.permission === permission)?.label[locale];
+  const permissionLabel = (permission: string) => {
+    const entry = extension.permissions.find((item) => item.permission === permission);
+    return entry ? pickLocalized(entry.label, locale) : undefined;
+  };
 
   async function change(next: boolean, current: ExtensionToolsSwitch) {
     setSaving(true);
@@ -330,7 +334,7 @@ function ExtensionPage({ extensionKey }: { extensionKey: string }) {
         }
         subtitle={
           <>
-            {extension.about[locale]}
+            {pickLocalized(extension.about, locale)}
             <span className="mt-1 block text-xs">{t("built_in.publisher", { publisher: extension.publisher })}</span>
           </>
         }
@@ -339,7 +343,7 @@ function ExtensionPage({ extensionKey }: { extensionKey: string }) {
             <div className="flex flex-wrap gap-2">
               {links.map((link, index) => (
                 <LinkButton key={link.href} href={link.href} variant={index === 0 ? "primary" : "secondary"}>
-                  {t("built_in.open", { page: link.label[locale] })}
+                  {t("built_in.open", { page: pickLocalized(link.label, locale) })}
                 </LinkButton>
               ))}
             </div>
@@ -369,7 +373,7 @@ function ExtensionPage({ extensionKey }: { extensionKey: string }) {
             <ul className="divide-y divide-border border-t border-border">
               {extension.permissions.map(({ permission, label }) => (
                 <li key={permission} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3" data-permission={permission}>
-                  <span className="text-sm text-foreground">{label[locale]}</span>
+                  <span className="text-sm text-foreground">{pickLocalized(label, locale)}</span>
                   <Code>{permission}</Code>
                 </li>
               ))}

@@ -1,0 +1,59 @@
+{
+  "page_title": "配送表现",
+  "page_subtitle": "了解已发出包裹的最终结果，对比不同物流商和地区的表现。点击某家物流商或某个省份即可仅查看其包裹。",
+  "period": "发货时间范围",
+  "days_other": "{count} 天",
+  "compared_other": "与前 {count} 天相比",
+  "range_other": "最近 {count} 天内发出",
+  "carrier": "物流商",
+  "all_carriers": "全部物流商",
+  "wilaya": "省份",
+  "all_wilayas": "全部省份",
+  "no_wilaya": "无省份",
+  "driver": "自有配送员",
+  "stats": {
+    "sent": "已发包裹",
+    "on_the_way_other": "{count} 个仍在途中",
+    "success": "签收率",
+    "of_ended_other": "基于 {count} 个已完结包裹",
+    "returned": "已退回或退回中",
+    "returned_share": "占已完结包裹的 {rate}%",
+    "days": "平均派送天数",
+    "days_hint": "自发出后的平均耗时",
+    "none_ended": "暂无已完结包裹",
+    "delivered": "已签收",
+    "success_help": "在这段时间内发出且已签收或已退回的包裹中，成功签收所占的比例。正在退回途中的包裹计为已退回；仍在派送给客户途中的包裹不计入。",
+    "success_before": "前一周期为 {rate}%"
+  },
+  "table": {
+    "carriers": "物流商与配送员",
+    "wilayas": "省份",
+    "name": "名称",
+    "sent": "发出",
+    "success": "签收率",
+    "success_help": "在已签收或已退回的包裹中成功签收的比例。完结包裹满 {count} 个后显示。",
+    "days": "天数",
+    "days_help": "已签收包裹自发出至客户收到平均所用的天数。",
+    "delivered": "{parcels} 个已签收",
+    "returned": "{parcels} 个已退回",
+    "on_the_way": "{parcels} 个在途中",
+    "average_days": "平均 {days} 天",
+    "sort_by": "排序方式",
+    "sorts": {
+      "sent": "包裹最多",
+      "rate": "签收率最高",
+      "averageDays": "速度最快",
+      "name": "名称"
+    }
+  },
+  "empty_title": "这段时间内没有发出包裹",
+  "empty_description": "通过物流商或配送员发出订单后，包裹的配送结果会显示在这里。",
+  "chart": {
+    "subtitle": "按包裹发出日期统计",
+    "empty": "这段时间内没有符合条件的已发包裹",
+    "delivered": "已签收",
+    "returned": "已退回",
+    "on_the_way": "在途中",
+    "success": "签收率"
+  }
+}

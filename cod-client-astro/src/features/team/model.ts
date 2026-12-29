@@ -1,6 +1,7 @@
 import { SCOPE_CATEGORIES } from "../../../../cod-shared/rbac/scopes";
 import { EXTENSIONS, type BrowserExtension } from "@/extensions";
-import type { Locale } from "@/i18n/config";
+import { pickLocalized, type Locale } from "@/i18n/config";
+import { intlLocale } from "@/lib/store-time";
 import { isAppKey } from "../../../../cod-shared/apps/catalog";
 import type { TeamMember, TeamRole, TeamStatus } from "./types";
 
@@ -90,7 +91,7 @@ export function permissionGroups(team: Translate, apps: Translate, locale: Local
     .map(({ passport }) => ({
       key: `ext-${passport.key}`,
       title: passport.name,
-      permissions: Object.entries(passport.permissions).map(([action, label]) => ({ scope: `${passport.key}:${action}`, label: label[locale] })),
+      permissions: Object.entries(passport.permissions).map(([action, label]) => ({ scope: `${passport.key}:${action}`, label: pickLocalized(label, locale) })),
     }));
   return [...platform, ...added];
 }
@@ -118,8 +119,8 @@ export function teamErrorMessage(cause: unknown, t: (key: string) => string) {
   return t("error_generic");
 }
 
-export function formatTeamDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatTeamDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale)).format(date);
 }

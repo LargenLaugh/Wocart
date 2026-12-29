@@ -1,0 +1,103 @@
+{
+  "page_title": "导航菜单",
+  "page_subtitle": "网店展示的菜单——包括页眉、页脚及主题支持的其他菜单。各菜单的显示位置由主题决定。",
+  "list": {
+    "new_menu": "新建菜单",
+    "create": "创建菜单",
+    "created": "菜单已创建",
+    "items": "菜单项",
+    "item_count_other": "{count} 项",
+    "empty_title": "暂无导航菜单",
+    "empty_body": "创建一个菜单（例如用于页眉的“main-menu”和用于页脚的“footer”），然后在主题设置中选择各菜单的显示位置。"
+  },
+  "fields": {
+    "title": "名称",
+    "title_placeholder": "主菜单",
+    "handle": "标识",
+    "handle_hint": "供主题识别此菜单使用，仅支持小写字母、数字和连字符。",
+    "handle_invalid": "请使用小写字母、数字和连字符，且以字母或数字开头。"
+  },
+  "editor": {
+    "back": "全部菜单",
+    "save": "保存菜单",
+    "saved": "菜单已保存",
+    "delete": "删除菜单",
+    "deleted": "菜单已删除",
+    "delete_title": "删除此菜单？",
+    "delete_body": "“{title}”及其所有菜单项将被删除。展示该菜单的主题位置将不再显示菜单。",
+    "unsaved_title": "不保存并离开？",
+    "unsaved_body": "您对此菜单项所做的更改尚未保存。",
+    "leave": "离开",
+    "items_title": "菜单项",
+    "items_subtitle": "最多支持 {depth} 级层级。保存菜单后更改生效。",
+    "add_item": "添加菜单项",
+    "empty_title": "此菜单为空",
+    "empty_body": "添加顾客应在此处找到的链接。",
+    "details_title": "名称与标识",
+    "details_subtitle": "更改标识会导致主题中原本展示此菜单的位置不再显示它。",
+    "save_details": "保存名称与标识",
+    "unreachable_other": "{count} 个菜单项指向顾客不可见的内容（如已删除的商品或草稿页面），因此已在店铺中隐藏。"
+  },
+  "item": {
+    "add_title": "添加菜单项",
+    "edit_title": "编辑菜单项",
+    "add": "添加",
+    "apply": "应用",
+    "destination": "链接至",
+    "label": "显示文字",
+    "label_placeholder": "顾客看到的名称",
+    "label_required": "请输入显示文字，最多 100 个字符。",
+    "pick_required": "请选择此菜单项的跳转目标。",
+    "url": "链接地址",
+    "url_hint": "店铺内页面（/pages/faq）、网址（https://…），或邮箱与电话链接。",
+    "url_invalid": "此地址无法用作链接。",
+    "not_visible": "对顾客不可见",
+    "translate_title": "翻译“{label}”"
+  },
+  "pick": {
+    "collection": "商品合集",
+    "product": "商品",
+    "category": "商品分类",
+    "page": "店铺页面",
+    "landing": "落地页",
+    "placeholder": "按名称搜索…",
+    "empty": "无匹配项"
+  },
+  "destination": {
+    "home": "首页",
+    "catalog": "全部商品",
+    "search": "搜索",
+    "trackOrder": "订单查询",
+    "contact": "联系页面",
+    "category": "商品分类",
+    "collection": "商品合集",
+    "product": "商品",
+    "page": "店铺页面",
+    "landing": "落地页",
+    "url": "网址"
+  },
+  "status": {
+    "missing": "已删除",
+    "hidden": "不可见",
+    "unsaved": "未保存"
+  },
+  "actions": {
+    "translate": "翻译",
+    "edit": "编辑",
+    "add_child": "在此项下添加子项",
+    "up": "上移",
+    "down": "下移",
+    "indent": "设为上一项的子级",
+    "outdent": "上移一级",
+    "remove": "移除"
+  },
+  "errors": {
+    "load_failed": "无法加载导航菜单",
+    "generic": "出错了，请重试。",
+    "validation": "请检查名称和标识。",
+    "handle_taken": "已有其他菜单使用此标识。",
+    "not_found": "此菜单已不存在。",
+    "item_incomplete": "部分菜单项缺少显示文字或跳转目标。",
+    "over_limit": "每个菜单最多可包含 {max} 项。"
+  }
+}

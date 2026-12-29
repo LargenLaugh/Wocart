@@ -1,0 +1,134 @@
+{
+  "page_title": "优惠券",
+  "add_coupon": "创建优惠券",
+  "search_placeholder": "按优惠码搜索...",
+  "error_load": "无法加载优惠券",
+  "error_not_found": "未找到该优惠券",
+  "error_generic": "出错了，请重试。",
+  "error_code_taken": "已有其他优惠券使用此优惠码",
+  "error_invalid": {
+    "invalid_code": "优惠码需为 3 至 32 个拉丁字母、数字、- 或 _",
+    "invalid_value": "请输入 1 至 100 的折扣百分比，或至少 1 DA 的减免金额",
+    "max_discount_not_allowed": "仅百分比优惠券可设置最高减免金额",
+    "invalid_amount": "金额必须为至少 1 的整数",
+    "minimum_conflict": "最低消费金额与最低商品数量只能二选一",
+    "scope_empty": "请至少选择一个商品或商品合集",
+    "scope_mismatch": "请仅选择优惠券适用范围内的项目",
+    "audience_empty": "请至少选择一位客户或一个客户分组",
+    "audience_mismatch": "面向全体客户的优惠券不能指定具体客户",
+    "too_many_picks": "选择数量过多——请改用商品合集或客户分组",
+    "invalid_usage_limit": "使用次数上限必须为至少 1 的整数",
+    "schedule_ends_before_start": "结束时间必须晚于开始时间",
+    "unknown_product": "所选商品已不存在",
+    "unknown_collection": "所选商品合集已不存在",
+    "unknown_customer": "所选客户已不存在",
+    "unknown_group": "所选分组已不存在"
+  },
+  "table": {
+    "code": "优惠码",
+    "value": "折扣",
+    "scope": "适用范围",
+    "uses": "已用次数",
+    "state": "状态",
+    "discount_given": "已优惠"
+  },
+  "state": {
+    "live": "生效中",
+    "scheduled": "定时中",
+    "inactive": "已关闭",
+    "expired": "已过期",
+    "used_up": "已领完"
+  },
+  "kind": {
+    "percentage": "按百分比减免",
+    "fixed_amount": "固定金额减免",
+    "free_shipping": "免运费"
+  },
+  "value": {
+    "free_shipping": "免运费",
+    "fixed_amount": "立减 {amount}",
+    "percentage": "减免 {percent}%",
+    "percentage_capped": "减免 {percent}%（最高 {max}）"
+  },
+  "scope_label": {
+    "store": "全店通用",
+    "products_other": "{count} 件商品",
+    "collections_other": "{count} 个商品合集"
+  },
+  "uses_label": {
+    "unlimited": "{used} / ∞",
+    "limited": "{used} / {limit}"
+  },
+  "conditions": {
+    "selected": "指定客户",
+    "min_subtotal": "满 {amount}",
+    "min_items_other": "满 {count} 件",
+    "once_per_customer": "每位客户限用一次"
+  },
+  "empty_state": {
+    "title": "暂无优惠券",
+    "description": "创建顾客下单时可输入的优惠码：支持百分比折扣、固定金额立减或免运费，可限定全店、指定商品或合集，以及指定客户。",
+    "action": "创建首张优惠券"
+  },
+  "actions": {
+    "edit": "编辑",
+    "delete": "删除",
+    "activate": "开启",
+    "deactivate": "关闭"
+  },
+  "form": {
+    "title_add": "创建优惠券",
+    "title_edit": "编辑优惠券",
+    "code_label": "优惠码",
+    "code_hint": "顾客在下单时输入的代码。支持字母、数字、- 和 _，不区分大小写与空格。",
+    "code_generate": "自动生成",
+    "status_active": "启用",
+    "kind_label": "折扣类型",
+    "value_percent_label": "减免百分比",
+    "max_discount_label": "最高减免（DA，可选）",
+    "max_discount_hint": "单笔订单最多可节省的金额。",
+    "value_amount_label": "立减金额（DA）",
+    "value_amount_hint": "每笔订单仅抵扣一次，不超过适用商品的总价。",
+    "free_shipping_hint": "将订单运费减免为 0。",
+    "section_minimum": "最低门槛",
+    "minimum": {
+      "none": "无门槛",
+      "subtotal": "最低消费金额",
+      "quantity": "最低商品数量"
+    },
+    "minimum_subtotal_label": "最低消费金额（DA）",
+    "minimum_quantity_label": "最低商品数量",
+    "minimum_hint": "仅统计优惠券适用范围内的商品。",
+    "section_scope": "适用范围",
+    "scope": {
+      "store": "全店通用",
+      "products": "指定商品",
+      "collections": "指定商品合集"
+    },
+    "products_placeholder": "搜索并添加商品...",
+    "collections_placeholder": "搜索并添加商品合集...",
+    "offers_note": "已参与促销活动（阶梯定价、赠品、包邮）的商品不会再叠加优惠券折扣。",
+    "section_audience": "适用客户",
+    "audience": {
+      "everyone": "所有客户",
+      "selected": "指定客户"
+    },
+    "customers_label": "客户",
+    "customers_placeholder": "按姓名或电话搜索...",
+    "groups_label": "客户分组",
+    "groups_placeholder": "搜索分组...",
+    "audience_hint": "系统通过订单中的手机号识别客户。",
+    "picker_empty": "无匹配项",
+    "section_limits": "使用限制",
+    "usage_limit_label": "总使用次数（可选）",
+    "usage_limit_hint": "已取消订单会返还使用次数。",
+    "once_per_customer": "每位客户限用一次",
+    "section_schedule": "生效日期（可选）",
+    "starts_at_label": "开始时间",
+    "ends_at_label": "结束时间",
+    "usage_stats_other": "已用于 {count} 笔订单 · 共优惠 {amount}",
+    "success_add": "优惠券已创建",
+    "success_edit": "优惠券已更新",
+    "delete_confirm": "删除此优惠券？已使用过该优惠券的订单仍保留折扣。"
+  }
+}

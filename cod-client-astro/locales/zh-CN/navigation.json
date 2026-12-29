@@ -1,0 +1,131 @@
+{
+  "sidebar": {
+    "dashboard": "首页",
+    "orders": "订单",
+    "orders_abandoned": "弃单",
+    "customers": "客户",
+    "products": "商品",
+    "collections": "商品合集",
+    "categories": "商品分类",
+    "customer_groups": "客户分组",
+    "customer_tags": "客户标签",
+    "delivery": "配送",
+    "delivery_drivers": "配送员",
+    "delivery_companies": "物流商",
+    "delivery_shipping": "运费设置",
+    "team": "团队",
+    "settings": "设置",
+    "general": "主菜单",
+    "reviews": "评价",
+    "offers": "促销活动",
+    "coupons": "优惠券",
+    "media": "媒体库",
+    "landing_pages": "落地页",
+    "stock_management": "库存",
+    "mcp": "AI 助手",
+    "store_pages": "店铺页面",
+    "navigation_menus": "导航菜单",
+    "checkout_form": "下单表单",
+    "online_store": "在线商店",
+    "delivery_labels": "面单标签",
+    "delivery_results": "配送结果",
+    "integrations": "集成",
+    "apps": "应用",
+    "orders_spam": "垃圾订单",
+    "orders_team": "确认团队",
+    "costs": "成本",
+    "ads": "广告",
+    "activity": "操作日志"
+  },
+  "navbar": {
+    "search_placeholder": "搜索订单、客户、商品…"
+  },
+  "theme": {
+    "label": "外观",
+    "light": "浅色",
+    "dark": "深色",
+    "palette": "配色",
+    "palette_hint": "默认为黑白配色。在所有配色方案中，状态颜色均保持原有含义。",
+    "appearance_hint": "仅对当前设备生效。",
+    "palettes": {
+      "mono": "黑白",
+      "pastel": "柔和",
+      "ocean": "海洋",
+      "sage": "鼠尾草绿",
+      "lavender": "薰衣草紫",
+      "sand": "暖沙",
+      "custom": "自定义配色"
+    },
+    "sidebar": "侧边栏",
+    "sidebars": {
+      "dark": "深色",
+      "light": "浅色",
+      "colour": "彩色"
+    },
+    "custom_make": "自定义",
+    "custom_hint": "选择你的品牌色。后台会自动生成其余配色，并在浅色与深色模式下保持文字清晰易读。",
+    "custom_colour": "品牌色",
+    "custom_code": "颜色代码",
+    "custom_try": "随机试试",
+    "custom_remove": "移除自定义配色"
+  },
+  "menu": {
+    "open": "打开菜单",
+    "close": "关闭菜单",
+    "collapse_group": "折叠",
+    "expand_group": "展开"
+  },
+  "bell": {
+    "label": "通知",
+    "label_new": "通知，{count} 条新消息",
+    "order_created": "新订单",
+    "order_assigned": "有订单分配给你",
+    "order_callback": "已到预约回电时间",
+    "delivery_failed": "派送失败",
+    "parcel_returned": "包裹已退回店铺",
+    "review": "新评价",
+    "stock_low": "库存偏低",
+    "stock_out": "已缺货",
+    "stock_left": "剩余 {units} 件",
+    "abandoned_order": "弃单",
+    "close": "关闭",
+    "test": "测试通知",
+    "test_detail": "通知将按此样式显示。",
+    "empty": "暂无通知。店铺动态会显示在这里。",
+    "sound_on": "声音已开启",
+    "sound_off": "声音已关闭",
+    "settings": "通知设置",
+    "turn_on": "关闭后台后仍接收通知"
+  },
+  "account": {
+    "label": "你的账户",
+    "profile": "个人资料",
+    "notifications": "通知",
+    "sign_out": "退出登录"
+  },
+  "skip_to_content": "跳转到正文",
+  "language": {
+    "label": "语言",
+    "arabic": "العربية",
+    "english": "English",
+    "french": "Français",
+    "chinese": "简体中文"
+  },
+  "badge": {
+    "new": "新"
+  },
+  "search": {
+    "open": "搜索",
+    "close": "关闭搜索",
+    "results": "搜索结果",
+    "pages": "页面",
+    "see_all": "查看全部匹配项",
+    "searching": "正在搜索…",
+    "failed": "搜索无响应，请重新输入以重试。",
+    "nothing": "没有找到与“{typed}”匹配的内容。",
+    "count_other": "{count} 条结果",
+    "new_order": "新建订单",
+    "new_product": "新建商品",
+    "new_customer": "新建客户"
+  }
+}

@@ -72,7 +72,7 @@ function Twin({ twin, placedAt, locale }: { twin: PhoneTwin; placedAt: string; l
       </div>
       {twin.products.length > 0 && (
         <p className="truncate text-xs text-muted-foreground" title={twin.products.join(", ")}>
-          <bdi>{twin.products.join(locale === "ar" ? "، " : ", ")}</bdi>
+          <bdi>{twin.products.join(locale === "ar" ? "، " : locale === "zh-CN" ? "、" : ", ")}</bdi>
         </p>
       )}
     </li>

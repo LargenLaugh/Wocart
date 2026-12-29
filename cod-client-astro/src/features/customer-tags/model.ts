@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+import { intlLocale } from "@/lib/store-time";
 import type { CustomerTag, CustomerTagAssigned } from "./types";
 
 export type CustomerTagSortKey = "name" | "assignmentCount" | "createdAt";
@@ -65,8 +67,8 @@ export function customerTagErrorMessage(cause: unknown, t: (key: string) => stri
   return t("error_generic");
 }
 
-export function formatTagDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatTagDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale)).format(date);
 }

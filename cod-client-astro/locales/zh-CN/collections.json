@@ -1,0 +1,61 @@
+{
+  "page_title": "商品合集",
+  "page_subtitle": "手动挑选的商品列表——例如精选推荐、热销商品、新品上架等。主题会在您指定的位置展示每个合集。",
+  "list": {
+    "new_collection": "新建合集",
+    "create": "创建合集",
+    "created": "合集已创建",
+    "products": "商品",
+    "product_count_other": "{count} 件商品",
+    "empty_title": "暂无商品合集",
+    "empty_body": "创建合集后，可在此处或各商品页面向其添加商品。"
+  },
+  "fields": {
+    "title": "名称",
+    "title_placeholder": "热销商品",
+    "handle": "标识",
+    "handle_hint": "供主题识别此合集使用，仅支持小写字母、数字和连字符。",
+    "handle_invalid": "请使用小写字母、数字和连字符，且以字母或数字开头。",
+    "description": "描述"
+  },
+  "editor": {
+    "back": "全部商品合集",
+    "save": "保存合集",
+    "saved": "合集已保存",
+    "delete": "删除合集",
+    "deleted": "合集已删除",
+    "delete_title": "删除此合集？",
+    "delete_body": "“{title}”将被删除，但其中的商品仍保留在目录中。展示此合集的主题区块将显示为空。",
+    "unsaved_title": "不保存并离开？",
+    "unsaved_body": "您对此合集商品所做的更改尚未保存。",
+    "leave": "离开",
+    "products_title": "商品",
+    "products_subtitle": "按顾客浏览时的展示顺序排列，最多 {max} 件商品。",
+    "add_placeholder": "添加商品…",
+    "add_empty": "未找到匹配商品",
+    "empty_title": "此合集为空",
+    "empty_body": "请在此处添加商品，或在商品页面勾选此合集。",
+    "not_visible": "不可见",
+    "hidden_other": "{count} 件商品对顾客不可见（草稿或已在网店前台隐藏），因此不会在店铺中显示。",
+    "details_title": "名称与标识",
+    "details_subtitle": "更改标识会导致主题中原本展示此合集的位置不再显示它。",
+    "save_details": "保存名称与标识"
+  },
+  "actions": {
+    "up": "上移",
+    "down": "下移",
+    "remove": "从合集中移除"
+  },
+  "errors": {
+    "load_failed": "无法加载商品合集",
+    "generic": "出错了，请重试。",
+    "validation": "请检查名称、标识和商品。",
+    "handle_taken": "已有其他合集使用此标识。",
+    "not_found": "此合集已不存在。"
+  },
+  "product_card": {
+    "title": "商品合集",
+    "hint": "此商品所属的精选列表。主题会在您指定的位置展示每个列表。",
+    "empty": "暂无商品合集。请前往“商品 → 商品合集”创建。"
+  }
+}

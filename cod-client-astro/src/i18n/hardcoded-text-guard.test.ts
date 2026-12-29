@@ -82,7 +82,7 @@ describe("translations", () => {
     const untranslated: string[] = [];
     for (const file of readdirSync(join(LOCALES, "en")).filter((name) => name.endsWith(".json"))) {
       const en = flatten(JSON.parse(readFileSync(join(LOCALES, "en", file), "utf8")));
-      for (const lang of ["fr", "ar"] as const) {
+      for (const lang of ["fr", "ar", "zh-CN"] as const) {
         const other = flatten(JSON.parse(readFileSync(join(LOCALES, lang, file), "utf8")));
         for (const [key, value] of Object.entries(en)) {
           const words = (value.replace(/\{[^{}]*\}/g, "").match(WORDS) ?? []).length;

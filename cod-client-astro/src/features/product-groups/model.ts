@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+import { intlLocale } from "@/lib/store-time";
 import type { ProductCategory, ProductCategoryFormValues, ProductGroupInput } from "./types";
 
 export type ProductGroupSortKey = "name" | "productsCount" | "createdAt";
@@ -86,8 +88,8 @@ export function toSlug(name: string) {
   return name.toLocaleLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
 }
 
-export function formatGroupDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatGroupDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, { year: "numeric", month: "long", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale), { year: "numeric", month: "long", day: "numeric" }).format(date);
 }

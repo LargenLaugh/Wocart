@@ -8,7 +8,7 @@ import { APP_STATUSES } from "../../../cod-shared/queries/apps";
 const ROOT = join(import.meta.dirname, "../..");
 const SRC = join(ROOT, "src");
 const LOCALES = join(ROOT, "locales");
-const LANGS = ["en", "ar", "fr"] as const;
+const LANGS = ["en", "ar", "fr", "zh-CN"] as const;
 const NAMESPACES = [
   "orders", "auth", "common", "navigation", "dashboard", "customers",
   "customer-groups", "customer-tags", "reviews", "products", "product-groups",
@@ -129,8 +129,8 @@ describe("i18n dictionaries", () => {
     expect(missing).toEqual([]);
   });
 
-  it("keeps ar and fr dictionaries identical in shape to en (no silent fallback)", () => {
-    for (const lang of ["ar", "fr"] as const) {
+  it("keeps ar, fr and zh-CN dictionaries identical in shape to en (no silent fallback)", () => {
+    for (const lang of ["ar", "fr", "zh-CN"] as const) {
       const drift: string[] = [];
       for (const ns of NAMESPACES) {
         const en = new Set(Object.keys(enFlat[ns]).map((key) => (PLURAL_FORM.test(key) ? `${pluralBase(key)}_other` : key)));

@@ -29,6 +29,7 @@ export function AccountMenu({ align = "end" }: { align?: "start" | "end" }) {
     ar: tN("language.arabic"),
     en: tN("language.english"),
     fr: tN("language.french"),
+    "zh-CN": tN("language.chinese"),
   };
 
   async function signOut() {

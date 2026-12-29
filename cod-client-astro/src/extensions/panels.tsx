@@ -7,6 +7,7 @@
 import { lazy, Suspense, useMemo } from "react";
 import { Alert, Card, ErrorBoundary, Skeleton } from "@/components/ui";
 import { canScope, useIdentity } from "@/features/auth/components/RequireAuth";
+import { pickLocalized } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/react";
 import { useActiveExtensions } from "./active";
 import { EXTENSIONS, type BrowserPanel, type PanelPlace } from "./index";
@@ -18,7 +19,7 @@ function Panel({ extension, name, panel, id }: { extension: string; name: string
   const Body = useMemo(() => lazy(panel.load), [panel]);
   return (
     <div data-extension-panel={extension}>
-      <Card title={panel.title[locale]} subtitle={t("built_in.panel_by", { name })}>
+      <Card title={pickLocalized(panel.title, locale)} subtitle={t("built_in.panel_by", { name })}>
         <ErrorBoundary key={id} fallback={<Alert tone="warning">{t("built_in.panel_failed", { name })}</Alert>}>
           <Suspense fallback={<Skeleton className="h-16 w-full" />}>
             <ExtensionProvider extension={extension}>

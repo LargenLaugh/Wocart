@@ -3,9 +3,21 @@ import type { Locale } from "@/i18n/config";
 import type { RuleMatch } from "../../../../../cod-shared/order-screening/rules";
 import { templateRuleName, type TemplateRuleKey } from "../../../../../cod-shared/order-screening/templates";
 
+const ZH_CN_TEMPLATE_RULES: Readonly<Record<TemplateRuleKey, string>> = {
+  good_customer: "已有签收记录的客户",
+  same_phone: "同一手机号多次下单",
+  same_ip: "同一网络大量下单",
+  burst: "短时间订单激增",
+  same_device: "同一设备多次下单",
+  many_numbers: "同一设备使用多个手机号",
+  fast_fill: "几秒内快速提交表单",
+  returner: "有过退回且从未签收",
+};
+
 /** A rule's name as the person reading it reads it: a template rule the merchant never renamed is shown in their language. */
 export function ruleName(rule: { name: string; templateRule?: TemplateRuleKey | null }, locale: Locale): string {
-  return rule.templateRule ? templateRuleName(rule.templateRule, locale) : rule.name;
+  if (!rule.templateRule) return rule.name;
+  return locale === "zh-CN" ? ZH_CN_TEMPLATE_RULES[rule.templateRule] : templateRuleName(rule.templateRule, locale);
 }
 
 /** "A, B and C" in the reader's language. */

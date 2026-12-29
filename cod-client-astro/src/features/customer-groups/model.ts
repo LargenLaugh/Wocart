@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+import { intlLocale } from "@/lib/store-time";
 import type { CustomerGroup, CustomerGroupMember } from "./types";
 
 export type CustomerGroupSortKey = "name" | "memberCount" | "createdAt";
@@ -65,8 +67,8 @@ export function customerGroupErrorMessage(cause: unknown, t: (key: string) => st
   return t("error_generic");
 }
 
-export function formatGroupDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatGroupDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale)).format(date);
 }

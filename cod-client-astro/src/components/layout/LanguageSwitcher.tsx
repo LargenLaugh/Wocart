@@ -10,6 +10,7 @@ export default function LanguageSwitcher({ locale, inverted = false }: { locale?
     ar: t("language.arabic"),
     en: t("language.english"),
     fr: t("language.french"),
+    "zh-CN": t("language.chinese"),
   };
 
   return (

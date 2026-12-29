@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { History } from "lucide-react";
 import { useLocale, useT } from "@/i18n/react";
+import { intlLocale } from "@/lib/store-time";
 import { getStockHistory } from "@/features/products/api";
 import type {
   StockMovement,
@@ -49,7 +50,7 @@ function MovementRow({ movement }: { movement: StockMovement }) {
       <div className="flex items-center justify-between text-[11px] text-muted-foreground/70">
         <span>{movement.createdByName}</span>
         <time dateTime={movement.createdAt}>
-          {new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, { dateStyle: "medium", timeStyle: "short" }).format(new Date(movement.createdAt))}
+          {new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(new Date(movement.createdAt))}
         </time>
       </div>
     </div>

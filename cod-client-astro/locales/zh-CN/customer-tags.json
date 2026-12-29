@@ -1,0 +1,51 @@
+{
+  "page_title": "客户标签",
+  "search_placeholder": "搜索标签…",
+  "new_tag": "新建标签",
+  "create_tag": "创建标签",
+  "success_deleted": "标签已删除",
+  "error_delete_failed": "删除标签失败",
+  "error_load": "无法加载客户标签",
+  "error_not_found": "未找到该客户标签",
+  "error_generic": "操作出错，请重试。",
+  "error_tag_has_assignments": "无法删除仍已分配给客户的标签",
+  "error_duplicate_name": "已存在同名标签",
+  "actions": {
+    "view": "查看",
+    "edit": "编辑",
+    "delete": "删除"
+  },
+  "empty_state": {
+    "title": "暂无标签",
+    "description": "创建标签，根据特定条件快速标记和筛选客户。",
+    "action": "添加第一个标签"
+  },
+  "table": {
+    "name": "名称",
+    "customers": "客户",
+    "created": "创建时间"
+  },
+  "detail": {
+    "customers": "客户",
+    "no_customers": "暂无客户使用此标签",
+    "add_customer": "添加客户",
+    "remove_customer": "移除标签",
+    "customer_added": "已为客户添加标签",
+    "customer_removed": "已从客户移除标签",
+    "search_add": "搜索客户…",
+    "no_available": "暂无可添加的客户",
+    "search_customers": "搜索客户…"
+  },
+  "form": {
+    "title_add": "添加标签",
+    "title_edit": "编辑标签",
+    "name_label": "标签名称",
+    "name_placeholder": "例如：VIP、退货客户、批发…",
+    "color_label": "颜色",
+    "cancel": "取消",
+    "success_add": "标签已创建",
+    "success_edit": "标签已更新",
+    "error_required": "请填写所有必填项"
+  },
+  "count_other": "{count} 个标签"
+}

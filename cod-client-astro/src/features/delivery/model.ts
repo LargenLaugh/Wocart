@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+import { intlLocale } from "@/lib/store-time";
 import { ZR_MAPPABLE_MEANINGS } from "../../../../cod-shared/carriers/providers";
 import { RETRYABLE_RESULTS } from "../../../../cod-shared/inbound/results";
 import { ERROR_CODES } from "../../../../cod-shared/errors/codes";
@@ -137,23 +139,23 @@ export function driverErrorMessage(cause: unknown, t: (key: string) => string) {
   return t("error_generic");
 }
 
-export function formatDeliveryMoney(amount: number | null | undefined, locale: "ar" | "en" | "fr") {
+export function formatDeliveryMoney(amount: number | null | undefined, locale: Locale) {
   if (amount == null) return "-";
-  return `${new Intl.NumberFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`).format(amount)} DA`;
+  return `${new Intl.NumberFormat(intlLocale(locale)).format(amount)} DA`;
 }
 
 /** A price range as one amount when it holds one price, as "min–max DA" otherwise; "-" when there is none. */
-export function formatPriceRange(range: PriceRange | null, locale: "ar" | "en" | "fr") {
+export function formatPriceRange(range: PriceRange | null, locale: Locale) {
   if (!range) return "-";
   if (range.min === range.max) return formatDeliveryMoney(range.min, locale);
-  const number = new Intl.NumberFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`);
+  const number = new Intl.NumberFormat(intlLocale(locale));
   return `${number.format(range.min)}–${number.format(range.max)} DA`;
 }
 
-export function formatDeliveryDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatDeliveryDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale)).format(date);
 }
 
 export function parseDeliveryCompanyRoute(pathname: string): DeliveryCompanyRoute {

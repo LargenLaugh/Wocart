@@ -8,7 +8,7 @@ const words = (locale: string) => JSON.parse(readFileSync(resolve(import.meta.di
 const at = (tree: unknown, path: string) => path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], tree);
 
 describe("the events' names", () => {
-  it.each(["en", "fr", "ar"])("name every Event Type, and every subject a webhook can take whole, in %s", (locale) => {
+  it.each(["en", "fr", "ar", "zh-CN"])("name every Event Type, and every subject a webhook can take whole, in %s", (locale) => {
     const named = words(locale);
     for (const type of EVENT_TYPES) expect(typeof at(named, `types.${type}`), type).toBe("string");
     for (const subject of SUBJECTS) expect(typeof at(named, `webhook.every_${subject}`), subject).toBe("string");

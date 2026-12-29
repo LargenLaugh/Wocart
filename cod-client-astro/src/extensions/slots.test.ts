@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { NotebookPen, Package } from "lucide-react";
-import { LOCALES } from "@/i18n/config";
+import { LOCALES, extensionLocale, pickLocalized } from "@/i18n/config";
 import { EXTENSION_LANGUAGES, defineExtension } from "../../../cod-shared/extensions/passport";
 import { EXTENSIONS } from "./index";
 import { extensionsIntegration, lucideIconName, type ScreenGuard } from "./integration";
@@ -51,8 +51,10 @@ describe("the dashboard's extensions", () => {
     expect(EXTENSIONS).toEqual([]);
   });
 
-  it("are labelled in exactly the dashboard's languages", () => {
-    expect([...EXTENSION_LANGUAGES].sort()).toEqual([...LOCALES].sort());
+  it("are labelled in the core extension languages and fall back cleanly for extra dashboard locales", () => {
+    for (const language of EXTENSION_LANGUAGES) expect(LOCALES).toContain(language);
+    for (const locale of LOCALES) expect(EXTENSION_LANGUAGES).toContain(extensionLocale(locale));
+    expect(pickLocalized(words("Reports"), "zh-CN")).toBe("Reports");
   });
 });
 

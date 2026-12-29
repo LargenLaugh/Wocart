@@ -1,4 +1,6 @@
+import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
+import { intlLocale } from "@/lib/store-time";
 import { MODERATION_STATUSES, REVIEW_SOURCES } from "../../../../cod-shared/reviews/model";
 import type { Review, ReviewMedia, ReviewSource, ReviewStatus } from "./types";
 
@@ -64,10 +66,10 @@ export function reviewErrorMessage(cause: unknown, t: Translate) {
   }
 }
 
-export function formatReviewDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatReviewDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "long",
     day: "numeric",

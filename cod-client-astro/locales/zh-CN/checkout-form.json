@@ -1,0 +1,80 @@
+{
+  "page_title": "下单表单",
+  "page_subtitle": "选择网店前台要求顾客填写的信息，并添加您自己的自定义问题。",
+  "cache_notice": "更改可能需要几分钟才能显示在访客已加载过的商品页面上。",
+  "save": "保存更改",
+  "saved_toast": "下单表单已更新",
+  "reset": "放弃更改",
+  "state": {
+    "required": "必填",
+    "optional": "选填",
+    "hidden": "隐藏"
+  },
+  "fields": {
+    "section_title": "客户信息",
+    "section_subtitle": "下单表单向每位顾客收集的信息。",
+    "locked_note": "始终必填",
+    "customerName": "姓名",
+    "customerName_why": "物流商需要收件人姓名以派送包裹。",
+    "phone": "手机号",
+    "phone_why": "用于确认订单，并在客户下次下单时识别其身份。",
+    "wilaya": "省份",
+    "wilaya_why": "用于确定运费。",
+    "commune": "市镇",
+    "commune_why": "用于确定运费及物流商派送目的地。",
+    "address": "详细地址",
+    "address_hint": "仅在送货上门时要求填写。无法关闭——物流商需要地址才能派送。",
+    "notes": "订单备注",
+    "notes_hint": "隐藏此项可缩短结账流程，但顾客将无法填写配送说明。",
+    "email": "电子邮箱",
+    "email_hint": "保存在订单中。如果您开始销售虚拟商品，此项将自动变为必填。"
+  },
+  "delivery": {
+    "section_title": "配送方式",
+    "section_subtitle": "顾客可见的配送选项，至少需保留一项开启。",
+    "home": "送货上门",
+    "stop_desk": "物流商自提点自提",
+    "last_one_hint": "请至少保留一项配送方式开启——否则表单无法接收任何订单。"
+  },
+  "custom": {
+    "section_title": "自定义问题",
+    "section_subtitle": "最多可添加 {max} 个附加问题，显示在配送信息之后。",
+    "add": "添加问题",
+    "empty": "暂无附加问题。",
+    "label": "问题标题",
+    "label_placeholder": "例如：期望送货时间",
+    "type": "回答类型",
+    "type_text": "简短文本",
+    "type_textarea": "长文本",
+    "type_number": "数字",
+    "type_select": "下拉单选",
+    "required": "设为必填",
+    "options": "选项",
+    "option_placeholder": "选项内容",
+    "add_option": "添加选项",
+    "remove_option": "移除选项",
+    "remove": "移除问题",
+    "move_up": "上移",
+    "move_down": "下移",
+    "answers_note": "客户填写的答案将显示在后台订单详情中，绝不会发送给物流商。",
+    "limit_reached": "已达到最多 {max} 个问题的上限。",
+    "empty_hint": "当标准字段无法满足需求时，可在此添加自定义问题。",
+    "question_n": "问题 {n}"
+  },
+  "errors": {
+    "load_failed": "无法加载下单表单设置。",
+    "save_failed": "无法保存下单表单。",
+    "no_delivery_option": "请至少保留一项配送方式开启——否则无人能够下单。",
+    "label_required": "请为每个问题填写标题。",
+    "label_too_long": "问题标题过长。",
+    "duplicate_label": "两个问题不能使用相同标题。",
+    "options_required": "下拉选择问题至少需要一个选项。",
+    "duplicate_options": "各选项内容必须互不相同。",
+    "too_many_options": "单个问题的选项过多。",
+    "too_many_fields": "问题数量过多。"
+  },
+  "status": {
+    "saved": "所有更改已保存",
+    "unsaved": "有未保存的更改"
+  }
+}

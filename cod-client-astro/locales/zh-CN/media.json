@@ -1,0 +1,97 @@
+{
+  "title": "媒体库",
+  "subtitle": "店铺中的所有图片。可以在任意位置重复使用，或删除不再需要的图片。",
+  "folders_label": "文件夹",
+  "folders": {
+    "all": "全部",
+    "products": "商品与店铺",
+    "landing": "落地页"
+  },
+  "upload": "上传图片",
+  "load_more": "加载更多",
+  "load_failed": "无法加载你的图片。",
+  "empty_title": "暂无图片",
+  "empty_description": "你在商品、分类和页面中上传的图片会显示在这里。支持 JPG、PNG、WebP 或 GIF，最大 {mb} MB。",
+  "open_image": "打开图片：{image}",
+  "choose_image": "选择图片：{image}",
+  "in_use": "使用中",
+  "selected_other": "已选择 {count} 张图片",
+  "delete": {
+    "title_other": "删除这 {count} 张图片？",
+    "description": "此操作无法撤销。店铺仍在显示的图片将被保留。",
+    "done_other": "已删除 {count} 张图片",
+    "in_use_other": "仍有 {count} 张图片正在店铺中使用，请先从使用位置移除。"
+  },
+  "details": {
+    "title": "图片",
+    "added": "添加时间",
+    "size": "像素尺寸",
+    "copy_link": "复制链接",
+    "open": "查看原图",
+    "in_use": "你的店铺正在显示此图片。请先从上方所列位置移除后再删除。",
+    "name": "名称",
+    "name_example": "给这张图片起个名字",
+    "renamed": "名称已保存",
+    "folder": "文件夹"
+  },
+  "picker": {
+    "open": "从媒体库选择",
+    "title": "选择图片",
+    "title_several": "选择多张图片",
+    "taken": "添加时间",
+    "use": "使用此图片",
+    "add_none": "添加图片",
+    "add_other": "添加 {count} 张图片"
+  },
+  "search": {
+    "placeholder": "按名称搜索",
+    "none_title": "未找到图片",
+    "none_description": "请尝试其他关键词：图片名称，或使用该图片的商品名称。"
+  },
+  "folder": {
+    "new": "新建文件夹",
+    "create": "创建文件夹",
+    "name": "文件夹名称",
+    "name_example": "夏季系列",
+    "rename": "重命名文件夹",
+    "delete": "删除文件夹",
+    "actions": "文件夹 {folder} 的操作选项",
+    "delete_title": "删除文件夹“{folder}”？",
+    "delete_description": "其中的图片会被保留，你可以在“全部”中找到它们。",
+    "deleted": "文件夹已删除",
+    "empty_title": "此文件夹为空",
+    "empty_description": "在这里上传图片，或从其他文件夹移动图片进来。",
+    "name_taken": "已存在同名文件夹。",
+    "limit": "文件夹数量已达 100 个上限，请先删除一个后再新建。",
+    "gone": "此文件夹已不存在。"
+  },
+  "move": {
+    "to": "移动到",
+    "out": "移出此文件夹",
+    "create": "新建并移入",
+    "done_other": "已将 {count} 张图片移至“{folder}”",
+    "out_done_other": "已将 {count} 张图片移出文件夹"
+  },
+  "used": {
+    "title": "使用位置",
+    "nowhere": "店铺中暂未使用此图片。",
+    "failed": "无法检查此图片的使用位置。",
+    "more": "以及其他位置。"
+  },
+  "places": {
+    "product": "商品",
+    "category": "分类",
+    "landingPage": "落地页",
+    "page": "店铺页面",
+    "logo": "店铺徽标",
+    "shareImage": "店铺分享封面图",
+    "whatsapp": "WhatsApp 按钮",
+    "member": "团队成员",
+    "review": "客户评价",
+    "theme": "店铺设计",
+    "themeDraft": "设计草稿",
+    "themeVersion": "店铺设计历史版本",
+    "extension": "扩展",
+    "other": "店铺的其他文本"
+  }
+}

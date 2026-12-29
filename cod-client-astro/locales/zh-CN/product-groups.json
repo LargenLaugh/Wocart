@@ -1,0 +1,61 @@
+{
+  "page_title": "商品分类",
+  "add_group": "添加分类",
+  "search_placeholder": "搜索分类...",
+  "success_deleted": "分类已删除",
+  "error_load": "无法加载商品分类",
+  "error_not_found": "未找到该商品分类",
+  "error_generic": "出错了，请重试。",
+  "table": {
+    "name": "名称",
+    "parent": "上级分类",
+    "products": "商品",
+    "status": "状态",
+    "created_at": "创建时间"
+  },
+  "actions": {
+    "edit": "编辑",
+    "delete": "删除"
+  },
+  "empty_state": {
+    "title": "暂无分类",
+    "description": "创建分类以归纳整理商品，便于更好地管理目录。",
+    "action": "添加首个分类"
+  },
+  "form": {
+    "title_add": "添加分类",
+    "title_edit": "编辑分类",
+    "name_label": "名称（英语）",
+    "name_ar_label": "名称（阿拉伯语）",
+    "name_placeholder": "例如：服装",
+    "name_ar_placeholder": "مثال: ملابس",
+    "slug_label": "链接别名",
+    "description_label": "描述",
+    "description_ar_label": "描述（阿拉伯语）",
+    "parent_label": "上级分类",
+    "parent_placeholder": "无（顶级分类）",
+    "image_label": "分类图片",
+    "image_help": "上传一张代表此分类的店铺展示图片",
+    "section_image": "图片",
+    "section_seo": "SEO 设置",
+    "meta_title_label": "SEO 标题",
+    "meta_title_placeholder": "用于搜索引擎的标题",
+    "meta_title_help": "建议：50-60 个字符",
+    "meta_description_label": "SEO 描述",
+    "meta_description_placeholder": "用于搜索结果的简短描述",
+    "meta_description_help": "建议：150-160 个字符",
+    "meta_keywords_label": "SEO 关键词",
+    "meta_keywords_placeholder": "关键词1，关键词2，关键词3",
+    "meta_keywords_help": "用于搜索引擎的关键词，用逗号分隔",
+    "active_label": "启用",
+    "error_name_required": "名称为必填项",
+    "error_save_failed": "保存失败",
+    "cancel": "取消",
+    "success_add": "分类已创建",
+    "success_edit": "分类已更新",
+    "delete_confirm": "删除此分类？其中的商品将变为未分类。",
+    "cannot_delete": "无法删除包含商品的分类",
+    "section_details": "详细信息"
+  },
+  "count_other": "{count} 个分类"
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayText, formatMonth, formatStoreDay, monthDays, monthText, shiftMonth, storeDay, storeMonth } from "./store-time";
+import { dayText, formatMonth, formatStoreDay, intlLocale, monthDays, monthText, shiftMonth, storeDay, storeMonth } from "./store-time";
 
 describe("store days, in Algeria's time", () => {
   it("turns at 23:00 UTC", () => {
@@ -17,8 +17,11 @@ describe("store days, in Algeria's time", () => {
   });
 
   it("names its days and months as the merchant reads them, whatever the browser's time zone", () => {
+    expect(intlLocale("zh-CN")).toBe("zh-CN");
     expect(formatStoreDay("2026-11-01", "en")).toBe("Nov 1, 2026");
+    expect(formatStoreDay("2026-11-01", "zh-CN")).toBe("2026年11月1日");
     expect(formatMonth("2026-11", "fr")).toBe("novembre 2026");
+    expect(formatMonth("2026-11", "zh-CN")).toBe("2026年11月");
     expect(formatMonth("2027-01", "en")).toBe("January 2027");
   });
 });

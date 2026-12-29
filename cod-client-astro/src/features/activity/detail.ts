@@ -40,7 +40,7 @@ export function keptOf(log: Pick<ActivityLog, "metadata">): Kept {
 }
 
 const joined = (parts: ReadonlyArray<string | null>, between = " · ") => parts.filter(Boolean).join(between) || null;
-export const listed = (parts: readonly string[], locale: Locale) => [...new Set(parts)].join(locale === "ar" ? "، " : ", ");
+export const listed = (parts: readonly string[], locale: Locale) => [...new Set(parts)].join(locale === "ar" ? "، " : locale === "zh-CN" ? "、" : ", ");
 
 /** A code in the reader's words; the code itself when there are none. */
 function said(t: Translate, path: string, code: string): string {

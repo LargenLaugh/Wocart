@@ -19,6 +19,7 @@ import {
   Tabs,
 } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/react";
+import { intlLocale } from "@/lib/store-time";
 import { SCOPES } from "../../../../../cod-shared/rbac/scopes";
 import {
   getCustomer,
@@ -155,7 +156,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
             </span>
             {" · "}
             {t("profile.customer_since")}{" "}
-            {new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, { dateStyle: "medium" }).format(new Date(customer.createdAt))}
+            {new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" }).format(new Date(customer.createdAt))}
           </>
         }
         media={

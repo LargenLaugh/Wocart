@@ -58,7 +58,7 @@ describe("the orders' file", () => {
     expect(read(products!, 3)).toMatchObject({ Order: "ORD-2", Product: "Sac", Variant: null, SKU: null });
   });
 
-  it.each(["en", "fr", "ar"] as const)("is all in %s, its sheets named as Excel allows", (locale) => {
+  it.each(["en", "fr", "ar", "zh-CN"] as const)("is all in %s, its sheets named as Excel allows", (locale) => {
     const sheets = orderSheets([order()], wordsIn(locale));
     for (const { name, cells } of sheets) {
       expect(name).toMatch(/^[^[\]:*?/\\]{1,31}$/);

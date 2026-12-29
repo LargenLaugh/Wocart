@@ -1,6 +1,15 @@
-export const LOCALES = ["ar", "en", "fr"] as const;
+export const LOCALES = ["ar", "en", "fr", "zh-CN"] as const;
 export type Locale = (typeof LOCALES)[number];
+export type ExtensionLocale = "ar" | "en" | "fr";
 export const DEFAULT_LOCALE: Locale = "ar";
+
+export function extensionLocale(locale: Locale): ExtensionLocale {
+  return locale === "ar" || locale === "en" || locale === "fr" ? locale : "en";
+}
+
+export function pickLocalized(text: Readonly<Partial<Record<string, string>>>, locale: Locale): string {
+  return text[locale] ?? text.en ?? text.fr ?? text.ar ?? "";
+}
 
 const STORAGE_KEY = "locale"; // same key the legacy dashboard used
 

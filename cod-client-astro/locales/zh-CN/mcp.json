@@ -1,0 +1,53 @@
+{
+  "page_title": "AI 助手",
+  "page_subtitle": "将 Claude、ChatGPT 等 AI 助手连接到你的工作区。",
+  "tabs": {
+    "connect": "连接",
+    "mine": "我的连接",
+    "team": "团队"
+  },
+  "url_card": {
+    "label": "你的 MCP URL",
+    "hint": "将此 URL 粘贴到 Claude Desktop、Claude.ai 或 ChatGPT 中，即可将 AI 助手连接到你的工作区。",
+    "copy": "复制",
+    "copied": "已复制"
+  },
+  "my_connections": {
+    "title": "我的连接",
+    "empty_title": "尚未连接任何 AI 助手",
+    "empty_description": "当你将 MCP URL 粘贴到 AI 应用后，连接记录会显示在这里。",
+    "active": "已启用",
+    "inactive": "未启用",
+    "connected_at": "连接于 {date}",
+    "last_used": "上次使用：{when}",
+    "never_used": "尚未使用",
+    "scope_count_other": "{count} 项权限",
+    "show_permissions": "显示权限",
+    "hide_permissions": "隐藏权限",
+    "revoke": "撤销访问",
+    "revoke_confirm_title": "撤销访问？",
+    "revoke_confirm_description": "{app} 将被断开连接，在你重新授权之前无法调用你的工作区。",
+    "revoke_cancel": "取消",
+    "revoke_confirm": "确认撤销",
+    "revoke_success": "访问权限已撤销。",
+    "revoke_error": "无法撤销访问权限，请重试。"
+  },
+  "team_connections": {
+    "title": "团队连接",
+    "description": "仅管理员可见，用于查看所有团队成员的 AI 助手连接。",
+    "column_member": "团队成员",
+    "column_app": "应用",
+    "column_status": "状态",
+    "column_last_used": "上次使用",
+    "column_action": "操作",
+    "empty_title": "暂无团队连接",
+    "empty_description": "团队成员开始连接 AI 助手后，相关记录会显示在这里。",
+    "revoke": "撤销"
+  },
+  "help": {
+    "title": "这是什么？",
+    "paragraph_1": "MCP（模型上下文协议）允许 AI 助手安全地访问你的工作区。你可以通过细粒度权限精确控制它们的操作范围。",
+    "paragraph_2": "当 AI 助手尝试执行敏感操作（如删除客户或创建付款记录）时，会先在 AI 应用内请求你确认，确认后才会执行。",
+    "paragraph_3": "你可以随时撤销访问，助手将立即失去所有权限。"
+  }
+}

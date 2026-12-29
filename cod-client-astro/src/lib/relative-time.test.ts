@@ -20,6 +20,12 @@ describe("relativeTime", () => {
     expect(relativeTime(ago(5 * 24 * 60 * MIN), "en", NOW)).toBe("5 days ago");
   });
 
+  it("speaks Simplified Chinese, including dates past a month", () => {
+    expect(relativeTime(ago(3 * MIN), "zh-CN", NOW)).toBe("3分钟前");
+    expect(relativeTime(ago(24 * 60 * MIN), "zh-CN", NOW)).toBe("昨天");
+    expect(relativeTime(ago(60 * 24 * 60 * MIN), "zh-CN", NOW)).toMatch(/2026/);
+  });
+
   it("is a calendar date past a month, with Latin digits", () => {
     const text = relativeTime(ago(60 * 24 * 60 * MIN), "ar", NOW);
     expect(text).toMatch(/2026/);

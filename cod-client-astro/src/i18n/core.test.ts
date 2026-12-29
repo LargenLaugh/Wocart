@@ -64,6 +64,14 @@ describe("makeT — plurals and placeholders", () => {
     expect(makeT({}, en, "fr")("reviews.total", { count: 3 })).toBe("3 reviews");
   });
 
+  it("uses _zero when present and _other for all non-zero counts in zh-CN", () => {
+    const zh = { total_zero: "暂无评价", total_other: "{count} 条评价" };
+    expect(makeT(zh, en, "zh-CN")("total", { count: 0 })).toBe("暂无评价");
+    expect(makeT(zh, en, "zh-CN")("total", { count: 1 })).toBe("1 条评价");
+    expect(makeT(zh, en, "zh-CN")("total", { count: 2 })).toBe("2 条评价");
+    expect(makeT(zh, en, "zh-CN")("total", { count: 1500 })).toBe("1,500 条评价");
+  });
+
   it("fills every placeholder and keeps unknown ones visible", () => {
     expect(makeT({}, en, "en")("greet", { name: "Amel" })).toBe("Amel, Amel!");
     expect(makeT({}, { x: "{a} {b}" }, "en")("x", { a: "1" })).toBe("1 {b}");

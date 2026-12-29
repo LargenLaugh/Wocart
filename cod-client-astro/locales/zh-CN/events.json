@@ -1,0 +1,228 @@
+{
+  "card": {
+    "title": "已发送至集成",
+    "subtitle": "该订单发生的变更及其通知给集成的内容，保留 90 天。",
+    "none": "尚未发送任何事件。",
+    "deliveries": "接收方",
+    "no_deliveries": "目前没有集成接收此事件。",
+    "load_error": "无法加载业务事件。",
+    "manage": "管理集成"
+  },
+  "types": {
+    "order": {
+      "created": "已下单",
+      "updated": "订单已编辑",
+      "confirmed": "订单已确认",
+      "unreachable": "客户无法接通",
+      "preparing": "备货中",
+      "ready": "待发货",
+      "cancelled": "订单已取消",
+      "line_returned": "商品当场拒收",
+      "deleted": "订单已删除",
+      "assigned": "已分配给团队成员",
+      "unassigned": "已从成员收回",
+      "callback_scheduled": "已预约回电",
+      "callback_cleared": "已取消回电提醒",
+      "callback_due": "回电时间已到",
+      "paid": "已在线付款",
+      "refunded": "已记录退款"
+    },
+    "shipment": {
+      "handed_off": "已交付配送",
+      "out_for_delivery": "派送中",
+      "delivery_failed": "派送尝试失败",
+      "delivered": "已签收",
+      "return_started": "已开始退回",
+      "returned": "已退回",
+      "cancelled": "配送已取消",
+      "voided": "交运已撤销"
+    },
+    "review": {
+      "submitted": "新评价"
+    },
+    "stock": {
+      "low": "库存偏低"
+    },
+    "checkout": {
+      "abandoned": "弃单"
+    }
+  },
+  "actor": {
+    "agent": "{name} 的 AI 助手",
+    "shopper": "客户",
+    "system": "系统自动"
+  },
+  "origin": {
+    "dashboard": "来自后台",
+    "api": "通过 API",
+    "agent": "通过 AI 助手",
+    "storefront": "来自网店前台",
+    "carrier_webhook": "由物流商推送",
+    "carrier_sync": "来自物流商跟踪",
+    "schedule": "按计划执行"
+  },
+  "byline": "{who}，{through}",
+  "states": {
+    "due": "投递中",
+    "delivered": "已送达",
+    "skipped": "已跳过",
+    "dead": "已放弃"
+  },
+  "kinds": {
+    "meta_capi": "Meta 转化事件",
+    "webhook": "Webhook",
+    "telegram": "Telegram"
+  },
+  "integrations": {
+    "title": "集成",
+    "subtitle": "查看哪些工具接收店铺的业务事件，以及每次投递的结果。",
+    "none": "目前还没有集成接收您店铺的业务事件。",
+    "load_error": "无法加载集成列表。",
+    "add_webhook": "添加 Webhook",
+    "limit": "每个店铺最多可添加 {max} 个 Webhook。请先删除一个后再添加。"
+  },
+  "status": {
+    "active": "启用",
+    "failing": "自 {since} 起持续失败",
+    "stopped_by_merchant": "已停止",
+    "stopped_failing": "已停止：连续 3 天所有投递均失败",
+    "stopped_gone": "已停止：接口返回资源已移除（HTTP 410）",
+    "stopped_bot_blocked": "已停止：Telegram 聊天已屏蔽机器人",
+    "stopped_not_connected": "已停止：尚未连接任何 Telegram 聊天"
+  },
+  "counts": {
+    "due_other": "{count} 条投递中",
+    "dead_other": "{count} 条已放弃"
+  },
+  "actions": {
+    "stop": "停止",
+    "start": "启动",
+    "deliveries": "投递记录",
+    "only_dead": "仅看已放弃",
+    "all": "全部",
+    "load_more": "显示更多",
+    "retry": "重试",
+    "replay": "重新投递…",
+    "test": "发送测试事件",
+    "edit": "编辑",
+    "more": "{name} 的更多操作",
+    "rotate": "更换签名密钥",
+    "delete": "删除",
+    "switch": "{name} 接收事件"
+  },
+  "stop_confirm": {
+    "title": "确认停止“{name}”？",
+    "body": "停止期间将不会接收任何事件，等待中的投递也会被跳过。重新启动后，可通过“重新投递”补发遗漏的事件。",
+    "confirm": "停止"
+  },
+  "deliveries": {
+    "none": "暂无投递记录。",
+    "event": "事件 #{sequence}",
+    "attempts_other": "已尝试 {count} 次",
+    "title": "发送至 {name} 的投递记录"
+  },
+  "replay": {
+    "title": "重新投递事件",
+    "body": "此范围内 {name} 订阅的每条事件都将重新投递，并重置重试次数。事件按发生顺序编号。",
+    "from": "起始事件 #",
+    "to": "结束事件 #",
+    "submit": "重新投递",
+    "done_other": "{count} 条投递已在队列中等待发送。",
+    "not_whole": "请输入从 1 开始的整数事件编号。",
+    "reversed": "起始事件编号必须小于或等于结束事件编号。",
+    "too_long": "每次最多重新投递 1,000 条事件。"
+  },
+  "retry": {
+    "done": "该投递已重新加入发送队列。"
+  },
+  "errors": {
+    "consumer_disabled": "请先启动该集成。",
+    "already_due": "该投递已在发送队列中。",
+    "generic": "操作未成功，请重试。",
+    "built_in": "该集成由其自身的设置页管理。",
+    "limit_reached": "店铺的 Webhook 数量已达上限。请先删除一个。",
+    "not_found": "该集成已不存在，请刷新页面。",
+    "invalid": "请检查填写内容后重试。"
+  },
+  "webhook": {
+    "create_title": "添加 Webhook",
+    "create_body": "您的自有系统可接收店铺的业务事件：每条事件都会以 JSON 格式 POST 至您的接口地址，并附带签名以便验证其来自您的店铺。",
+    "edit_title": "编辑 {name}",
+    "name": "名称",
+    "name_placeholder": "订单系统",
+    "url": "接口 URL",
+    "url_hint": "您服务器上的公网 https 地址。",
+    "events": "接收的事件",
+    "every_event": "所有事件（包括后续新增的事件）",
+    "every_order": "所有订单事件（包括后续新增的事件）",
+    "every_shipment": "所有配送事件（包括后续新增的事件）",
+    "every_review": "所有评价事件（包括后续新增的事件）",
+    "every_stock": "所有库存事件（包括后续新增的事件）",
+    "every_checkout": "所有弃单事件（包括后续新增的事件）",
+    "no_events": "请至少选择一个事件。",
+    "name_missing": "请输入名称。",
+    "create_submit": "添加 Webhook",
+    "save": "保存",
+    "saved": "Webhook 已保存。",
+    "deleted": "Webhook 已删除。",
+    "previous_until": "旧密钥将于 {time} 停止签名。",
+    "url_problem": {
+      "invalid": "请输入完整地址，以 https:// 开头",
+      "too_long": "该地址过长。",
+      "not_https": "请使用 https:// 开头的地址。",
+      "credentials": "请移除地址中的用户名和密码：每次请求都会通过签名进行验证。",
+      "private_host": "请使用公网地址，不能使用本地或内网地址。"
+    },
+    "secret_label": "签名密钥"
+  },
+  "secret": {
+    "created_title": "Webhook 已添加：请复制其签名密钥",
+    "rotated_title": "请复制新的签名密钥",
+    "body": "您的接口使用该密钥验证每条请求均来自您的店铺。它仅在此处显示一次，请妥善保存至服务器的密钥管理中。",
+    "rotated_body": "请将您的接口切换为新密钥。过渡期内旧密钥仍会同时用于签名以免请求被拒，旧密钥将于 {time} 停止生效。",
+    "copy": "复制",
+    "copied": "已复制",
+    "done": "我已保存"
+  },
+  "rotate_confirm": {
+    "title": "更换“{name}”的签名密钥？",
+    "body": "系统将生成一个新的密钥。在未来一天内，每次请求将同时使用新旧密钥签名；之后将仅使用新密钥。",
+    "confirm": "更换密钥"
+  },
+  "delete_confirm": {
+    "title": "确认删除“{name}”？",
+    "body": "它将停止接收事件，且其投递历史将被删除。您店铺的业务事件本身会保留。",
+    "confirm": "删除"
+  },
+  "test": {
+    "title": "发送测试事件",
+    "body": "系统现在会向以下地址发送一条示例事件，签名方式与真实事件一致。其事件编号为 0，ID 以 test_ 开头，方便您的接口区分。",
+    "type": "事件",
+    "send": "发送",
+    "delivered": "已送达：您的接口在 {ms} 毫秒内返回了 HTTP {status}。",
+    "failed": "未送达：",
+    "answer": "接口响应"
+  },
+  "page": {
+    "subtitle": "在订单与配送发生变化的瞬间，将事件实时推送至您使用的工具。",
+    "empty_body": "每当订单或配送状态推进时，您的服务器将实时收到通知。",
+    "figures": {
+      "active": "启用",
+      "due": "投递中",
+      "dead": "已放弃"
+    },
+    "webhooks_title": "Webhook",
+    "webhooks_subtitle": "向您自己的系统推送所选的业务事件。",
+    "webhooks_none": "暂无 Webhook"
+  },
+  "api_key": {
+    "title": "店铺 API 密钥",
+    "subtitle": "供网店前台向 API 进行身份验证使用的只读密钥",
+    "label": "网店前台 API 密钥",
+    "copy": "复制",
+    "copied": "已复制！",
+    "reveal": "显示",
+    "hide": "隐藏",
+    "missing": "暂无可用 API 密钥。它将在您下次重新部署后显示在此处。"
+  }
+}

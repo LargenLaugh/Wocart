@@ -1,4 +1,6 @@
+import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
+import { intlLocale } from "@/lib/store-time";
 import type { Consequence } from "@/components/ui/confirm-dialog";
 import type { Product, ProductRemoval, ProductStatus, StockAlertItem, VariantOption, VariantOptionFormState } from "./types";
 import { SEO_TEXT } from "../../../../cod-shared/lib/seo";
@@ -233,8 +235,8 @@ export function calcMargin(price: string, cost: string) {
   return Math.round(((base - costValue) / base) * 100);
 }
 
-export function formatMoneyValue(amount: number, locale: "ar" | "en" | "fr", currency = "DA") {
-  return `${new Intl.NumberFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`).format(amount)} ${currency}`;
+export function formatMoneyValue(amount: number, locale: Locale, currency = "DA") {
+  return `${new Intl.NumberFormat(intlLocale(locale)).format(amount)} ${currency}`;
 }
 
 export function stockAlertTone(item: StockAlertItem): "out" | "low" | "ok" {
@@ -244,10 +246,10 @@ export function stockAlertTone(item: StockAlertItem): "out" | "low" | "ok" {
 }
 
 /** Compact row-sized date for the stock table — "15 Jan 2025". */
-export function formatStockDate(value: string, locale: "ar" | "en" | "fr") {
+export function formatStockDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (!value || Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, { year: "numeric", month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale), { year: "numeric", month: "short", day: "numeric" }).format(date);
 }
 
 export function apiVariantOptions(options: VariantOptionFormState[]): VariantOption[] {

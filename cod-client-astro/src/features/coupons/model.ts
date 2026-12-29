@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
 import { formatMoney } from "@/features/orders/model";
 import { fromLocalInput, toLocalInput } from "@/lib/datetime-local";
@@ -125,7 +126,7 @@ export function couponFormProblem(form: CouponFormValues): CouponProblem | null 
 }
 
 /** What the coupon gives, in a few words: "10% off (up to 1 500 DA)", "500 DA off", "Free delivery". */
-export function couponValueLabel(coupon: Pick<CouponSummary, "kind" | "value" | "maxDiscount">, t: Translate, locale: "ar" | "en" | "fr"): string {
+export function couponValueLabel(coupon: Pick<CouponSummary, "kind" | "value" | "maxDiscount">, t: Translate, locale: Locale): string {
   if (coupon.kind === "free_shipping") return t("value.free_shipping");
   if (coupon.kind === "fixed_amount") return t("value.fixed_amount", { amount: formatMoney(coupon.value, locale) });
   return coupon.maxDiscount === null
@@ -144,7 +145,7 @@ export function couponScopeLabel(coupon: Pick<CouponSummary, "scope" | "counts">
 export function couponConditionsLabel(
   coupon: Pick<CouponSummary, "audience" | "minSubtotal" | "minQuantity" | "oncePerCustomer">,
   t: Translate,
-  locale: "ar" | "en" | "fr",
+  locale: Locale,
 ): string | null {
   const parts = [
     coupon.audience === "selected" ? t("conditions.selected") : null,

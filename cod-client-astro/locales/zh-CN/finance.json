@@ -1,0 +1,216 @@
+{
+  "page_title": "成本",
+  "page_subtitle": "按月记录店铺运营支出：广告、包装、通话、房租等…",
+  "no_access": "您需要财务权限才能查看店铺成本。",
+  "load_error": "无法加载成本数据。",
+  "add": "添加成本",
+  "totals": {
+    "all": "全部成本",
+    "all_so_far": "截至目前总成本",
+    "left_out_other": "有 {count} 项成本未计入：请查看上方提示",
+    "ads": "广告支出",
+    "ads_hint": "TikTok、Google、达人推广等（已关注的 Meta 账户将直接从 Meta 统计）",
+    "running": "固定运营成本",
+    "running_hint": "房租、薪资、订阅费用等…",
+    "per_order": "单笔订单成本",
+    "per_order_hint": "包装、呼叫中心等…"
+  },
+  "compared": "与 {from} – {to} 相比",
+  "days": {
+    "total": "全部",
+    "ads": "广告",
+    "running": "运营",
+    "perOrder": "按订单",
+    "empty": "这段时间内无计入成本",
+    "caption": "{metric}，{period}"
+  },
+  "shares": {
+    "title": "资金去向",
+    "subtitle": "总计 {value}"
+  },
+  "months": {
+    "title": "按月统计",
+    "subtitle": "最近六个月，本月统计至今日",
+    "subtitle_past": "截至 {month} 的六个月",
+    "left_out": "{months}：因未设置汇率，部分成本未计入"
+  },
+  "missing": {
+    "USD": "自 {date} 起，以美元计价的成本未计入。请设置 1 $ 的实际成本以将其计入。",
+    "EUR": "自 {date} 起，以欧元计价的成本未计入。请设置 1 € 的实际成本以将其计入。",
+    "set_USD": "设置美元汇率",
+    "set_EUR": "设置欧元汇率"
+  },
+  "rates": {
+    "title": "美元与欧元的实际成本",
+    "help": "美元或欧元成本会按您设定的汇率折算为第纳尔：请填写您实际支付的汇率，而非银行牌价。新汇率自设定日期起生效，此前日期仍保留原汇率。",
+    "one_USD": "1 $",
+    "one_EUR": "1 €",
+    "since": "自 {date} 起",
+    "not_set": "未设置：该币种的成本将不予计入",
+    "not_set_unused": "尚未设置",
+    "set": "设置",
+    "change": "更改"
+  },
+  "list": {
+    "cost": "成本项",
+    "charged": "计费方式",
+    "amount": "金额",
+    "this_month": "本月",
+    "open": "打开",
+    "orders_other": "{count} 笔订单",
+    "left_out": "未计入：无汇率",
+    "product_gone": "{name}（已删除）",
+    "show_others_other": "显示其他月份的 {count} 项成本",
+    "edit_for": "编辑 {name}",
+    "see_for": "查看 {name}"
+  },
+  "when": {
+    "since": "自 {date} 起",
+    "until": "截至 {date}",
+    "starts": "开始于 {date}",
+    "stopped": "已于 {date} 停止",
+    "on": "于 {date}",
+    "between": "{from} 至 {to}"
+  },
+  "empty": {
+    "title": "暂无成本记录",
+    "body": "添加您在广告、包装、通话和房租等方面的支出。可以从以下预设开始：",
+    "body_read": "尚未添加任何成本记录。",
+    "month_title": "本月无成本记录",
+    "month_body": "{month} 没有任何计入的成本。"
+  },
+  "charge": {
+    "once": "一次性",
+    "daily": "每天",
+    "weekly": "每周",
+    "monthly": "每月",
+    "yearly": "每年",
+    "per_confirmed": "每笔已确认订单",
+    "per_shipped": "每笔已发货订单",
+    "per_delivered": "每笔已签收订单",
+    "per_returned": "每笔已退回订单"
+  },
+  "charge_help": {
+    "per_confirmed": "在订单首次确认当天计入。",
+    "per_shipped": "在包裹交给物流商或您自有配送员当天计入。",
+    "per_delivered": "在客户签收订单当天计入。",
+    "per_returned": "在包裹退回到您手中当天计入。"
+  },
+  "kinds": {
+    "once": "一次性",
+    "repeats": "周期性",
+    "per_order": "按订单"
+  },
+  "category": {
+    "ads": "广告",
+    "packaging": "包装",
+    "calls": "通话与确认",
+    "content": "内容与达人",
+    "salaries": "薪资",
+    "rent": "房租与账单",
+    "software": "应用与订阅",
+    "other": "其他"
+  },
+  "category_help": {
+    "salaries": "确认团队的报酬已在“团队 → 薪资结算”中统计。此处仅需添加确认团队以外的人员，如打包员或领固定薪资的配送员。",
+    "ads": "在“应用 → Meta”中关注的 Meta 广告账户数据直接从 Meta 统计：此处请仅录入 Wocart 无法自动读取的广告支出（TikTok、Google、达人推广等…），以免重复计算。"
+  },
+  "currency": {
+    "DZD": "DA",
+    "USD": "$",
+    "EUR": "€"
+  },
+  "presets": {
+    "tiktok_ads": "TikTok 广告",
+    "packaging": "包装",
+    "call_center": "呼叫中心",
+    "phone_credit": "话费充值",
+    "rent": "房租",
+    "salary": "薪资",
+    "subscription": "订阅服务",
+    "shoot": "图片或视频拍摄",
+    "influencer": "达人推广"
+  },
+  "sheet": {
+    "add_title": "添加成本",
+    "edit_title": "编辑成本",
+    "view_title": "成本详情",
+    "start_from": "从预设开始",
+    "name": "名称",
+    "name_placeholder": "夏季连衣裙 TikTok 广告",
+    "category": "分类",
+    "charged": "何时计费？",
+    "every": "周期频率",
+    "on_each": "触发时机",
+    "amount": "金额",
+    "amount_hint_once": "实际支付金额。",
+    "amount_hint_repeats": "每次支付金额。",
+    "amount_hint_per_order": "每笔订单的成本。",
+    "amount_since": "自 {date} 起生效。",
+    "currency": "币种",
+    "preview_month": "每月约 {amount}。",
+    "preview_dzd": "按当前汇率每月约 {amount}。",
+    "no_rate": "该币种尚未设置汇率：在设置汇率前，此项成本不会计入。",
+    "change_from": "此更改生效日期",
+    "change_from_hint": "此前的日期保留原成本金额。",
+    "paid_on": "支付日期",
+    "starts_on": "开始日期",
+    "stops_on": "停止日期",
+    "still_running": "持续进行中",
+    "applies_to": "适用范围",
+    "whole_store": "整个店铺",
+    "one_product": "单个商品",
+    "product_placeholder": "搜索商品",
+    "product_empty": "未找到商品",
+    "history": "历史记录",
+    "history_line": "{amount} · {charge} · {from} 至 {to}",
+    "stop": "今日停止",
+    "stop_title": "今天停止“{name}”？",
+    "stop_body": "该成本将统计至今天，此前月份的记录保持不变。",
+    "delete": "删除",
+    "delete_title": "确认删除“{name}”？",
+    "delete_body": "仅在录入错误时使用：该成本将从所有月份中移除。若要结束一项实际发生过的成本，请改用“停止”。",
+    "history_line_for": "{amount} · {charge} · {target} · {from} 至 {to}",
+    "history_for": "针对 {name}",
+    "history_store": "整个店铺",
+    "not_here": "无需在此录入：商品进货成本、配送费以及确认团队的报酬。系统已直接从您的商品、运单以及“团队 → 薪资结算”中自动记录。"
+  },
+  "rate_sheet": {
+    "title_USD": "1 $ 的实际成本是多少？",
+    "title_EUR": "1 € 的实际成本是多少？",
+    "amount": "折合第纳尔",
+    "amount_hint": "请填写实际购买汇率，而非银行牌价。",
+    "from": "生效日期",
+    "from_hint": "此前日期保留原有的汇率。",
+    "save": "保存汇率",
+    "history": "已设置的汇率",
+    "history_empty": "尚未设置汇率。",
+    "line": "自 {date} 起为 {amount}",
+    "remove": "移除",
+    "remove_title": "确认移除该汇率？",
+    "remove_body": "使用该汇率的日期将沿用上一条汇率；若无上一条汇率，则会暂不计入。"
+  },
+  "feedback": {
+    "added": "成本已添加",
+    "saved": "成本已保存",
+    "stopped": "成本已停止",
+    "deleted": "成本已删除",
+    "rate_saved": "汇率已保存",
+    "rate_removed": "汇率已移除"
+  },
+  "errors": {
+    "name": "请填写名称。",
+    "amount": "请输入大于零的金额，最多两位小数。",
+    "rate": "请输入大于零的第纳尔汇率。",
+    "stops_before": "停止日期不能早于开始日期。",
+    "product": "请选择商品。",
+    "has_history": "该成本此前有其他金额记录，无法改为一次性成本或从一次性成本改回。请改为新建一项成本。",
+    "dates": "日期设置无效：停止日期不能早于开始日期，且更改生效日期不能晚于今天，并需在成本有效期内。",
+    "product_gone": "该商品已不存在。",
+    "cost_gone": "该成本已不存在。",
+    "rate_gone": "该汇率已不存在。",
+    "generic": "操作未成功，请重试。",
+    "change_from": "请选择 {from} 至 {to} 之间的日期。",
+    "changed": "在此期间有人修改了该成本，因此未能保存。列表已更新，请重新打开后再试。"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "header": {
+    "title": "首页"
+  },
+  "to_do": {
+    "title": "今日待办",
+    "attention_other": "{count} 个订单需要处理",
+    "callbacks_other": "{count} 位客户待立即回访",
+    "to_confirm_other": "{count} 个订单等待致电确认",
+    "to_prepare_other": "{count} 个订单待备货",
+    "to_ship_other": "{count} 个订单待发货",
+    "stock_out_other": "{count} 件商品已缺货",
+    "stock_low_other": "{count} 件商品库存偏低",
+    "checkouts_other": "{count} 个弃单待跟进",
+    "reviews_other": "{count} 条评价待审核",
+    "clear": "当前没有待处理事项"
+  },
+  "stats": {
+    "delivery_success": "签收率",
+    "delivered_count_other": "已签收 {count}",
+    "returned_count_other": "已退回 {count}",
+    "help": "自开店以来所有已签收或已退回的包裹中，已签收所占的比例。运输中的包裹不计入。",
+    "none": "尚无已签收或已退回的包裹",
+    "see": "按物流商和省份查看"
+  },
+  "recent_orders": {
+    "title": "最近订单",
+    "new_order": "新建订单",
+    "view_all": "查看全部",
+    "empty": "暂无订单"
+  },
+  "queues": {
+    "title": "订单分布",
+    "subtitle": "按当前阶段统计所有订单",
+    "total_other": "{count} 个订单"
+  },
+  "performance": {
+    "order_value": "订单金额",
+    "orders": "订单数",
+    "average": "客单价",
+    "period": "时间范围",
+    "range_other": "最近 {count} 天",
+    "compared_other": "与前 {count} 天相比",
+    "caption": "{metric}，{range}",
+    "empty": "这段时间内没有订单",
+    "days_other": "{count} 天",
+    "parcels_delivered": "已签收包裹",
+    "came_back_other": "{count} 个已退回",
+    "cash": "回款",
+    "delivered": "已签收",
+    "returned": "已退回",
+    "empty_cash": "这段时间内没有回款"
+  },
+  "week": {
+    "title": "下单时段分布",
+    "help": "所选天数内的订单按星期和时段分布（阿尔及利亚时间）。方块颜色越深，订单越多。",
+    "busiest": "最繁忙时段",
+    "fewer": "较少",
+    "more": "较多"
+  },
+  "money": {
+    "title": "资金去向",
+    "help": "每笔金额按实际发生日期统计，不论下单日期。此数据并非净利润：未计入团队薪资，也未计入未设置价格的项目。",
+    "collected": "已签收包裹回款",
+    "share": "占回款 {value}%",
+    "goods": "已售商品",
+    "goods_unpriced_other": "{count} 件商品未设置成本价",
+    "delivery": "配送与退回费用",
+    "delivery_unpriced_other": "{count} 个包裹未设置运费",
+    "ads": "广告",
+    "costs": "其他成本",
+    "missing_rates": "在未设置汇率的日期，以 {currencies} 计价的支出暂未计入。",
+    "set_rates": "设置汇率",
+    "subtitle": "来自已签收包裹回款 {value}"
+  }
+}

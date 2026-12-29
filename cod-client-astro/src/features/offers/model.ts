@@ -1,4 +1,6 @@
+import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
+import { intlLocale } from "@/lib/store-time";
 import { OFFER_KINDS, tiersProblem, type PriceTier } from "../../../../cod-shared/offers/model";
 import { fromLocalInput } from "@/lib/datetime-local";
 import { formatMoney } from "@/features/orders/model";
@@ -53,7 +55,7 @@ export function paginateOffers(offers: Offer[], page: number, pageSize: number) 
   return offers.slice((safePage - 1) * safePageSize, safePage * safePageSize);
 }
 
-export function offerRuleLabel(offer: Pick<Offer, "discountType" | "triggerQuantity" | "rewardQuantity" | "tiers">, t: Translate, locale: "ar" | "en" | "fr") {
+export function offerRuleLabel(offer: Pick<Offer, "discountType" | "triggerQuantity" | "rewardQuantity" | "tiers">, t: Translate, locale: Locale) {
   if (offer.discountType === "quantity_price") {
     return offer.tiers.map((tier) => t("tier_rule", { quantity: tier.quantity, price: formatMoney(tier.price, locale) })).join(" · ");
   }
@@ -63,8 +65,8 @@ export function offerRuleLabel(offer: Pick<Offer, "discountType" | "triggerQuant
   return t("buy_x_get_y", { x: offer.triggerQuantity, y: offer.rewardQuantity });
 }
 
-export function offerScheduleLabel(offer: Pick<Offer, "startsAt" | "endsAt">, locale: "ar" | "en" | "fr", t: Translate): string | null {
-  const fmt = (value: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+export function offerScheduleLabel(offer: Pick<Offer, "startsAt" | "endsAt">, locale: Locale, t: Translate): string | null {
+  const fmt = (value: string) => new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
   if (offer.startsAt && offer.endsAt) return t("schedule_range", { from: fmt(offer.startsAt), to: fmt(offer.endsAt) });
   if (offer.startsAt) return t("schedule_from", { date: fmt(offer.startsAt) });
   if (offer.endsAt) return t("schedule_until", { date: fmt(offer.endsAt) });

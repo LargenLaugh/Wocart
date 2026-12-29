@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Alert, Badge, Button, Card, Field, Input, Select, SwitchField, Textarea, useConfirmDialog } from "@/components/ui";
+import { pickLocalized } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
 import { saveExtensionForm } from "@/features/apps/api";
@@ -8,8 +9,8 @@ import type { BuiltInExtension, ExtensionSetting } from "@/features/apps/types";
 
 function SettingInput({ setting, value, error, onChange }: { setting: ExtensionSetting; value: string | boolean; error?: string; onChange: (value: string | boolean) => void }) {
   const locale = useLocale();
-  const label = setting.label[locale];
-  const hint = setting.hint?.[locale];
+  const label = pickLocalized(setting.label, locale);
+  const hint = setting.hint ? pickLocalized(setting.hint, locale) : undefined;
   if (typeof value === "boolean")
     return (
       <div data-setting={setting.name}>
@@ -25,7 +26,7 @@ function SettingInput({ setting, value, error, onChange }: { setting: ExtensionS
           <Select value={value} onChange={(event) => onChange(event.target.value)}>
             {setting.options.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label[locale]}
+                {pickLocalized(option.label, locale)}
               </option>
             ))}
           </Select>
@@ -107,7 +108,7 @@ function SecretRow({ extension, secret, isAdmin, onSaved }: { extension: BuiltIn
   const [typing, setTyping] = useState(false);
   const [value, setValue] = useState("");
   const [saving, setSaving] = useState(false);
-  const label = secret.label[locale];
+  const label = pickLocalized(secret.label, locale);
   const editable = isAdmin && !secret.byServer;
   const open = editable && (typing || !secret.set);
 

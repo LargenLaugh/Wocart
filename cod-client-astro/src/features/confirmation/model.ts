@@ -4,7 +4,7 @@
  * quick callback times an agent picks from, and what a member's row warns.
  */
 
-import { shiftDay, storeDay } from "@/lib/store-time";
+import { intlLocale, shiftDay, storeDay } from "@/lib/store-time";
 import type { TeamMember } from "./types";
 
 const ALGERIA_OFFSET_MS = 3_600_000;
@@ -74,7 +74,7 @@ export function dayFromNow(at: string, now: Date = new Date()): "today" | "tomor
 
 /** An instant as Algeria's clock shows it: the time, or the date and time. */
 export function storeClock(at: string, locale: string, withDate = false): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: "Africa/Algiers",
     ...(withDate ? { weekday: "short", day: "numeric", month: "short" } : {}),
     hour: "2-digit",

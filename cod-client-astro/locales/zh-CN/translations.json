@@ -1,0 +1,60 @@
+{
+  "title": "翻译",
+  "subtitle": "编辑此文本在店铺其他语言中的内容。未翻译的字段将显示默认语言文本。",
+  "languages_label": "语言",
+  "no_languages": "你的店铺目前只有一种语言。请在“设置 → 语言”中添加更多语言后再进行翻译。",
+  "draft": "未发布",
+  "outdated": "已过期",
+  "source_empty": "（默认语言中为空：无可翻译内容）",
+  "falls_back": "未翻译：顾客将看到 {language} 文本",
+  "nothing_to_translate": "{language} 中为空，无需翻译：{fields}。",
+  "save": "保存翻译",
+  "saving": "正在保存…",
+  "saved": "翻译已保存",
+  "unsaved": "未保存",
+  "save_languages_other": "保存 {count} 种语言",
+  "save_error_language": "无法保存 {language} 翻译",
+  "error_load": "无法加载翻译",
+  "options_title": "规格选项",
+  "options_hint": "顾客会在商品页选择这些选项。每个选项值必须与其他选项值有所区分。",
+  "option_name": "选项名称",
+  "fields": {
+    "product": {
+      "name": "名称",
+      "description": "描述",
+      "metaTitle": "SEO 标题",
+      "metaDescription": "SEO 描述"
+    },
+    "category": {
+      "name": "名称",
+      "description": "描述",
+      "metaTitle": "SEO 标题",
+      "metaDescription": "SEO 描述"
+    },
+    "offer": {
+      "name": "促销活动名称"
+    },
+    "store": {
+      "metaTitle": "SEO 标题",
+      "metaDescription": "SEO 描述",
+      "currencySymbol": "货币符号"
+    },
+    "menuItem": {
+      "label": "菜单文字"
+    },
+    "collection": {
+      "title": "名称",
+      "description": "描述"
+    },
+    "whatsappWidget": {
+      "caption": "状态说明",
+      "welcomeMessage": "欢迎语",
+      "launcherLabel": "悬浮按钮文字",
+      "ctaLabel": "聊天按钮文字",
+      "prefillGeneral": "默认消息",
+      "prefillProduct": "商品页消息",
+      "thankYouButtonLabel": "感谢页按钮文字",
+      "prefillThankYou": "感谢页消息"
+    }
+  }
+}

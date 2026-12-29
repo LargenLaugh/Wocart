@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/api";
 import type { PushDeviceView, PushEvent } from "../../../../cod-shared/push/model";
 import type { Locale } from "@/i18n/config";
+import { isStoreLocale, type StoreLocale } from "../../../../cod-shared/i18n/locales";
 import type { BrowserSubscription } from "./browser";
 
 export type { PushDeviceView, PushEvent };
@@ -19,8 +20,10 @@ const at = (id: string) => `/${encodeURIComponent(id)}`;
 
 export const myDevices = () => call<MyDevices>("");
 
-export const registerDevice = ({ endpoint, keys }: BrowserSubscription, name: string, language: Locale, replaces?: string) =>
-  call<PushDeviceView>("", "POST", { endpoint, keys, name, language, replaces });
+export const registerDevice = ({ endpoint, keys }: BrowserSubscription, name: string, language: Locale, replaces?: string) => {
+  const pushLanguage: StoreLocale = isStoreLocale(language) ? language : "en";
+  return call<PushDeviceView>("", "POST", { endpoint, keys, name, language: pushLanguage, replaces });
+};
 
 export const chooseEvents = (id: string, events: PushEvent[]) => call<PushDeviceView>(`${at(id)}/events`, "PUT", { events });
 

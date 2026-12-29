@@ -44,7 +44,7 @@ export function CheckoutPanel({ checkout, members, canManage, canOrder, busy, on
   const basket = abandonedBasketView(checkout);
   const chat = recoveryChat(checkout, store);
   const contact = lastContact(checkout, t, locale);
-  const place = [communeLabel(checkout.communeId, checkout.communeName, locale), wilayaLabel(checkout.wilayaId, checkout.wilayaName, locale)].filter(Boolean).join(locale === "ar" ? "، " : ", ");
+  const place = [communeLabel(checkout.communeId, checkout.communeName, locale), wilayaLabel(checkout.wilayaId, checkout.wilayaName, locale)].filter(Boolean).join(locale === "ar" ? "، " : locale === "zh-CN" ? "、" : ", ");
   const open = canBecomeOrder(checkout);
   const noteChanged = note.trim() !== (checkout.note ?? "");
   const lines =

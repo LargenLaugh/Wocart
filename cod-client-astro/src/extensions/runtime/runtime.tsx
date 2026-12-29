@@ -8,7 +8,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { PowerOff } from "lucide-react";
 import { Alert, ConfirmDialogProvider, EmptyState, LinkButton } from "@/components/ui";
 import { canScope, RequireAuth, useIdentity } from "@/features/auth/components/RequireAuth";
-import type { Locale } from "@/i18n/config";
+import { extensionLocale, type ExtensionLocale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/react";
 import { apiFetch } from "@/lib/api";
 import { useActiveExtensions } from "../active";
@@ -17,7 +17,7 @@ import type { ExtensionFrame } from "../slots";
 export interface ExtensionRuntime {
   /** The extension's key, as its passport names it. */
   readonly key: string;
-  readonly locale: Locale;
+  readonly locale: ExtensionLocale;
   readonly dir: "rtl" | "ltr";
   /** Whether the member holds this permission (admins hold every one). */
   can(permission: string): boolean;
@@ -54,9 +54,10 @@ export const extensionApi = (key: string) => <T,>(path: string, init?: RequestIn
 export function ExtensionProvider({ extension, children }: { extension: string; children: ReactNode }) {
   const identity = useIdentity();
   const locale = useLocale();
+  const extLocale = extensionLocale(locale);
   const runtime = useMemo<ExtensionRuntime>(
-    () => ({ key: extension, locale, dir: locale === "ar" ? "rtl" : "ltr", can: (wanted) => canScope(identity, wanted), api: extensionApi(extension) }),
-    [extension, locale, identity],
+    () => ({ key: extension, locale: extLocale, dir: extLocale === "ar" ? "rtl" : "ltr", can: (wanted) => canScope(identity, wanted), api: extensionApi(extension) }),
+    [extension, extLocale, identity],
   );
   return (
     <ExtensionContext.Provider value={runtime}>

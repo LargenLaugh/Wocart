@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
 import { apart } from "@/lib/apart";
+import { intlLocale } from "@/lib/store-time";
 import { allowedTransitions } from "../../../../cod-shared/orders/lifecycle";
 import { ORDER_STAGES } from "../../../../cod-shared/orders/stage";
 import { SCOPE_FOR_KIND, scopeForShipmentAction } from "../../../../cod-shared/shipments/actions";
@@ -421,7 +422,7 @@ export function formatMoney(
   digits: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {},
 ): string {
   if (amount == null) return "-";
-  const number = new Intl.NumberFormat(locale === "ar" ? "ar-DZ" : `${locale}-DZ`, digits).format(amount);
+  const number = new Intl.NumberFormat(intlLocale(locale), digits).format(amount);
   return amount < 0 ? `${apart(number)} ${currency}` : `${number} ${currency}`;
 }
 

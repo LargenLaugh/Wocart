@@ -1,0 +1,60 @@
+{
+  "page_title": "客户分组",
+  "search_placeholder": "搜索分组…",
+  "new_group": "新建分组",
+  "create_group": "创建分组",
+  "success_deleted": "分组已删除",
+  "error_delete_failed": "删除分组失败",
+  "error_load": "无法加载客户分组",
+  "error_not_found": "未找到该客户分组",
+  "error_generic": "操作出错，请重试。",
+  "error_group_has_members": "无法删除仍有成员的分组",
+  "error_duplicate_name": "已存在同名分组",
+  "actions": {
+    "view": "查看",
+    "edit": "编辑",
+    "delete": "删除"
+  },
+  "empty_state": {
+    "title": "暂无分组",
+    "description": "创建分组，根据客户行为和偏好对客户群进行细分和管理。",
+    "action": "创建第一个分组"
+  },
+  "table": {
+    "name": "名称",
+    "description": "描述",
+    "members": "成员",
+    "created": "创建时间"
+  },
+  "detail": {
+    "members": "成员",
+    "no_members": "该分组暂无成员",
+    "add_member": "添加客户",
+    "remove_member": "移出分组",
+    "member_added": "已将客户加入分组",
+    "member_removed": "已将客户移出分组",
+    "search_add": "搜索客户…",
+    "no_available": "暂无可添加的客户",
+    "search_members": "搜索成员…"
+  },
+  "form": {
+    "title_add": "添加分组",
+    "title_edit": "编辑分组",
+    "name_label": "分组名称",
+    "name_placeholder": "例如：VIP、批发、不活跃…",
+    "description_label": "描述（选填）",
+    "description_placeholder": "简要描述该分组",
+    "color_label": "颜色",
+    "cancel": "取消",
+    "success_add": "分组已创建",
+    "success_edit": "分组已更新",
+    "error_required": "请填写所有必填项"
+  },
+  "tags": {
+    "label": "标签",
+    "placeholder": "添加标签…",
+    "add": "添加标签",
+    "empty": "暂无标签"
+  },
+  "count_other": "{count} 个分组"
+}

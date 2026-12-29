@@ -14,6 +14,7 @@ import { formatMoney } from "@/features/orders/model";
 import { useT } from "@/i18n/react";
 import type { CustomerOrderSummary } from "@/features/customers/types";
 import type { Locale } from "@/i18n/config";
+import { intlLocale } from "@/lib/store-time";
 
 interface CustomerOrdersCardProps {
   orders: CustomerOrderSummary[];
@@ -47,7 +48,7 @@ export function CustomerOrdersCard({ orders, locale }: CustomerOrdersCardProps) 
                   </a>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {new Intl.DateTimeFormat(
-                      locale === "ar" ? "ar-DZ" : `${locale}-DZ`,
+                      intlLocale(locale),
                       { dateStyle: "medium" },
                     ).format(new Date(order.createdAt))}
                   </p>
@@ -99,7 +100,7 @@ export function CustomerOrdersCard({ orders, locale }: CustomerOrdersCardProps) 
                     </TableCell>
                     <TableCell className="text-end text-xs text-muted-foreground">
                       {new Intl.DateTimeFormat(
-                        locale === "ar" ? "ar-DZ" : `${locale}-DZ`,
+                        intlLocale(locale),
                         { dateStyle: "medium" },
                       ).format(new Date(order.createdAt))}
                     </TableCell>

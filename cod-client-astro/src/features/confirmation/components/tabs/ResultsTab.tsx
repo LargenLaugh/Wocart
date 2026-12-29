@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Inbox, PackageCheck, Percent } from "lucide-react";
 import { useLocale, useT } from "@/i18n/react";
+import { intlLocale } from "@/lib/store-time";
 import { MemberAvatar } from "@/features/team/components/MemberAvatar";
 import { Card, CellEmpty, Pagination, RowTitle, Select, SortHeader, StatStrip, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSkeleton } from "@/components/ui";
 import { getTeamResults } from "@/features/confirmation/api";
@@ -37,7 +38,7 @@ export function ResultsTab({ version }: { version: number }) {
     };
   }, [period, version]);
 
-  const numbers = locale === "ar" ? "ar-DZ" : `${locale}-DZ`;
+  const numbers = intlLocale(locale);
   const number = (value: number) => new Intl.NumberFormat(numbers).format(value);
   const calls = (row: MemberResults) => {
     const average = callsBeforeCancel(row);

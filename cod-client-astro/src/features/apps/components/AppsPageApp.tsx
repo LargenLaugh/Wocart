@@ -3,6 +3,7 @@ import { Blocks, ChevronRight, LayoutGrid } from "lucide-react";
 import { canScope, RequireAuth, useIdentity } from "@/features/auth/components/RequireAuth";
 import { DashboardPage } from "@/components/layout/page";
 import { Alert, NewBadge, PageHeader, Tabs } from "@/components/ui";
+import { pickLocalized } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/react";
 import { listApps, listBuiltInExtensions } from "@/features/apps/api";
 import { appsByCategory, mayReadAnApp } from "@/features/apps/model";
@@ -139,7 +140,7 @@ function ExtensionsList({ extensions, failed, onRetry }: { extensions: BuiltInEx
                   <VerifiedBadge extension={extension} />
                   <span className="text-xs text-muted-foreground">{t("built_in.version", { version: extension.version, publisher: extension.publisher })}</span>
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-muted-foreground">{extension.about[locale]}</span>
+                <span className="mt-0.5 block truncate text-xs text-muted-foreground">{pickLocalized(extension.about, locale)}</span>
               </span>
               <span className="hidden shrink-0 sm:block">
                 <ExtensionSignals extension={extension} />

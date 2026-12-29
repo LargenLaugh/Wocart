@@ -14,7 +14,7 @@ const UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 
 /** The calendar locale per dashboard language: Algerian formats, Latin digits. */
-const DATE_LOCALES: Record<Locale, string> = { ar: "ar-DZ", fr: "fr-DZ", en: "en-GB" };
+const DATE_LOCALES: Record<Locale, string> = { ar: "ar-DZ", fr: "fr-DZ", en: "en-GB", "zh-CN": "zh-CN" };
 
 export function relativeTime(value: string | Date, locale: Locale, now: number = Date.now()): string {
   const then = new Date(value).getTime();

@@ -4,10 +4,11 @@ import "../styles/dashboard.css";
 import "../styles/tiptap-editor.scss";
 import { ClientRouter } from "astro:transitions";
 import { ToastHost } from "@/components/ui/ToastHost";
+import type { Locale } from "@/i18n/config";
 
 interface Props {
   title?: string;
-  lang?: "ar" | "en" | "fr";
+  lang?: Locale;
 }
 
 const { title = "", lang = "ar" } = Astro.props;
@@ -46,8 +47,8 @@ const dir = lang === "ar" ? "rtl" : "ltr";
       var applyDocumentPrefs = function () {
         try {
           var l = localStorage.getItem("locale");
-          if (!l || ["ar", "en", "fr"].indexOf(l) === -1) {
-            var m = document.cookie.match(/(?:^|; )locale=(ar|en|fr)/);
+          if (!l || ["ar", "en", "fr", "zh-CN"].indexOf(l) === -1) {
+            var m = document.cookie.match(/(?:^|; )locale=(ar|en|fr|zh-CN)/);
             l = m ? m[1] : "ar";
           }
           document.documentElement.lang = l;
