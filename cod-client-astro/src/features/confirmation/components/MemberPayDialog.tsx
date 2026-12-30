@@ -4,6 +4,8 @@ import { useTeamError } from "@/features/confirmation/errors";
 import { MemberAvatar } from "@/features/team/components/MemberAvatar";
 import { useLocale, useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
+import { useStoreCurrency } from "@/lib/store-currency";
+import { hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
 import { Button, Dialog, Field, Input, Select, useConfirmDialog } from "@/components/ui";
 import { formatMoney } from "@/features/orders/model";
 import { listMemberPay, removePayRate, setMemberPay } from "@/features/confirmation/api";
@@ -24,6 +26,7 @@ export function MemberPayDialog({ member, canManage, onClose, onChanged }: { mem
   const t = useT("confirmation");
   const explain = useTeamError();
   const locale = useLocale();
+  const { decimals } = useStoreCurrency();
   const confirm = useConfirmDialog();
   const [rates, setRates] = useState<PayRate[] | null>(null);
   const [kind, setKind] = useState<PayKind>("salary");
@@ -46,7 +49,7 @@ export function MemberPayDialog({ member, canManage, onClose, onChanged }: { mem
   }, [member.userId]);
 
   const amountValue = Number(amount);
-  const valid = amount.trim() !== "" && Number.isInteger(amountValue) && amountValue >= 0 && amountValue <= MAX_AMOUNT && /^\d{4}-\d{2}-\d{2}$/.test(from);
+  const valid = amount.trim() !== "" && hasAtMostDecimals(amountValue, decimals) && amountValue >= 0 && amountValue <= MAX_AMOUNT && /^\d{4}-\d{2}-\d{2}$/.test(from);
   const starts = payStart(kind, from);
 
   async function add() {
@@ -134,7 +137,7 @@ export function MemberPayDialog({ member, canManage, onClose, onChanged }: { mem
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("pay.amount")}>
-                <Input type="number" inputMode="numeric" min={0} max={MAX_AMOUNT} value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
+                <Input type="number" inputMode={decimals === 2 ? "decimal" : "numeric"} step={decimals === 2 ? "0.01" : "1"} min={0} max={MAX_AMOUNT} value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
               </Field>
               <Field label={t("pay.from")} hint={/^\d{4}-\d{2}-\d{2}$/.test(from) ? (kind === "salary" && starts !== from ? t("pay.salary_starts", { date: formatStoreDay(starts, locale) }) : t("pay.from_day", { date: formatStoreDay(starts, locale) })) : undefined}>
                 <Input type="date" value={from} onChange={(event) => setFrom(event.currentTarget.value)} />

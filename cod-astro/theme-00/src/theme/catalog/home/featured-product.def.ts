@@ -22,6 +22,7 @@ export const featuredProduct = defineComponent({
     // One read per product per render, shared with any other section showing it.
     featured: props.product === undefined ? null : await reads.get(`product:${props.product}`, () => storefront.products.get(props.product ?? "")),
     currencySymbol: context.store.currencySymbol,
+    currencyCode: context.store.currency,
     content: copyOverrides(context.content, props),
   }),
 });

@@ -3,6 +3,8 @@ import { Gift, Package, Plus, Trash2 } from "lucide-react";
 import { Alert, Button, Dialog, Field, Input, SearchPicker, Select, type PickerOption } from "@/components/ui";
 import { useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
+import { useStoreCurrency } from "@/lib/store-currency";
+import { hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
 import { editOrderLines, productsByIds, quoteOrderLines, searchProducts, type LineEditRequest, type LinesQuote } from "@/features/orders/api";
 import { formatMoney } from "@/features/orders/model";
 import { addToDraft, draftOf, linesEditError, linesRequest, removeFromDraft, setQuantity, swapVariant, type DraftLine } from "@/features/orders/line-draft";
@@ -60,8 +62,9 @@ export function EditOrderLinesDialog({
     return found.map((product) => ({ id: product.id, label: product.name, detail: money(product.price) }));
   }
 
+  const { decimals } = useStoreCurrency();
   const feeValue = fee.trim() === "" ? NaN : Number(fee);
-  const feeValid = Number.isInteger(feeValue) && feeValue >= 0;
+  const feeValid = hasAtMostDecimals(feeValue, decimals) && feeValue >= 0;
   const feeChanged = feeValid && feeValue !== order.deliveryFee;
   const request = useMemo(() => linesRequest(draft), [draft]);
 
@@ -271,7 +274,7 @@ export function EditOrderLinesDialog({
 
         <section className="space-y-2">
           <Field label={t("lines_edit.delivery_fee")} error={feeValid ? undefined : t("lines_edit.error_fee")}>
-            <Input type="number" min="0" inputMode="numeric" value={fee} onChange={(event) => setFee(event.currentTarget.value)} />
+            <Input type="number" min="0" inputMode={decimals === 2 ? "decimal" : "numeric"} step={decimals === 2 ? "0.01" : "1"} value={fee} onChange={(event) => setFee(event.currentTarget.value)} />
           </Field>
           {storeFee !== null && storeFee !== feeValue && (
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

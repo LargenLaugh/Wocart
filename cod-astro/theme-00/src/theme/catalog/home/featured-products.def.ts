@@ -53,6 +53,7 @@ export const featuredProducts = defineComponent({
       products,
       viewAll: props.showViewAll ? (picked ? storefrontPath("catalog") : storefrontPath("collection", { handle: props.collection })) : undefined,
       currencySymbol: context.store.currencySymbol,
+      currencyCode: context.store.currency,
       content,
     };
   },

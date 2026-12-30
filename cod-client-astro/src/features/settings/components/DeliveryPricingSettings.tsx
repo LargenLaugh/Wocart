@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Truck } from "lucide-react";
 import { useT } from "@/i18n/react";
+import { useStoreCurrency } from "@/lib/store-currency";
+import { hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
 import type { StoreConfig } from "@/features/settings/types";
 import { FieldRow, SettingsSection } from "@/features/settings/components/SettingsSection";
 import { InfoTip, Input } from "@/components/ui";
@@ -26,6 +28,7 @@ export function DeliveryPricingSettings({
   }) => Promise<void>;
 }) {
   const t = useT("settings");
+  const { decimals, symbol } = useStoreCurrency();
 
   // Held as a string so the field can be genuinely empty (= no threshold)
   // rather than collapsing to 0, which would mean "everything ships free".
@@ -41,7 +44,7 @@ export function DeliveryPricingSettings({
   const trimmed = threshold.trim();
   const parsed = trimmed === "" ? null : Number(trimmed);
   const invalid =
-    parsed !== null && (!Number.isInteger(parsed) || parsed < 1);
+    parsed !== null && (!hasAtMostDecimals(parsed, decimals) || parsed < 1);
 
   return (
     <SettingsSection
@@ -53,13 +56,13 @@ export function DeliveryPricingSettings({
         await onSave({ freeShippingThreshold: parsed, cartShippingMode: mode });
       }}
     >
-      <FieldRow label={t("store.free_shipping_threshold_label")} help={t("store.free_shipping_threshold_hint")}>
+      <FieldRow label={`${t("store.free_shipping_threshold_label")} (${symbol})`} help={t("store.free_shipping_threshold_hint")}>
         <Input
           id="free-shipping-threshold"
           type="number"
-          inputMode="numeric"
+          inputMode={decimals === 2 ? "decimal" : "numeric"}
           min={1}
-          step={1}
+          step={decimals === 2 ? 0.01 : 1}
           value={threshold}
           onChange={(event) => setThreshold(event.currentTarget.value)}
           placeholder={t("store.free_shipping_threshold_placeholder")}

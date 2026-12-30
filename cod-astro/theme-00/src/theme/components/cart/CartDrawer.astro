@@ -30,9 +30,11 @@ interface Props {
   content: StoreFrontContent;
   /** Currency symbol, from store config. Never hardcoded. */
   currency: string;
+  /** ISO currency code, from store config. */
+  currencyCode?: string;
 }
 
-const { content, currency } = Astro.props;
+const { content, currency, currencyCode = "DZD" } = Astro.props;
 ---
 
 <!--
@@ -43,6 +45,7 @@ const { content, currency } = Astro.props;
 <div
   id="cart-root"
   data-currency={currency}
+  data-currency-code={currencyCode}
   data-checkout-href={Astro.locals.store.href(storefrontPath("checkout"))}
   data-copy-items={messageData(content, "cartItems")}
   data-copy-out-of-stock={messageData(content, "cartLineOutOfStock")}

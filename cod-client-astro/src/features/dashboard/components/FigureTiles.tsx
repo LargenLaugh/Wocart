@@ -17,7 +17,7 @@ function Tile<T>({ of: { data, loading, failed }, label, read }: { of: Loaded<T>
 export function FigureTiles({ activity, money }: { activity: Loaded<OrderActivity>; money: Loaded<StoreMoney> | null }) {
   const t = useT("dashboard");
   const locale = useLocale();
-  const cash = (amount: number) => formatMoney(Math.round(amount), locale);
+  const cash = (amount: number) => formatMoney(amount, locale);
   const number = (count: number) => count.toLocaleString(intlLocale(locale));
   const against = useAgainst();
 

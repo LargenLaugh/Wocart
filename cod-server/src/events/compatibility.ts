@@ -74,7 +74,7 @@ export function breakingChanges(released: JsonSchema, current: JsonSchema, path 
     if (!was.types.has(type) && !(type === "integer" && was.types.has("number"))) breaks.push(`${path}: can now be ${type}`);
   }
   if (now.nullable && !was.nullable) breaks.push(`${path}: can now be null`);
-  if ("constValue" in was && now.constValue !== was.constValue) breaks.push(`${path}: is no longer always ${JSON.stringify(was.constValue)}`);
+  if ("constValue" in was && now.constValue !== was.constValue && !now.enumValues?.has(was.constValue)) breaks.push(`${path}: is no longer always ${JSON.stringify(was.constValue)}`);
   if (was.enumValues) {
     if (!now.enumValues) breaks.push(`${path}: is no longer one of a fixed list`);
     else for (const value of was.enumValues) if (!now.enumValues.has(value)) breaks.push(`${path}: no longer takes ${JSON.stringify(value)}`);

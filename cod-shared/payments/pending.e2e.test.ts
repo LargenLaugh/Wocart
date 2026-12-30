@@ -92,9 +92,10 @@ describe("holding an order for its payment", () => {
     expect(await stock()).toBe(3);
   });
 
-  it("asks only for whole dinars, and for something", () => {
+  it("asks only for positive amounts with at most 2 decimals", () => {
     expect(onlineTotal({ row: { price: 3000, deliveryFee: 600 } as never })).toBe(3600);
-    expect(onlineTotal({ row: { price: 3000, deliveryFee: 600.5 } as never })).toBeNull();
+    expect(onlineTotal({ row: { price: 3000, deliveryFee: 600.5 } as never })).toBe(3600.5);
+    expect(onlineTotal({ row: { price: 3000, deliveryFee: 600.555 } as never })).toBeNull();
     expect(onlineTotal({ row: { price: 0, deliveryFee: 0 } as never })).toBeNull();
   });
 });

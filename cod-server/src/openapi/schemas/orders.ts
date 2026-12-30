@@ -88,8 +88,8 @@ export const OrderProductSchema = z
       example: "اشترِ 2 والثالثة مجاناً",
     }),
     reward: z.boolean().openapi({ description: "A gift, given by `offerId` at no charge" }),
-    discount: z.number().int().openapi({ description: "The line's share of the order's coupon discount; `lineTotal` is already net of it" }),
-    unitCost: z.number().int().nullable().optional().openapi({ description: "What one unit cost the merchant, frozen when the order was written (the variant's cost, else the product's); null when not known. Only for a member with finance:read" }),
+    discount: z.number().openapi({ description: "The line's share of the order's coupon discount; `lineTotal` is already net of it" }),
+    unitCost: z.number().nullable().optional().openapi({ description: "What one unit cost the merchant, frozen when the order was written (the variant's cost, else the product's); null when not known. Only for a member with finance:read" }),
     unitCostSource: z.enum(["catalog", "manual"]).nullable().optional().openapi({ description: "Where `unitCost` came from: the catalog when the order was written, or set by hand. Only with finance:read" }),
     image: MediaImageSchema.nullable().optional().openapi({ description: "The line's picture: its variant's own, else its product's first; null when it has none. Detail view only" }),
   })
@@ -143,8 +143,8 @@ const OrderBaseSchema = z.object({
     example: 9400,
   }),
   paymentMethod: z.string().openapi({ description: "`cod`, cash on delivery, or the provider the order was paid with online", example: "cod" }),
-  paidOnline: z.number().int().openapi({ description: "Dinars received online; 0 for cash on delivery, and for a payment made with a test key" }),
-  refundedOnline: z.number().int().openapi({ description: "Dinars given back of `paidOnline`" }),
+  paidOnline: z.number().openapi({ description: "Amount received online; 0 for cash on delivery, and for a payment made with a test key" }),
+  refundedOnline: z.number().openapi({ description: "Amount given back of `paidOnline`" }),
   paymentTest: z.boolean().openapi({ description: "The order was paid with a test key: no money was received, and the whole order is collected on delivery" }),
 
   // Status
@@ -180,7 +180,7 @@ const OrderBaseSchema = z.object({
   }),
   couponId: z.string().nullable().openapi({ description: "The coupon the order was placed with; null when none, or once the coupon is deleted" }),
   couponCode: z.string().nullable().openapi({ description: "The code the order used, kept when the coupon is deleted" }),
-  couponDiscount: z.number().int().openapi({ description: "What the coupon took off; `price` is already net of it" }),
+  couponDiscount: z.number().openapi({ description: "What the coupon took off; `price` is already net of it" }),
   locale: z.enum(STORE_LOCALES).nullable().openapi({
     description: "The language the order was placed in — the shopper's storefront language, the store's primary for a dashboard or agent order — and the one its customer messages are written in; null for an order placed before it was recorded",
     example: "fr",
@@ -334,9 +334,9 @@ export const OrderPaymentSchema = z
     provider: z.string().openapi({ example: "chargily" }),
     live: z.boolean().openapi({ description: "False for a payment made with a test key: no money moved" }),
     state: z.enum(PAYMENT_STATES),
-    amount: z.number().int().openapi({ description: "Dinars", example: 9400 }),
+    amount: z.number().openapi({ description: "Amount", example: 9400 }),
     reference: z.string().nullable().openapi({ description: "The payment's id at the provider" }),
-    storeFee: z.number().nullable().optional().openapi({ description: "The provider's fee the store paid, in dinars. Only for a member with finance:read" }),
+    storeFee: z.number().nullable().optional().openapi({ description: "The provider's fee the store paid, in store currency. Only for a member with finance:read" }),
     problem: z.string().nullable().openapi({ description: "`no_stock`: paid after its stock had gone back and was sold; `mismatch`: the provider answered another payment, and nothing was recorded" }),
     payer: z
       .object({ name: z.string().nullable(), email: z.string().nullable(), phone: z.string().nullable() })
@@ -344,7 +344,7 @@ export const OrderPaymentSchema = z
       .openapi({ description: "Who paid, as they told the provider: maybe someone else than the customer. Null when it did not say" }),
     createdAt: z.string(),
     paidAt: z.string().nullable(),
-    refunded: z.number().int().openapi({ description: "Dinars given back" }),
+    refunded: z.number().openapi({ description: "Amount given back" }),
     refundedAt: z.string().nullable(),
     refundedByName: z.string().nullable(),
   })
@@ -352,7 +352,7 @@ export const OrderPaymentSchema = z
 
 export const OrderDetailSchema = OrderBaseSchema.extend({
   payments: z.array(OrderPaymentSchema).optional().openapi({ description: "Every attempt to pay the order online, oldest first; empty for an order never paid online" }),
-  toRefund: z.number().int().optional().openapi({ description: "Dinars paid online that the store still has to give back: the order was cancelled or came back, costs less now, or was paid twice" }),
+  toRefund: z.number().optional().openapi({ description: "Amount paid online that the store still has to give back: the order was cancelled or came back, costs less now, or was paid twice" }),
   products: z.array(OrderProductSchema).optional().openapi({
     description: "Order line items. Included in GET /api/orders/{id} (detail view only).",
   }),
@@ -532,7 +532,7 @@ export const OrderLinesQuoteSchema = z
         quantity: z.number().int(),
         pricePerUnit: z.number(),
         lineTotal: z.number(),
-        discount: z.number().int(),
+        discount: z.number(),
         offerId: z.string().nullable(),
         offerName: z.string().nullable(),
         reward: z.boolean(),
@@ -540,10 +540,10 @@ export const OrderLinesQuoteSchema = z
     ),
     removed: z.array(z.object({ id: z.string(), productName: z.string(), variantLabel: z.string().nullable(), quantity: z.number().int() }).passthrough()),
     price: z.number().openapi({ description: "What the lines cost together: the order's price" }),
-    couponDiscount: z.number().int(),
+    couponDiscount: z.number(),
     deliveryFee: z.number(),
     total: z.number().openapi({ description: "What the customer will owe: the price and the delivery fee" }),
-    before: z.object({ price: z.number(), couponDiscount: z.number().int(), deliveryFee: z.number(), total: z.number() }).openapi({ description: "The order as it is now" }),
+    before: z.object({ price: z.number(), couponDiscount: z.number(), deliveryFee: z.number(), total: z.number() }).openapi({ description: "The order as it is now" }),
     stock: z.array(StockChangeSchema),
     shortfalls: z.array(StockChangeSchema).openapi({ description: "Items whose stock cannot cover what the edit takes out: saving is refused (INSUFFICIENT_STOCK) while there are any" }),
     changed: z.boolean().openapi({ description: "False when the lines come out as they are" }),

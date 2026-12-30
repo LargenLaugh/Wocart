@@ -5,6 +5,7 @@
  */
 
 import { PAYMENT_METHODS } from "../../../../cod-shared/payments/model";
+import { moneyNumber } from "@/lib/money-schema";
 import { TEAM_QUEUES } from "../../../../cod-shared/team/queue";
 import { z } from "zod";
 import { ORDER_CHANNELS, type OrderChannel } from "../../../../cod-shared/attribution/model";
@@ -127,10 +128,10 @@ export const returnOrderProductSchema = z.object({
   returnedQuantity: z.number().int().min(0),
 });
 
-/** POST /orders/:id/payments/:paymentId/refunds — money given back, in whole dinars. */
+/** POST /orders/:id/payments/:paymentId/refunds — money given back. */
 export const recordRefundSchema = z.object({
-  amount: z.number().int().min(1).describe("What was given back now (DZD)"),
-  refunded: z.number().int().min(0).describe("What the payment showed as given back before: another refund recorded meanwhile is refused, so one press counts once"),
+  amount: moneyNumber({ min: 0.01 }).describe("What was given back now"),
+  refunded: moneyNumber({ min: 0 }).describe("What the payment showed as given back before: another refund recorded meanwhile is refused, so one press counts once"),
 });
 
 const lineQuantity = z.number().int().min(1).max(MAX_LINE_UNITS);
@@ -158,7 +159,7 @@ export const orderLinesSchema = z.object({
     )
     .min(1)
     .max(MAX_ORDER_LINES),
-  deliveryFee: z.number().int().min(0).optional().describe("What delivery will cost the customer, in whole dinars; left out, it stays what the order charges"),
+  deliveryFee: moneyNumber({ min: 0 }).optional().describe("What delivery will cost the customer; left out, it stays what the order charges"),
 });
 
 export const editOrderLinesSchema = orderLinesSchema.extend({

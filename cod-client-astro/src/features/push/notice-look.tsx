@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { BellRing, PackageX, PhoneCall, ShoppingBag, ShoppingCart, Star, TrendingDown, Undo2, UserRoundCheck, type LucideIcon } from "lucide-react";
 import { formatMoney } from "@/features/orders/model";
+import { activeStoreCurrency } from "@/lib/store-currency";
 import type { Locale } from "@/i18n/config";
 import type { useT } from "@/i18n/react";
 import type { Money } from "../../../../cod-shared/events/snapshots";
+import { currencyInfo } from "../../../../cod-shared/i18n/currency";
 import { stockPageOf } from "../../../../cod-shared/inventory/list-view";
 import type { OrderPushEvent } from "../../../../cod-shared/push/model";
 import type { RecentNotice } from "../../../../cod-shared/push/recent";
@@ -35,7 +37,16 @@ interface Look {
 
 /** What a notification says and opens, in the bell and over the page alike. */
 export function noticeLook(notice: Notice, t: ReturnType<typeof useT>, locale: Locale): Look {
-  const price = ({ amount }: Money) => <bdi className="whitespace-nowrap">{formatMoney(Number(amount), locale)}</bdi>;
+  const price = ({ amount, currency }: Money) => {
+    const active = activeStoreCurrency();
+    if (currency === active.code) {
+      return <bdi className="whitespace-nowrap">{formatMoney(Number(amount), locale)}</bdi>;
+    }
+    const info = currencyInfo(currency);
+    const symbol = info.code === "DZD" ? "DA" : info.defaultSymbol;
+    const digits = info.decimals === 2 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {};
+    return <bdi className="whitespace-nowrap">{formatMoney(Number(amount), locale, symbol, digits)}</bdi>;
+  };
   switch (notice.type) {
     case "test":
       return { icon: BellRing, title: t("bell.test"), detail: t("bell.test_detail"), href: "/profile?section=notifications" };

@@ -21,6 +21,7 @@ type Props = {
   sub: string;
   products: Array<ProductList | Product>;
   currencySymbol: string;
+  currencyCode?: string;
   content: StoreFrontContent;
   layout: "grid" | "carousel";
   columns: number;
@@ -31,7 +32,7 @@ type Props = {
   style?: StyleValue | undefined;
 };
 
-const { blocks, anchor, title, sub, products, currencySymbol, content, layout, columns, headingAlign, viewAll, scheme, style } = Astro.props;
+const { blocks, anchor, title, sub, products, currencySymbol, currencyCode, content, layout, columns, headingAlign, viewAll, scheme, style } = Astro.props;
 const placeholder = products.length === 0 && isPreview(blocks);
 const across = Math.min(5, Math.max(2, Math.round(columns)));
 const center = headingAlign === "center";
@@ -53,7 +54,7 @@ const sizes = `(min-width: 1280px) ${Math.round(1280 / across)}px, (min-width: 1
           ))
         : products.map((product, index) => (
             <li>
-              <ProductCard product={product} currencySymbol={currencySymbol} copy={content} eager={index < 2} sizes={sizes} />
+              <ProductCard product={product} currencySymbol={currencySymbol} currencyCode={currencyCode} copy={content} eager={index < 2} sizes={sizes} />
             </li>
           ))}
     </ul>

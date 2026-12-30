@@ -41,6 +41,7 @@ interface Props {
   /** Its category, when it has one. */
   categoryId: string | null;
   currencySymbol: string;
+  currencyCode?: string;
   /**
    * Island props are encrypted into the island request URL — a pick, never the
    * pack (see bridges/island-props.ts and `server-islands.test.ts`).
@@ -50,7 +51,7 @@ interface Props {
   style?: StyleValue | undefined;
 }
 
-const { productId, categoryId, currencySymbol, copy, scheme, style } = Astro.props;
+const { productId, categoryId, currencySymbol, currencyCode, copy, scheme, style } = Astro.props;
 
 // Selection rules live in related-products.ts so they can be tested.
 let related: ProductList[] = [];
@@ -85,7 +86,7 @@ const shown = related.length > 4 ? related.slice(0, related.length - (related.le
       <ul class="product-row">
         {shown.map((product) => (
           <li>
-            <ProductCard product={product} currencySymbol={currencySymbol} copy={copy} action={false} />
+            <ProductCard product={product} currencySymbol={currencySymbol} currencyCode={currencyCode} copy={copy} action={false} />
           </li>
         ))}
       </ul>

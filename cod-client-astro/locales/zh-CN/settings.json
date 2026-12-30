@@ -8,6 +8,8 @@
     "name_placeholder": "例如：我的店铺",
     "logo_label": "徽标",
     "logo_hint": "显示在网店前台页眉与页脚、快递面单以及 WhatsApp 聊天窗口中。建议使用透明背景的 PNG 图片；尺寸与位置由主题决定。若未上传徽标，将显示店铺名称。",
+    "currency_label": "店铺货币",
+    "currency_hint": "设置商品价格、订单、运费及报表使用的货币与小数位数；保存后现有商品与规格会同步更新。",
     "currency_symbol_label": "货币符号",
     "currency_symbol_hint": "价格在网店前台的显示方式，例如 دج。请在下方设置其他语言的显示方式，例如法语和英语中使用 DA。",
     "seo_title": "SEO",

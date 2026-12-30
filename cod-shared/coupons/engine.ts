@@ -24,6 +24,7 @@
  *  5. Free delivery is the whole order's: the coupon needs an eligible line,
  *     and then the delivery fee is zero whatever else the basket holds.
  */
+import { roundMoney } from "../i18n/currency";
 import { allocate } from "../pricing/allocate";
 import type { CouponKind } from "./model";
 
@@ -61,15 +62,27 @@ export type CouponPricing =
   /** `shortBy`: the dinars, or the items, the eligible lines still lack. */
   | { applied: false; reason: "below_minimum_subtotal" | "below_minimum_quantity"; shortBy: number };
 
-export function priceCoupon(lines: readonly CouponLine[], coupon: EngineCoupon): CouponPricing {
+export function priceCoupon(lines: readonly CouponLine[], coupon: EngineCoupon, decimals?: 0 | 2): CouponPricing {
   const inScope = lines.map((line) => coupon.productIds === null || coupon.productIds.has(line.productId));
   const eligible = lines.map((line, index) => inScope[index]! && line.offerId === null);
   if (!eligible.includes(true)) return { applied: false, reason: inScope.includes(true) ? "offer_applied" : "no_eligible_products" };
 
+  const d: 0 | 2 =
+    decimals ??
+    (lines.every((line) => Number.isInteger(line.lineTotal)) &&
+    Number.isInteger(coupon.value) &&
+    (coupon.maxDiscount === null || Number.isInteger(coupon.maxDiscount)) &&
+    (coupon.minSubtotal === null || Number.isInteger(coupon.minSubtotal))
+      ? 0
+      : 2);
+
   const weights = lines.map((line, index) => (eligible[index] ? line.lineTotal : 0));
-  const subtotal = weights.reduce((sum, weight) => sum + weight, 0);
+  const subtotal = roundMoney(
+    weights.reduce((sum, weight) => sum + weight, 0),
+    d,
+  );
   if (coupon.minSubtotal !== null && subtotal < coupon.minSubtotal) {
-    return { applied: false, reason: "below_minimum_subtotal", shortBy: coupon.minSubtotal - subtotal };
+    return { applied: false, reason: "below_minimum_subtotal", shortBy: roundMoney(coupon.minSubtotal - subtotal, d) };
   }
   const units = lines.reduce((sum, line, index) => sum + (eligible[index] ? line.quantity : 0), 0);
   if (coupon.minQuantity !== null && units < coupon.minQuantity) {
@@ -78,9 +91,9 @@ export function priceCoupon(lines: readonly CouponLine[], coupon: EngineCoupon):
 
   const discount =
     coupon.kind === "percentage"
-      ? Math.min(Math.round((subtotal * coupon.value) / 100), coupon.maxDiscount ?? Infinity)
+      ? Math.min(roundMoney((subtotal * coupon.value) / 100, d), coupon.maxDiscount ?? Infinity)
       : coupon.kind === "fixed_amount"
-        ? Math.min(coupon.value, subtotal)
+        ? roundMoney(Math.min(coupon.value, subtotal), d)
         : 0;
-  return { applied: true, discounts: allocate(discount, weights), discount, freeShipping: coupon.kind === "free_shipping" };
+  return { applied: true, discounts: allocate(discount, weights, d), discount, freeShipping: coupon.kind === "free_shipping" };
 }

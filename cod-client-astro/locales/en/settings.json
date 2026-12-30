@@ -8,6 +8,8 @@
     "name_placeholder": "e.g. my store",
     "logo_label": "Logo",
     "logo_hint": "Shown in your storefront's header and footer, on shipping labels and in the WhatsApp chat. A PNG with a transparent background looks best; your theme decides its size and position. Without a logo, your store's name is shown.",
+    "currency_label": "Store currency",
+    "currency_hint": "Sets the currency and decimal precision for prices, orders, delivery fees, and reports. Existing products and variants update to match.",
     "currency_symbol_label": "Currency symbol",
     "currency_symbol_hint": "How prices are written on your storefront, such as دج. Set how other languages write it below, such as DA in French and English.",
     "seo_title": "SEO",

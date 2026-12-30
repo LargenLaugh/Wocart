@@ -29,6 +29,7 @@ export interface CreateProductData {
   description?: string | null;
   descriptionFormat?: DescriptionFormat;
   handle?: string;
+  currency?: string;
   price: number;
   compareAtPrice?: number | null;
   costPrice?: number | null;
@@ -268,7 +269,7 @@ export async function createProduct(db: AppDb, data: CreateProductData, delivery
     description,
     descriptionFormat,
     handle,
-    currency: "DZD",
+    currency: data.currency ?? "DZD",
     price: data.price,
     compareAtPrice: data.compareAtPrice ?? null,
     costPrice: data.costPrice ?? null,

@@ -7,7 +7,7 @@ import type { InferProps } from "@wocart/theme";
 import Section from "@/theme/components/ui/Section.astro";
 import type { StoreFrontContent } from "@/theme/content";
 import type { thankYouMain } from "@/theme/catalog/thank-you/thank-you-main.def";
-import { formatAmount } from "@/theme/utils/money";
+import { formatAmount, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
 import { storeWhatsApp } from "@/theme/utils/whatsapp";
 
 type Props = Pick<InferProps<typeof thankYouMain>, "showSteps" | "showTrackOrder" | "scheme" | "style"> & {
@@ -18,8 +18,9 @@ type Props = Pick<InferProps<typeof thankYouMain>, "showSteps" | "showTrackOrder
 const { content, order, showSteps = true, showTrackOrder = true, scheme, style } = Astro.props;
 const store = Astro.locals.store;
 const { config, isRTL } = store;
+const prefixCurrency = isPrefixCurrency(config.currency, config.currencySymbol);
 const whatsapp = storeWhatsApp(store, { kind: "order", order: order.number, url: canonicalUrl(Astro.url.origin, store, Astro.url.search) });
-const totalFormatted = order.total !== null ? formatAmount(order.total) : null;
+const totalFormatted = order.total !== null ? formatAmount(order.total, MONEY_LOCALE, config.currency) : null;
 const steps = [
   { icon: "heroicons:phone", title: content.step1Title, sub: content.step1Sub },
   { icon: "heroicons:cube", title: content.step2Title, sub: content.step2Sub },
@@ -61,7 +62,7 @@ const steps = [
           <div class="flex items-center justify-between mb-6">
             <span class="text-sm font-semibold" style="color: var(--clr-text)">{content.totalAmountLabel}</span>
             <span class="font-semibold text-2xl tracking-tight" style="color: var(--clr-ink)">
-              {totalFormatted} <span class="text-sm opacity-60 font-semibold tracking-tighter uppercase">{config.currencySymbol}</span>
+              {prefixCurrency && <span class="text-sm opacity-60 font-semibold tracking-tighter uppercase">{config.currencySymbol}</span>}{totalFormatted}{!prefixCurrency && <> <span class="text-sm opacity-60 font-semibold tracking-tighter uppercase">{config.currencySymbol}</span></>}
             </span>
           </div>
         )}

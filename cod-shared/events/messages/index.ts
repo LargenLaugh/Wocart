@@ -7,6 +7,7 @@
  * out the same way in all of them.
  */
 
+import { currencyDecimals, currencyInfo } from "../../i18n/currency";
 import type { StoreLocale } from "../../i18n/locales";
 import type { Money, OrderSnapshot, ShipmentSnapshot } from "../snapshots";
 import type { BusinessEvent } from "../log";
@@ -35,7 +36,14 @@ export const MESSAGE_TEXT_MAX = 4096;
 const LINES_SHOWN = 10;
 
 export function money(language: MessageLanguage, value: Money): string {
-  return `${new Intl.NumberFormat(language.numbers, { maximumFractionDigits: 2 }).format(Number(value.amount))} ${language.currency}`;
+  const info = currencyInfo(value.currency);
+  const symbol = info.code === "DZD" ? language.currency : info.defaultSymbol;
+  const decimals = currencyDecimals(info.code);
+  const formatted = new Intl.NumberFormat(language.numbers, {
+    minimumFractionDigits: decimals === 2 ? 2 : 0,
+    maximumFractionDigits: decimals,
+  }).format(Number(value.amount));
+  return info.symbolPosition === "prefix" ? `${symbol}${formatted}` : `${formatted} ${symbol}`;
 }
 
 function customer(order: Pick<OrderSnapshot, "customer">): string {

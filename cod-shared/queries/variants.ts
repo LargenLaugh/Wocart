@@ -10,6 +10,7 @@ type BatchStatement = Parameters<AppDb["batch"]>[0][number];
 
 export interface CreateVariantData {
   variations: Record<string, string>;
+  currency?: string;
   price: number;
   compareAtPrice?: number | null;
   /** What one unit costs the merchant (DZD); null falls back to the product's cost. */
@@ -104,7 +105,7 @@ export async function createVariant(db: AppDb, productId: string, data: CreateVa
       id,
       productId,
       variations: JSON.stringify(data.variations),
-      currency: "DZD",
+      currency: data.currency ?? "DZD",
       price: data.price,
       compareAtPrice: data.compareAtPrice ?? null,
       costPrice: data.costPrice ?? null,
@@ -296,7 +297,7 @@ export async function syncProductVariants(
   options?: readonly VariantOption[],
 ): Promise<SyncVariantsOutcome> {
   const product = await db
-    .select({ hasVariants: products.hasVariants, variantOptions: products.variantOptions, trackInventory: products.trackInventory, sku: products.sku })
+    .select({ hasVariants: products.hasVariants, variantOptions: products.variantOptions, trackInventory: products.trackInventory, sku: products.sku, currency: products.currency })
     .from(products)
     .where(eq(products.id, productId))
     .get();
@@ -392,7 +393,7 @@ export async function syncProductVariants(
   for (const { position, row } of plan.create) {
     const id = crypto.randomUUID();
     const after = fields(row, position);
-    statements.push(db.insert(productVariants).values({ id, productId, currency: "DZD", isDefault: false, ...after, createdAt: now, updatedAt: now }));
+    statements.push(db.insert(productVariants).values({ id, productId, currency: product.currency ?? "DZD", isDefault: false, ...after, createdAt: now, updatedAt: now }));
     if (product.trackInventory && after.inventory > 0) {
       statements.push(buildInventoryMovement(db, { productId, variantId: id, delta: after.inventory, qtyBefore: 0, qtyAfter: after.inventory, reason: "Opening stock — variant created" }));
     }

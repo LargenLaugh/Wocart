@@ -8,10 +8,11 @@
  */
 
 import { z } from "@hono/zod-openapi";
+import { moneyNumber } from "@/lib/money-schema";
 import { COUPON_AUDIENCES, COUPON_KINDS, COUPON_PICK_LIMITS, COUPON_SCOPES } from "../../../../cod-shared/coupons/model";
 
 const ids = (max: number, description: string) => z.array(z.string().min(1)).max(max).openapi({ description: `${description} At most ${max}.` });
-const dinars = z.number().int().min(1);
+const moneyMin1 = moneyNumber({ min: 1 });
 
 export const CreateCouponSchema = z.object({
   code: z.string().min(1).max(64).openapi({
@@ -19,9 +20,9 @@ export const CreateCouponSchema = z.object({
     example: "RAMADAN10",
   }),
   kind: z.enum(COUPON_KINDS),
-  value: z.number().int().min(0).optional().openapi({ description: "Percent (1–100) for `percentage`, dinars for `fixed_amount`; none for `free_shipping`." }),
-  maxDiscount: dinars.nullish().openapi({ description: "The most a `percentage` coupon takes off one order." }),
-  minSubtotal: dinars.nullish().openapi({ description: "What the eligible products must cost together. Never beside `minQuantity`." }),
+  value: moneyNumber({ min: 0 }).optional().openapi({ description: "Percent (1–100) for `percentage`, amount for `fixed_amount`; none for `free_shipping`." }),
+  maxDiscount: moneyMin1.nullish().openapi({ description: "The most a `percentage` coupon takes off one order." }),
+  minSubtotal: moneyMin1.nullish().openapi({ description: "What the eligible products must cost together. Never beside `minQuantity`." }),
   minQuantity: z.number().int().min(1).nullish().openapi({ description: "How many eligible items the order must hold. Never beside `minSubtotal`." }),
   scope: z.enum(COUPON_SCOPES).default("store"),
   productIds: ids(COUPON_PICK_LIMITS.productIds, "The products a `products` coupon covers.").optional(),
@@ -50,9 +51,9 @@ const couponFields = {
   id: z.string(),
   code: z.string().openapi({ example: "RAMADAN10" }),
   kind: z.enum(COUPON_KINDS),
-  value: z.number().int(),
-  maxDiscount: z.number().int().nullable(),
-  minSubtotal: z.number().int().nullable(),
+  value: z.number(),
+  maxDiscount: z.number().nullable(),
+  minSubtotal: z.number().nullable(),
   minQuantity: z.number().int().nullable(),
   scope: z.enum(COUPON_SCOPES),
   audience: z.enum(COUPON_AUDIENCES),
@@ -63,7 +64,7 @@ const couponFields = {
   status: z.enum(["active", "inactive"]),
   state: z.enum(["inactive", "scheduled", "expired", "used_up", "live"]).openapi({ description: "Where the coupon stands now." }),
   uses: z.number().int().openapi({ description: "Orders that used it and are not cancelled." }),
-  discountGiven: z.number().int().openapi({ description: "What those orders were given off, in dinars." }),
+  discountGiven: z.number().openapi({ description: "What those orders were given off, in store currency." }),
   createdAt: z.string(),
   updatedAt: z.string(),
 };

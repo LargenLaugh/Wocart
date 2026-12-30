@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { detectLocale, persistLocale, applyDocumentLocale, type Locale } from "./config";
 import { getDict, type Namespace } from "./dictionaries";
 import { makeT as buildT, type Translate } from "./core";
 
 /** Current locale, read once per island mount (client-only islands only). */
 export function useLocale(): Locale {
+  useStoreCurrency();
   const [locale, setLocale] = useState<Locale>(() => detectLocale());
 
   useEffect(() => {

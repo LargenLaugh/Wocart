@@ -7,7 +7,8 @@
 import { and, asc, desc, eq, gte, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import { insertSelectRow } from "../db/insert-select";
-import { costs, exchangeRates, products } from "../db/schema";
+import { costs, exchangeRates, products, stores } from "../db/schema";
+import { isStoreCurrency } from "../i18n/currency";
 import { addDays, storeDateOf, storeDayStart } from "../time/store-day";
 import { countsKey, isPerOrder, type CostCategory, type CostCharge, type CostVersion, type Currency, type DailyCounts, type ExchangeRate, type ForeignCurrency, type PerOrderCharge } from "./model";
 import { valueCosts, type CostsValue } from "./value";
@@ -316,19 +317,23 @@ const versionOf = (row: CostRow): CostVersion => ({
 });
 
 /** What valuing store days `from` to `to` takes: the versions that touch them, the rates, and how many orders each per-order cost met. One trip to the database for the rates and every count. */
-async function costsTouching(db: AppDb, from: string, to: string): Promise<{ versions: CostVersion[]; rates: ExchangeRate[]; counts: Map<string, DailyCounts> }> {
-  const rows = await db
-    .select()
-    .from(costs)
-    .where(and(lte(costs.validFrom, to), or(isNull(costs.validTo), gte(costs.validTo, from)), or(ne(costs.charge, "once"), gte(costs.validFrom, from))))
-    .all();
+async function costsTouching(db: AppDb, from: string, to: string): Promise<{ versions: CostVersion[]; rates: ExchangeRate[]; counts: Map<string, DailyCounts>; baseCurrency: Currency }> {
+  const [storeRow, rows] = await Promise.all([
+    db.select({ currency: stores.currency }).from(stores).limit(1).get(),
+    db
+      .select()
+      .from(costs)
+      .where(and(lte(costs.validFrom, to), or(isNull(costs.validTo), gte(costs.validTo, from)), or(ne(costs.charge, "once"), gte(costs.validFrom, from))))
+      .all(),
+  ]);
+  const baseCurrency: Currency = storeRow && isStoreCurrency(storeRow.currency) ? storeRow.currency : "DZD";
   const versions = rows.map(versionOf);
   const pairs = new Map<string, { charge: PerOrderCharge; productId: string | null }>();
   for (const version of versions) {
     if (!isPerOrder(version.charge)) continue;
     pairs.set(countsKey(version.charge, version.productId), { charge: version.charge, productId: version.productId });
   }
-  const foreign = versions.some((version) => version.currency !== "DZD");
+  const foreign = versions.some((version) => version.currency !== baseCurrency);
   const statements: BatchStatement[] = [
     ...(foreign ? [db.select({ currency: exchangeRates.currency, centimesPerUnit: exchangeRates.centimesPerUnit, validFrom: exchangeRates.validFrom }).from(exchangeRates)] : []),
     ...[...pairs.values()].map(({ charge, productId }) => countStatement(db, charge, productId, from, to)),
@@ -336,13 +341,13 @@ async function costsTouching(db: AppDb, from: string, to: string): Promise<{ ver
   const results = statements.length > 0 ? ((await db.batch(statements as [BatchStatement, ...BatchStatement[]])) as unknown[]) : [];
   const rates = (foreign ? results.shift() : []) as ExchangeRate[];
   const counts = new Map<string, DailyCounts>([...pairs.keys()].map((key, index) => [key, new Map((results[index] as Array<{ day: string; orders: number }>).map((row) => [row.day, row.orders]))]));
-  return { versions, rates, counts };
+  return { versions, rates, counts, baseCurrency };
 }
 
-/** The store's costs over store days `from` to `to` (both included): what each cost counts, each day, the three groups and the total in dinar centimes, and the rates missing. */
+/** The store's costs over store days `from` to `to` (both included): what each cost counts, each day, the three groups and the total in minor units, and the rates missing. */
 export async function costsSummary(db: AppDb, from: string, to: string): Promise<CostsValue> {
-  const { versions, rates, counts } = await costsTouching(db, from, to);
-  return valueCosts(versions, rates, counts, from, to);
+  const { versions, rates, counts, baseCurrency } = await costsTouching(db, from, to);
+  return valueCosts(versions, rates, counts, from, to, baseCurrency);
 }
 
 /** How many months the costs are followed over. */
@@ -362,10 +367,10 @@ export interface MonthCosts {
 /** The costs of the six months ending on store day `to`, oldest first, each exactly what `costsSummary` says of its days. */
 export async function costsByMonth(db: AppDb, to: string): Promise<MonthCosts[]> {
   const starts = Array.from({ length: COST_MONTHS }, (_, index) => new Date(Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - COST_MONTHS + index, 1)).toISOString().slice(0, 10));
-  const { versions, rates, counts } = await costsTouching(db, starts[0]!, to);
+  const { versions, rates, counts, baseCurrency } = await costsTouching(db, starts[0]!, to);
   return starts.map((from, index) => {
     const end = index === starts.length - 1 ? to : addDays(starts[index + 1]!, -1);
-    const { centimes, missing } = valueCosts(versions, rates, counts, from, end);
+    const { centimes, missing } = valueCosts(versions, rates, counts, from, end, baseCurrency);
     return { month: from.slice(0, 7), from, to: end, centimes, leftOut: missing.length > 0 };
   });
 }

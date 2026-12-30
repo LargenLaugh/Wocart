@@ -315,7 +315,7 @@ const deleteCommuneOverrideRoute = defineRoute({
 
 const carrierCopyBodySchema = z.object({
   companyId: z.string().min(1).openapi({ description: "The delivery company whose rates are copied", example: "company_zr" }),
-  add: z.number().int().min(0).max(CARRIER_PRICING_MAX_ADD).default(0).openapi({ description: "DZD added to every carrier price; 0 copies the carrier's price as it is", example: 100 }),
+  add: z.number().min(0).max(CARRIER_PRICING_MAX_ADD).default(0).openapi({ description: "Amount added to every carrier price; 0 copies the carrier's price as it is", example: 100 }),
   roundTo: z.union([z.literal(0), z.literal(10), z.literal(50), z.literal(100)]).default(0).openapi({ description: "Each price is rounded up to a multiple of this; 0 does not round", example: 50 }),
 });
 

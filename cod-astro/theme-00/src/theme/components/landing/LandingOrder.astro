@@ -32,7 +32,7 @@ const { fieldErrors, notice, couponRefusal } = orderOutcome(Astro.getActionResul
     <div
       id={PRODUCT_PAGE_DATA_ID}
       class="sr-only"
-      {...buildProductPageData({ product, media: config.media, currencySymbol: config.currencySymbol, isRTL, basePrice: view.basePrice, copy: pageDataCopy(content) })}
+      {...buildProductPageData({ product, media: config.media, currencySymbol: config.currencySymbol, currencyCode: config.currency, isRTL, basePrice: view.basePrice, copy: pageDataCopy(content) })}
     />
     <OrderForm
       product={product}
@@ -43,6 +43,7 @@ const { fieldErrors, notice, couponRefusal } = orderOutcome(Astro.getActionResul
       basePrice={view.basePrice}
       defaultVariant={view.defaultVariant ?? null}
       cur={config.currencySymbol}
+      currencyCode={config.currency}
       isRTL={isRTL}
       offers={product.offers}
       defaultVariantId={view.defaultVariant?.id ?? null}

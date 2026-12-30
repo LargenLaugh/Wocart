@@ -216,6 +216,7 @@ export function initCart(): () => void {
   for (const opener of openers) opener.hidden = false;
 
   const currency = root.dataset.currency ?? "";
+  const currencyCode = root.dataset.currencyCode || "DZD";
   // Read once from the markup the content pack rendered. Nothing here invents
   // user-facing text; an absent key degrades to an empty string, never to a
   // hardcoded fallback in a language the shopper may not read.
@@ -229,7 +230,7 @@ export function initCart(): () => void {
 
   const aborter = new AbortController();
   const { signal } = aborter;
-  const money = moneyFormatter(currency);
+  const money = moneyFormatter(currency, currencyCode);
   const validate = createValidator();
 
   let validated: ValidationResult | null = null;
@@ -301,6 +302,7 @@ export function initCart(): () => void {
       subtotal,
       { earned: copy.freeEarned, remaining: copy.freeRemaining },
       currency,
+      currencyCode,
     );
   }
 

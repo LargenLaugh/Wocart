@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
 import { intlLocale } from "@/lib/store-time";
 import { OFFER_KINDS, tiersProblem, type PriceTier } from "../../../../cod-shared/offers/model";
+import { hasAtMostDecimals, roundMoney } from "../../../../cod-shared/i18n/currency";
 import { fromLocalInput } from "@/lib/datetime-local";
 import { formatMoney } from "@/features/orders/model";
 import type { CreateOfferData, Offer, OfferDiscountType, OfferFormValues, OfferState } from "./types";
@@ -102,10 +103,10 @@ export function offerErrorMessage(cause: unknown, t: Translate) {
   return t("error_generic");
 }
 
-/** The tiers the form holds, as numbers; null when one is not a whole number. */
+/** The tiers the form holds, as numbers; null when invalid. */
 export function formTiers(form: Pick<OfferFormValues, "tiers">): PriceTier[] | null {
   const tiers = form.tiers.map((tier) => ({ quantity: Number(tier.quantity), price: Number(tier.price), freeShipping: tier.freeShipping }));
-  return tiers.every((tier) => Number.isInteger(tier.quantity) && Number.isInteger(tier.price)) ? tiers : null;
+  return tiers.every((tier) => Number.isInteger(tier.quantity) && hasAtMostDecimals(tier.price, 2) && tier.price >= 0) ? tiers : null;
 }
 
 /** What is wrong with the tiers the form holds, or null — the platform's own rule. */
@@ -116,7 +117,8 @@ export function formTiersProblem(form: Pick<OfferFormValues, "tiers">): string |
 
 /** What one unit costs within a tier, and what the shopper saves against buying them one by one. */
 export function tierSaving(tier: PriceTier, unitPrice: number): { perUnit: number; saved: number } {
-  return { perUnit: Math.round(tier.price / tier.quantity), saved: Math.max(0, unitPrice * tier.quantity - tier.price) };
+  const decimals: 0 | 2 = Number.isInteger(tier.price) && Number.isInteger(unitPrice) ? 0 : 2;
+  return { perUnit: roundMoney(tier.price / tier.quantity, decimals), saved: roundMoney(Math.max(0, unitPrice * tier.quantity - tier.price), decimals) };
 }
 
 /**

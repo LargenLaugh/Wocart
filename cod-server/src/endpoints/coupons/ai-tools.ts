@@ -45,7 +45,7 @@ export const COUPON_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
     count: z.number().int(),
     coupons: z.array(
       couponRowSchema.extend({
-        discountGiven: z.number().int().describe("Dinars taken off by orders not cancelled"),
+        discountGiven: z.number().describe("Amount taken off by orders not cancelled"),
         createdAt: timestampSchema,
       }),
     ).describe("Coupons, newest first"),

@@ -44,9 +44,9 @@ describe("createProductSchema", () => {
     expect(createProductSchema.safeParse({ ...validBase, price: 0 }).success).toBe(true);
   });
 
-  it("rejects non-integer price", () => {
-    // price must be int
-    expect(createProductSchema.safeParse({ ...validBase, price: 99.5 }).success).toBe(false);
+  it("accepts up to 2 decimal places and rejects more", () => {
+    expect(createProductSchema.safeParse({ ...validBase, price: 99.5 }).success).toBe(true);
+    expect(createProductSchema.safeParse({ ...validBase, price: 99.555 }).success).toBe(false);
   });
 
   it("defaults type to PHYSICAL", () => {

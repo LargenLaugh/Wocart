@@ -48,7 +48,7 @@ export const TeamMembershipSchema = z
   .openapi("TeamMembership", { description: "Whether the caller is on the confirmation team, and receiving" });
 
 export const PayRateSchema = z
-  .object({ id: z.string(), kind: z.enum(PAY_KINDS), amount: z.number().int(), validFrom: z.string() })
+  .object({ id: z.string(), kind: z.enum(PAY_KINDS), amount: z.number(), validFrom: z.string() })
   .openapi("PayRate");
 
 export const MemberResultsSchema = z
@@ -69,7 +69,7 @@ export const MemberResultsSchema = z
   })
   .openapi("MemberResults");
 
-const commission = z.object({ orders: z.number().int(), amount: z.number().int(), unpriced: z.number().int().openapi({ description: "Orders with no rate of this kind in force on their day: not counted in `amount`" }) });
+const commission = z.object({ orders: z.number().int(), amount: z.number(), unpriced: z.number().int().openapi({ description: "Orders with no rate of this kind in force on their day: not counted in `amount`" }) });
 
 export const PayrollLineSchema = z
   .object({
@@ -79,10 +79,10 @@ export const PayrollLineSchema = z
     joinedOn: z.string().nullable().openapi({ description: "The store day (YYYY-MM-DD, Algeria) they joined, when it fell in the month" }),
     leftOn: z.string().nullable().openapi({ description: "The store day they left, when it fell in the month" }),
     paySet: z.boolean().openapi({ description: "False when no pay of any kind was ever set for them" }),
-    salary: z.number().int().nullable().openapi({ description: "The salary in force on their last day on the team that month, paid whole; null when they have none or were not on the team" }),
+    salary: z.number().nullable().openapi({ description: "The salary in force on their last day on the team that month, paid whole; null when they have none or were not on the team" }),
     confirmed: commission.openapi({ description: "Orders they confirmed this month, at the per-confirmed rate in force that day" }),
     delivered: commission.openapi({ description: "Orders they confirmed that were delivered this month, at the per-delivered rate in force that day" }),
-    total: z.number().int().openapi({ description: "Salary plus commissions; unpriced orders are not in it" }),
+    total: z.number().openapi({ description: "Salary plus commissions; unpriced orders are not in it" }),
     incomplete: z.boolean().openapi({ description: "Something is missing: a member with no pay set, or orders with no rate for a kind they are paid" }),
   })
   .openapi("PayrollLine");

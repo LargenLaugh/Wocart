@@ -3,6 +3,8 @@ import { Undo2 } from "lucide-react";
 import { Alert, Badge, Button, Card, Dialog, Field, Input, type BadgeTone } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
+import { useStoreCurrency } from "@/lib/store-currency";
+import { hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
 import { recordRefund } from "@/features/orders/api";
 import { formatMoney } from "@/features/orders/model";
 import { paymentLabel, refundable, refundError } from "@/features/orders/payment";
@@ -14,12 +16,13 @@ function RefundDialog({ orderId, payment, suggested, onClose, onDone }: { orderI
   const t = useT("orders");
   const common = useT("common");
   const locale = useLocale();
+  const { decimals } = useStoreCurrency();
   const most = refundable(payment);
   const [value, setValue] = useState(String(suggested > 0 ? Math.min(suggested, most) : most));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const amount = Number(value);
-  const valid = value.trim() !== "" && Number.isInteger(amount) && amount > 0 && amount <= most;
+  const valid = value.trim() !== "" && hasAtMostDecimals(amount, decimals) && amount > 0 && amount <= most;
   const provider = paymentLabel(payment.provider, t)!;
 
   async function save() {
@@ -54,7 +57,7 @@ function RefundDialog({ orderId, payment, suggested, onClose, onDone }: { orderI
       <div className="space-y-4">
         <Alert tone="info">{t("payment.refund.moves_nothing", { provider })}</Alert>
         <Field label={t("payment.refund.amount")} error={valid || value.trim() === "" ? undefined : t("payment.refund.most", { amount: formatMoney(most, locale) })}>
-          <Input type="number" inputMode="numeric" min="1" max={most} value={value} onChange={(event) => setValue(event.currentTarget.value)} />
+          <Input type="number" inputMode={decimals === 2 ? "decimal" : "numeric"} min={decimals === 2 ? "0.01" : "1"} step={decimals === 2 ? "0.01" : "1"} max={most} value={value} onChange={(event) => setValue(event.currentTarget.value)} />
         </Field>
         {error && (
           <Alert role="alert" tone="critical">

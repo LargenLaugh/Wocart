@@ -221,9 +221,12 @@ function repriced(catalog: EditCatalog, productId: string, drafts: readonly Draf
   return drafts.map((draft, index) => {
     const { lineTotal: beforeCoupon, offerId } = applied.lines[index]!;
     const existing = draft.existing;
+    const dFactor = existing && Number.isInteger(existing.discount) && Number.isInteger(existing.pricePerUnit) && Number.isInteger(beforeCoupon) ? 1 : 100;
     const discount =
-      offerId !== null || !existing ? 0 : Math.min(existing.discount, Math.floor((existing.discount * draft.quantity) / existing.quantity), beforeCoupon);
-    const lineTotal = beforeCoupon - discount;
+      offerId !== null || !existing
+        ? 0
+        : Math.min(existing.discount, Math.floor((Math.round(existing.discount * dFactor) * draft.quantity) / existing.quantity) / dFactor, beforeCoupon);
+    const lineTotal = Math.round((beforeCoupon - discount) * dFactor) / dFactor;
     const variant = draft.variantId ? catalog.variants.get(draft.variantId) : undefined;
     const names = draft.touched
       ? { productName: product.name, variantLabel: variant ? variantLabel(variantSelection(variant)) : null, sku: variant ? variant.sku : product.sku }

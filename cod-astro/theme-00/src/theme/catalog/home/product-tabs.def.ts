@@ -41,11 +41,11 @@ export const productTab = defineComponent({
       const products = (await Promise.all((props.products ?? []).map((handle) => reads.get(`product:${handle}`, () => storefront.products.get(handle))))).filter(
         (product): product is Product => product !== null,
       );
-      return { name: props.label || content.featuredSection, products: products as Array<ProductList | Product>, viewAll: storefrontPath("catalog"), currencySymbol: context.store.currencySymbol, content };
+      return { name: props.label || content.featuredSection, products: products as Array<ProductList | Product>, viewAll: storefrontPath("catalog"), currencySymbol: context.store.currencySymbol, currencyCode: context.store.currency, content };
     }
     if (props.source === "onSale") {
       const products = await reads.get(onSaleRead(props.limit), () => storefront.products.list({ onSale: true, limit: props.limit }));
-      return { name: props.label || content.onSaleSection, products, viewAll: storefrontPath("catalog"), currencySymbol: context.store.currencySymbol, content };
+      return { name: props.label || content.onSaleSection, products, viewAll: storefrontPath("catalog"), currencySymbol: context.store.currencySymbol, currencyCode: context.store.currency, content };
     }
     const [collection, products] = await Promise.all([
       reads.get(`collection:${props.collection}`, () => storefront.collections.get(props.collection)),
@@ -56,6 +56,7 @@ export const productTab = defineComponent({
       products,
       viewAll: storefrontPath("collection", { handle: props.collection }),
       currencySymbol: context.store.currencySymbol,
+      currencyCode: context.store.currency,
       content,
     };
   },

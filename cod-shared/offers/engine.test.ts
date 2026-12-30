@@ -221,12 +221,13 @@ describe("tiers", () => {
     expect(tieredTotal({ quantity: 3, price: 4000, freeShipping: false }, 4)).toBe(5333);
   });
 
-  it("are refused empty, doubled, out of bounds or fractional", () => {
+  it("are refused empty, doubled, out of bounds or with more than 2 decimals", () => {
     expect(tiersProblem(tiers([1, 2000]))).toBeNull();
     expect(tiersProblem([])).toBe("empty");
     expect(tiersProblem(tiers([2, 1], [2, 3]))).toBe("duplicate_quantity");
     expect(tiersProblem(tiers([0, 100]))).toBe("invalid_tier");
-    expect(tiersProblem(tiers([2, 10.5]))).toBe("invalid_tier");
+    expect(tiersProblem(tiers([2, 10.5]))).toBeNull();
+    expect(tiersProblem(tiers([2, 10.555]))).toBe("invalid_tier");
     expect(tiersProblem(Array.from({ length: 11 }, (_, index) => ({ quantity: index + 1, price: 1, freeShipping: false })))).toBe("too_many_tiers");
   });
 });

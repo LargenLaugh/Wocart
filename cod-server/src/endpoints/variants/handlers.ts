@@ -1,6 +1,7 @@
 import { Context } from "hono";
 import type { AppContext } from "@/types";
 import { getDb } from "@/db";
+import { stores } from "@/db/schema";
 import { ACTIONS, logActivity } from "@/lib/activity";
 import * as q from "./queries";
 import * as v from "./validation";
@@ -31,7 +32,8 @@ export async function createVariant(c: Context<AppContext>) {
   const productId = c.req.param("productId")!;
   const jsonData: any = (c.req as any).valid?.("json");
   const body = jsonData ?? v.createVariantSchema.parse(await c.req.json());
-  const variant = await q.createVariant(db, productId, body);
+  const storeRow = await db.select({ currency: stores.currency }).from(stores).limit(1).get();
+  const variant = await q.createVariant(db, productId, { ...body, currency: storeRow?.currency ?? "DZD" });
   if (!variant) {
     throw new SystemError("Failed to create variant");
   }

@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
+import { formatMoney } from "@/features/orders/model";
 import { intlLocale } from "@/lib/store-time";
 import type { Consequence } from "@/components/ui/confirm-dialog";
 import type { Product, ProductRemoval, ProductStatus, StockAlertItem, VariantOption, VariantOptionFormState } from "./types";
@@ -235,8 +236,8 @@ export function calcMargin(price: string, cost: string) {
   return Math.round(((base - costValue) / base) * 100);
 }
 
-export function formatMoneyValue(amount: number, locale: Locale, currency = "DA") {
-  return `${new Intl.NumberFormat(intlLocale(locale)).format(amount)} ${currency}`;
+export function formatMoneyValue(amount: number, locale: Locale, currency?: string) {
+  return formatMoney(amount, locale, currency);
 }
 
 export function stockAlertTone(item: StockAlertItem): "out" | "low" | "ok" {

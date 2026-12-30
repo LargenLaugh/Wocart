@@ -14,7 +14,7 @@
 import { embeddedMessage, embeddedTemplate } from "@/theme/content/messages";
 import { getCart, lineKey, setQuantity, removeLine, toOrderItems, type BasketLine } from "./cart";
 import { createQuoter, type CartValidation, type CartValidationLine, type DeliveryDestination } from "@wocart/storefront";
-import { formatAmount, formatCurrency } from "../utils/money";
+import { formatAmount, formatCurrency, MONEY_LOCALE } from "../utils/money";
 import { STOREFRONT_API_PATHS } from "@wocart/storefront";
 
 /** The server's verdict on the basket — the SDK schema's types, not a mirror of them. */
@@ -34,8 +34,8 @@ export interface FreeDeliveryCopy {
 
 
 /** Curried once per page; the formatting itself is the SDK's one money function. */
-export function moneyFormatter(currency: string): (n: number) => string {
-  return (n) => formatCurrency(n, currency);
+export function moneyFormatter(currency: string, currencyCode?: string): (n: number) => string {
+  return (n) => formatCurrency(n, currency, MONEY_LOCALE, currencyCode);
 }
 
 /**
@@ -253,6 +253,7 @@ export function renderFreeDelivery(
   subtotal: number,
   copy: FreeDeliveryCopy,
   currency: string,
+  currencyCode?: string,
 ): void {
   const { wrap, text, bar } = elements;
   const info = result?.freeDelivery;
@@ -276,7 +277,7 @@ export function renderFreeDelivery(
   text.textContent = embeddedTemplate(copy.remaining, {
     // Number only: the copy template owns the symbol's place in the sentence,
     // and the formatting still goes through the SDK's one money function.
-    amount: formatAmount(info.remaining),
+    amount: formatAmount(info.remaining, MONEY_LOCALE, currencyCode),
     currency,
   });
   bar.style.width = `${Math.max(0, Math.min(100, (subtotal / info.threshold) * 100))}%`;

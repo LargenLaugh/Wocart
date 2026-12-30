@@ -36,6 +36,7 @@ export { REVALIDATE_PATH, catalogPaths, previewResponseHeaders, sitemapXml } fro
 export type { PreviewClaims, PreviewDraft } from "@wocart/storefront/server";
 import { COD_SERVER_URL, STORE_API_KEY, WOCART_BUILT_BY, WOCART_PREVIEW_KEY } from "astro:env/server";
 import { THEME_KEY } from "@/theme/key";
+import { withDecimalSupport } from "@/theme/sdk-decimal";
 
 /**
  * The client for one language. `locale` is omitted for the store's primary
@@ -47,19 +48,28 @@ import { THEME_KEY } from "@/theme/key";
 export const storeServerUrl = (): string => COD_SERVER_URL ?? "http://localhost:8787";
 
 export function getStoreClient(locale?: string): StoreClient {
-  const apiKey = STORE_API_KEY;
-  return createStoreClient({
-      serverUrl: storeServerUrl(),
-      apiKey: apiKey as string,
-      // The store's edits to this theme's text come back with the config.
-      theme: THEME_KEY,
-      ...(locale === undefined ? {} : { locale }),
-      // Degraded reads (config, page data, …) are otherwise silent: the SDK's
-      // reads never throw, so this is the one place the theme observes them.
-      onError: (error) => {
-        console.warn(`[theme-00] degraded read: ${error.operation} (${error.code})`);
-      },
-    });
+  const serverUrl = storeServerUrl();
+  const apiKey = STORE_API_KEY as string;
+  const onError = (error: { operation: string; code: string }) => {
+    console.warn(`[theme-00] degraded read: ${error.operation} (${error.code})`);
+  };
+  const client = createStoreClient({
+    serverUrl,
+    apiKey,
+    // The store's edits to this theme's text come back with the config.
+    theme: THEME_KEY,
+    ...(locale === undefined ? {} : { locale }),
+    // Degraded reads (config, page data, …) are otherwise silent: the SDK's
+    // reads never throw, so this is the one place the theme observes them.
+    onError,
+  });
+  return withDecimalSupport(client, {
+    serverUrl,
+    apiKey,
+    theme: THEME_KEY,
+    ...(locale === undefined ? {} : { locale }),
+    onError,
+  });
 }
 
 /**

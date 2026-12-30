@@ -5,7 +5,7 @@
  */
 
 import { eq, and, desc, sql } from "drizzle-orm";
-import { products, productVariants, stockMovements } from "../db/schema";
+import { products, productVariants, stockMovements, stores } from "../db/schema";
 import type { AppDb } from "../db/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -209,12 +209,13 @@ export async function getStockOverview(db: AppDb): Promise<StockOverview> {
     else if (item.inventory <= item.lowStockThreshold) lowStockItems.push(item);
   }
 
+  const storeRow = await db.select({ currency: stores.currency }).from(stores).limit(1).get();
   return {
     totalSkus: allItems.length,
     outOfStockCount: outOfStockItems.length,
     lowStockCount: lowStockItems.length,
     totalInventoryValue,
-    currency: "DZD",
+    currency: storeRow?.currency ?? "DZD",
     outOfStockItems,
     lowStockItems,
     allItems,

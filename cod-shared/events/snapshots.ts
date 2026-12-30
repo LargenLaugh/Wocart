@@ -6,6 +6,7 @@
 
 import { sql, type SQL } from "drizzle-orm";
 import type { CustomFieldType } from "../checkout-form/policy";
+import type { StoreCurrency } from "../i18n/currency";
 import type { StoreLocale } from "../i18n/locales";
 import type { OrderStatus } from "../orders/lifecycle";
 import type { ShipmentKind } from "../shipments/model";
@@ -16,7 +17,7 @@ import type { ShipmentKind } from "../shipments/model";
  */
 export interface Money {
   amount: string;
-  currency: "DZD";
+  currency: StoreCurrency;
 }
 
 export interface Place<Id extends string | number> {
@@ -180,8 +181,10 @@ export class SqlJson<T> {
   constructor(readonly sql: SQL) {}
 }
 
+/** The store's active currency code as SQL, defaulting to 'DZD'. */
+export const storeCurrencySql = sql`coalesce((select s.currency from stores s limit 1), 'DZD')`;
 /** Money as the snapshots carry it. */
-export const moneySql = (column: SQL) => sql`json_object('amount', printf('%.2f', ${column}), 'currency', 'DZD')`;
+export const moneySql = (column: SQL) => sql`json_object('amount', printf('%.2f', ${column}), 'currency', ${storeCurrencySql})`;
 /** A moment as the snapshots carry it. */
 export const instantSql = (column: SQL) => sql`strftime('%Y-%m-%dT%H:%M:%fZ', ${column})`;
 const namedSql = (id: SQL, name: SQL) => sql`case when ${id} is null and ${name} is null then null else json_object('id', ${id}, 'name', ${name}) end`;
@@ -235,7 +238,7 @@ const orderJson = (orderId: SQL) => sql`(select json_object(
 
 /** What the order costs, however it is paid. */
 export function orderValue(order: Pick<OrderSnapshot, "subtotal" | "deliveryFee">): Money {
-  return { amount: (Number(order.subtotal.amount) + Number(order.deliveryFee.amount)).toFixed(2), currency: "DZD" };
+  return { amount: (Number(order.subtotal.amount) + Number(order.deliveryFee.amount)).toFixed(2), currency: order.subtotal.currency };
 }
 
 const idSql = (id: string | SQL) => (typeof id === "string" ? sql`${id}` : id);

@@ -81,7 +81,7 @@ const count = !view
         {view.products.length > 0 ? (
           <ul class="product-row listing-grid" style={`--across: ${across}`}>
             {view.products.map((product, i) => (
-              <li><ProductCard product={product} currencySymbol={config.currencySymbol} eager={i < across} copy={content} /></li>
+              <li><ProductCard product={product} currencySymbol={config.currencySymbol} currencyCode={config.currency} eager={i < across} copy={content} /></li>
             ))}
           </ul>
         ) : (

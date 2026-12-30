@@ -3,9 +3,10 @@ import { Check, CircleStop, Receipt, Trash2 } from "lucide-react";
 import { Alert, Button, Dialog, Field, Input, SearchPicker, Select, useConfirmDialog, type PickerOption } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { formatStoreDay, storeDay } from "@/lib/store-time";
 import { listProducts } from "@/features/products/api";
-import { COST_CATEGORIES, CURRENCIES, PER_ORDER_CHARGES, REPEATING_CHARGES, isPerOrder, type PerOrderCharge, type RepeatingCharge } from "../../../../../cod-shared/finance/model";
+import { COST_CATEGORIES, CURRENCIES, FOREIGN_CURRENCIES, PER_ORDER_CHARGES, REPEATING_CHARGES, isPerOrder, type ForeignCurrency, type PerOrderCharge, type RepeatingCharge } from "../../../../../cod-shared/finance/model";
 import { createCost, deleteCost, updateCost } from "@/features/finance/api";
 import { changedMeanwhile, chargeKind, costStatus, financeError, formatAmount, formatDinars, parseAmount, perMonth, PRESETS, rateOn, targetKey, type ChargeKind, type CostPreset } from "@/features/finance/model";
 import type { Cost, CostCategory, CostInput, CostProduct, Currency, ExchangeRate } from "@/features/finance/types";
@@ -46,13 +47,14 @@ export function CostSheet({ cost, preset, rates, canManage, onClose, onChanged }
   const t = useT("finance");
   const common = useT("common");
   const locale = useLocale();
+  const storeCurrency = useStoreCurrency();
   const confirm = useConfirmDialog();
   const today = storeDay();
   const start = cost?.charge ?? preset?.charge ?? "monthly";
   const [name, setName] = useState(cost?.name ?? (preset ? t(`presets.${preset.key}`) : ""));
   const [category, setCategory] = useState<CostCategory>(cost?.category ?? preset?.category ?? "other");
   const [amountText, setAmountText] = useState(cost ? String(cost.amount) : "");
-  const [currency, setCurrency] = useState<Currency>(cost?.currency ?? preset?.currency ?? "DZD");
+  const [currency, setCurrency] = useState<Currency>(cost?.currency ?? (preset ? (preset.currency === "DZD" ? storeCurrency.code : preset.currency) : storeCurrency.code));
   const [kind, setKind] = useState<ChargeKind>(chargeKind(start));
   const [every, setEvery] = useState<RepeatingCharge>(chargeKind(start) === "repeats" ? (start as RepeatingCharge) : "monthly");
   const [perOrder, setPerOrder] = useState<PerOrderCharge>(isPerOrder(start) ? start : "per_delivered");
@@ -69,7 +71,7 @@ export function CostSheet({ cost, preset, rates, canManage, onClose, onChanged }
   function pick(next: CostPreset) {
     setName(t(`presets.${next.key}`));
     setCategory(next.category);
-    setCurrency(next.currency);
+    setCurrency(next.currency === "DZD" ? storeCurrency.code : next.currency);
     setKind(chargeKind(next.charge));
     if (chargeKind(next.charge) === "repeats") setEvery(next.charge as RepeatingCharge);
     if (isPerOrder(next.charge)) setPerOrder(next.charge);
@@ -164,14 +166,15 @@ export function CostSheet({ cost, preset, rates, canManage, onClose, onChanged }
   const searchProducts = async (query: string): Promise<PickerOption[]> =>
     (await listProducts({ search: query || undefined, limit: 20 })).data.map((found) => ({ id: found.id, label: found.name, ...(found.sku ? { detail: found.sku } : {}) }));
 
+  const foreignCurrency = currency !== storeCurrency.code && (FOREIGN_CURRENCIES as readonly string[]).includes(currency) ? (currency as ForeignCurrency) : null;
   let preview: ReactNode = null;
   if (kind === "repeats" && amount !== null) {
     const monthly = perMonth(amount, every);
-    const rate = currency === "DZD" ? null : rateOn(rates, currency, today);
-    if (currency !== "DZD" && !rate) preview = <span className="text-tone-warning-text">{t("sheet.no_rate")}</span>;
+    const rate = foreignCurrency === null ? null : rateOn(rates, foreignCurrency, today);
+    if (foreignCurrency !== null && !rate) preview = <span className="text-tone-warning-text">{t("sheet.no_rate")}</span>;
     else if (rate) preview = t("sheet.preview_dzd", { amount: formatDinars(monthly * rate.dzdPerUnit, locale) });
-    else if (every !== "monthly") preview = t("sheet.preview_month", { amount: formatAmount(Math.round(monthly), "DZD", locale) });
-  } else if (currency !== "DZD" && !rateOn(rates, currency, today)) preview = <span className="text-tone-warning-text">{t("sheet.no_rate")}</span>;
+    else if (every !== "monthly") preview = t("sheet.preview_month", { amount: formatAmount(storeCurrency.decimals === 2 ? Math.round(monthly * 100) / 100 : Math.round(monthly), currency, locale) });
+  } else if (foreignCurrency !== null && !rateOn(rates, foreignCurrency, today)) preview = <span className="text-tone-warning-text">{t("sheet.no_rate")}</span>;
 
   const title = cost ? (canManage ? t("sheet.edit_title") : t("sheet.view_title")) : t("sheet.add_title");
   const productLabel = (value: CostProduct) => (value === null ? t("sheet.history_store") : t("sheet.history_for", { name: value.id === null ? t("list.product_gone", { name: value.name }) : value.name }));

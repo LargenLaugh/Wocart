@@ -32,6 +32,7 @@ export const bestSellers = defineComponent({
       ),
       viewAll: props.showViewAll ? storefrontPath("collection", { handle: props.collection }) : undefined,
       currencySymbol: context.store.currencySymbol,
+      currencyCode: context.store.currency,
       content,
     };
   },

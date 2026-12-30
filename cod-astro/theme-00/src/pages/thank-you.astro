@@ -3,10 +3,10 @@ import { createReadCache } from "@wocart/theme/astro";
 import StoreLayout from "@/theme/layouts/StoreLayout.astro";
 import Sections from "@/theme/components/surface/Sections.astro";
 import { thankYouCatalog } from "@/theme/catalog/families/thank-you";
-import { readThankYou } from "@wocart/storefront";
+import { readThankYouOrder } from "@/theme/pages/order-outcome";
 import { conversionTag } from "@wocart/storefront/astro";
 
-const { orderNumber, orderId, total, paid } = readThankYou(Astro.url);
+const { orderNumber, orderId, total, paid } = readThankYouOrder(Astro.url);
 
 // Which pixel this ORDER belongs to, and whether a browser event fires for it.
 //

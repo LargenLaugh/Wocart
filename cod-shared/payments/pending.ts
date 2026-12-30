@@ -12,6 +12,7 @@ import { and, asc, desc, eq, gt, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import type { Author } from "../events/actor";
 import { recordEvent } from "../events/record";
+import { hasAtMostDecimals, isStoreCurrency, roundMoney, type StoreCurrency } from "../i18n/currency";
 import { orderSnapshot, type PaymentSnapshot } from "../events/snapshots";
 import { isStockShortfall } from "../queries/order-stock";
 import { CouponNotApplicableError, raisedCouponRefusal } from "../queries/checkout-coupon";
@@ -47,10 +48,11 @@ export class AlreadyWaitingError extends Error {
   }
 }
 
-/** Dinars to pay online for a planned order: a whole number, or null when it cannot be paid online. */
+/** Amount to pay online for a planned order: positive with at most 2 decimals, or null when it cannot be paid online. */
 export function onlineTotal(plan: Pick<StoreOrderPlan, "row">): number | null {
-  const total = plan.row.price + (plan.row.deliveryFee ?? 0);
-  return Number.isInteger(total) && total > 0 ? total : null;
+  const raw = plan.row.price + (plan.row.deliveryFee ?? 0);
+  if (!Number.isFinite(raw) || raw <= 0 || !hasAtMostDecimals(raw, 2)) return null;
+  return roundMoney(raw, 2);
 }
 
 export interface PaymentStart {
@@ -61,7 +63,7 @@ export interface PaymentStart {
 
 const firstPayment = (db: AppDb, orderId: string, total: number, start: PaymentStart, now: string) => {
   const id = crypto.randomUUID();
-  return { id, insert: db.insert(payments).values({ id, orderId, provider: start.provider, live: start.live, amountMinor: total * 100, currency: start.currency, createdAt: now, updatedAt: now }) };
+  return { id, insert: db.insert(payments).values({ id, orderId, provider: start.provider, live: start.live, amountMinor: Math.round(total * 100), currency: start.currency, createdAt: now, updatedAt: now }) };
 };
 
 /**
@@ -73,7 +75,7 @@ const firstPayment = (db: AppDb, orderId: string, total: number, start: PaymentS
  */
 export async function holdForPayment(db: AppDb, planned: StoreOrderPlan, start: PaymentStart, now: string, request?: string): Promise<{ orderId: string; orderNumber: string; paymentId: string; total: number }> {
   const total = onlineTotal(planned);
-  if (total === null) throw new Error("An order paid online comes to whole dinars");
+  if (total === null) throw new Error("An order paid online must have a positive total with at most 2 decimals");
   const session = planned.checkoutSession ?? `payment:${planned.id}`;
   const plan: StoreOrderPlan = { ...planned, checkoutSession: session };
   const { row } = plan;
@@ -208,7 +210,10 @@ const paidStatement = (db: AppDb, { payment, read, payer, withoutStock }: PaidWi
     .where(and(eq(payments.id, payment.id), sql`${payments.state} <> 'paid'`));
 
 /** The payment as an event tells of it: `minor` of it, when only some was given back. */
-export const paymentSnapshot = (payment: Payment, minor: number = payment.amountMinor): PaymentSnapshot => ({ id: payment.id, provider: payment.provider, amount: { amount: (minor / 100).toFixed(2), currency: "DZD" }, test: !payment.live });
+export const paymentSnapshot = (payment: Payment, minor: number = payment.amountMinor): PaymentSnapshot => {
+  const currency: StoreCurrency = isStoreCurrency(payment.currency) ? payment.currency : "DZD";
+  return { id: payment.id, provider: payment.provider, amount: { amount: (minor / 100).toFixed(2), currency }, test: !payment.live };
+};
 
 const orderPaid = (db: AppDb, payment: Payment, now: string, when?: SQL): BatchStatement =>
   recordEvent(db, { type: "order.paid", subjectId: payment.orderId, orderId: payment.orderId, occurredAt: now, ...SYSTEM, data: { order: orderSnapshot(payment.orderId), payment: paymentSnapshot(payment) } }, when);

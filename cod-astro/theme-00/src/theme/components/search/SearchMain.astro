@@ -44,7 +44,7 @@ const title = query ? message(content, "searchResults", { count: result.total, q
   {query && result.items.length > 0 ? (
     <ul class="product-row listing-grid" style={`--across: ${across}`}>
       {result.items.map((product, i) => (
-        <li><ProductCard product={product} currencySymbol={config.currencySymbol} eager={i < 2} copy={content} /></li>
+        <li><ProductCard product={product} currencySymbol={config.currencySymbol} currencyCode={config.currency} eager={i < 2} copy={content} /></li>
       ))}
     </ul>
   ) : (

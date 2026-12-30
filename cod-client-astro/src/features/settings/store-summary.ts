@@ -1,6 +1,8 @@
 import { getStoreSummary, updateMyStore } from "./api";
 import type { MediaImage } from "../../../../cod-shared/media/model";
+import type { StoreCurrency } from "../../../../cod-shared/i18n/currency";
 import type { StoreLocale } from "../../../../cod-shared/i18n/locales";
+import { setActiveStoreCurrency } from "@/lib/store-currency";
 import type { StoreConfig, UpdateStoreData } from "./types";
 import { showStoreIdentity } from "./store-identity";
 
@@ -10,15 +12,25 @@ export interface StoreSummary {
   logo: MediaImage | null;
   /** The language its customers are written to in. */
   lang: StoreLocale;
+  currency?: StoreCurrency | string;
+  currencySymbol?: string;
 }
 
 const CACHE = "codflow:store-summary";
 let read: Promise<StoreSummary> | null = null;
 const watchers = new Set<(store: StoreSummary) => void>();
 
-function remember({ name, domain, logo, lang }: StoreSummary): StoreSummary {
-  const summary = { name, domain, logo, lang };
+function remember({ name, domain, logo, lang, currency, currencySymbol }: StoreSummary): StoreSummary {
+  const summary: StoreSummary = {
+    name,
+    domain,
+    logo,
+    lang,
+    ...(currency !== undefined ? { currency } : {}),
+    ...(currencySymbol !== undefined ? { currencySymbol } : {}),
+  };
   showStoreIdentity(summary);
+  setActiveStoreCurrency(summary);
   try {
     sessionStorage.setItem(CACHE, JSON.stringify(summary));
   } catch {

@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { IconButton } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/react";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { formatDeliveryMoney } from "@/features/delivery/model";
 import type { ConfiguredCompensation } from "@/features/delivery/types";
 
@@ -36,6 +37,7 @@ export function CompensationRow({
 }) {
   const t = useT("delivery");
   const locale = useLocale();
+  const { symbol, decimals } = useStoreCurrency();
   const ar = wilayaLabel(row.wilayaId);
   const fr = row.wilayaName ?? `#${row.wilayaId}`;
   if (isEditing) {
@@ -57,16 +59,16 @@ export function CompensationRow({
             <div className="relative w-36">
               <input
                 type="number"
-                inputMode="numeric"
+                inputMode={decimals === 2 ? "decimal" : "numeric"}
                 min={0}
-                step={50}
+                step={decimals === 2 ? 0.01 : 50}
                 autoFocus
                 value={draftFee}
                 onChange={(event) => onFeeChange(event.currentTarget.value)}
                 className="h-10 w-36 rounded-xl border border-input bg-card pe-10 ps-3 text-sm font-medium tabular-nums outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
               />
               <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-muted-foreground/40">
-                DA
+                {symbol}
               </span>
             </div>
             <IconButton

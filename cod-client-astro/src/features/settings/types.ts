@@ -38,6 +38,7 @@ export type UpdateStoreData = Partial<
     | "name"
     | "domain"
     | "lang"
+    | "currency"
     | "currencySymbol"
     | "metaTitle"
     | "metaDescription"

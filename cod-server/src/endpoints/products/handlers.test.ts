@@ -27,6 +27,7 @@ const mockDb = {
   select: vi.fn().mockReturnThis(),
   from: vi.fn().mockReturnThis(),
   where: vi.fn().mockReturnThis(),
+  limit: vi.fn().mockReturnThis(),
   get: vi.fn(),
 } as any;
 

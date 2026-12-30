@@ -37,6 +37,7 @@ const turnstileEnabled = config.turnstileEnabled === true && Boolean(config.turn
   <div
     id="checkout-root"
     data-currency={config.currencySymbol}
+    data-currency-code={config.currency}
     data-copy-items={messageData(content, "cartItems")}
     data-copy-out-of-stock={messageData(content, "cartLineOutOfStock")}
     data-copy-unavailable={content.cartLineUnavailable}
@@ -123,7 +124,7 @@ const turnstileEnabled = config.turnstileEnabled === true && Boolean(config.turn
           )}
 
           <PaymentChoice content={content} fieldErrors={fieldErrors} />
-          <CouponField content={content} cur={config.currencySymbol} couponRefusal={couponRefusal} />
+          <CouponField content={content} cur={config.currencySymbol} currencyCode={config.currency} couponRefusal={couponRefusal} />
         </div>
 
         <div class="checkout-order">

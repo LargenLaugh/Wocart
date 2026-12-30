@@ -1,23 +1,25 @@
 import { useState } from "react";
 import { Store } from "lucide-react";
-import { Input } from "@/components/ui";
+import { Input, Select } from "@/components/ui";
 import { useT } from "@/i18n/react";
 import { ImageUploader } from "@/features/uploads/components/ImageUploader";
 import type { MediaImage } from "@/features/uploads/api";
 import type { StoreConfig, UpdateStoreData } from "@/features/settings/types";
 import { FieldRow, SettingsSection } from "@/features/settings/components/SettingsSection";
+import { STORE_CURRENCIES, STORE_CURRENCY_INFO, defaultCurrencySymbol } from "../../../../../cod-shared/i18n/currency";
 
-/** Who the store is, wherever it shows: its name, its logo, how it writes prices, and its address on the web. */
+/** Who the store is, wherever it shows: its name, its logo, its currency and symbol, and its address on the web. */
 export function GeneralSettings({
   storeConfig,
   onSave,
 }: {
   storeConfig: StoreConfig;
-  onSave: (payload: Pick<UpdateStoreData, "name" | "logoKey" | "currencySymbol" | "domain">) => Promise<void>;
+  onSave: (payload: Pick<UpdateStoreData, "name" | "logoKey" | "currency" | "currencySymbol" | "domain">) => Promise<void>;
 }) {
   const t = useT("settings");
   const [name, setName] = useState(storeConfig.name);
   const [logo, setLogo] = useState<MediaImage | null>(storeConfig.logo);
+  const [currency, setCurrency] = useState(storeConfig.currency);
   const [currencySymbol, setCurrencySymbol] = useState(storeConfig.currencySymbol);
   const [domain, setDomain] = useState(storeConfig.domain ?? "");
 
@@ -30,7 +32,8 @@ export function GeneralSettings({
         await onSave({
           name: name.trim() || storeConfig.name,
           logoKey: logo?.key ?? null,
-          currencySymbol: currencySymbol.trim() || storeConfig.currencySymbol,
+          currency,
+          currencySymbol: currencySymbol.trim() || defaultCurrencySymbol(currency, storeConfig.lang),
           // Empty input clears the domain (links fall back to the deployment's
           // storefront URL); otherwise send the trimmed hostname.
           domain: domain.trim() === "" ? null : domain.trim(),
@@ -46,6 +49,26 @@ export function GeneralSettings({
       </FieldRow>
       <FieldRow label={t("store.logo_label")} help={t("store.logo_hint")}>
         <ImageUploader value={logo} onChange={setLogo} alt={name} shape="logo" />
+      </FieldRow>
+      <FieldRow label={t("store.currency_label")} help={t("store.currency_hint")}>
+        <Select
+          value={currency}
+          onChange={(event) => {
+            const next = event.currentTarget.value;
+            setCurrency(next);
+            setCurrencySymbol(defaultCurrencySymbol(next, storeConfig.lang));
+          }}
+          className="max-w-64"
+        >
+          {STORE_CURRENCIES.map((code) => {
+            const info = STORE_CURRENCY_INFO[code];
+            return (
+              <option key={code} value={code}>
+                {code} — {info.defaultSymbol} ({info.name})
+              </option>
+            );
+          })}
+        </Select>
       </FieldRow>
       <FieldRow label={t("store.currency_symbol_label")} help={t("store.currency_symbol_hint")}>
         <Input

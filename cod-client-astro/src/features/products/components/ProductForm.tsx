@@ -5,6 +5,8 @@ import {
 } from "@/features/auth/components/RequireAuth";
 import { useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
+import { useStoreCurrency } from "@/lib/store-currency";
+import { hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
 import { SCOPES } from "../../../../../cod-shared/rbac/scopes";
 import {
   createProduct,
@@ -78,6 +80,7 @@ function thresholdOf(text: string): number {
 export function ProductForm({ productId }: { productId?: string }) {
   const t = useT("products");
   const auth = useT("auth");
+  const { decimals } = useStoreCurrency();
   const identity = useIdentity();
   const confirm = useConfirmDialog();
   const editing = Boolean(productId);
@@ -262,7 +265,7 @@ export function ProductForm({ productId }: { productId?: string }) {
     if (!name.trim()) next.name = t("form.error_name_price_required");
     if (!price || Number(price) < 0)
       next.price = t("form.error_name_price_required");
-    else if (!Number.isInteger(Number(price)))
+    else if (!hasAtMostDecimals(Number(price), decimals))
       next.price = t("form.error_price_integer");
     if (!hasVariantsSwitch && !sku.trim())
       next.sku = t("form.error_sku_required");

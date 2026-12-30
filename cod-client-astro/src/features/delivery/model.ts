@@ -1,4 +1,6 @@
 import type { Locale } from "@/i18n/config";
+import { activeStoreCurrency } from "@/lib/store-currency";
+import { formatMoney } from "@/features/orders/model";
 import { intlLocale } from "@/lib/store-time";
 import { ZR_MAPPABLE_MEANINGS } from "../../../../cod-shared/carriers/providers";
 import { RETRYABLE_RESULTS } from "../../../../cod-shared/inbound/results";
@@ -140,16 +142,19 @@ export function driverErrorMessage(cause: unknown, t: (key: string) => string) {
 }
 
 export function formatDeliveryMoney(amount: number | null | undefined, locale: Locale) {
-  if (amount == null) return "-";
-  return `${new Intl.NumberFormat(intlLocale(locale)).format(amount)} DA`;
+  return formatMoney(amount, locale);
 }
 
-/** A price range as one amount when it holds one price, as "min–max DA" otherwise; "-" when there is none. */
+/** A price range as one amount when it holds one price, as "min–max <symbol>" otherwise; "-" when there is none. */
 export function formatPriceRange(range: PriceRange | null, locale: Locale) {
   if (!range) return "-";
   if (range.min === range.max) return formatDeliveryMoney(range.min, locale);
-  const number = new Intl.NumberFormat(intlLocale(locale));
-  return `${number.format(range.min)}–${number.format(range.max)} DA`;
+  const active = activeStoreCurrency();
+  const digits = active.decimals === 2 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {};
+  const number = new Intl.NumberFormat(intlLocale(locale), digits);
+  return active.symbolPosition === "prefix"
+    ? `${active.symbol}${number.format(range.min)}–${active.symbol}${number.format(range.max)}`
+    : `${number.format(range.min)}–${number.format(range.max)} ${active.symbol}`;
 }
 
 export function formatDeliveryDate(value: string, locale: Locale) {

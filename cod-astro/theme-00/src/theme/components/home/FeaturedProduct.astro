@@ -11,14 +11,16 @@ import { getProductView, storefrontPath } from "@wocart/storefront";
 import type { StoreFrontContent } from "@/theme/content";
 import type { featuredProduct } from "@/theme/catalog/home/featured-product.def";
 import Section from "@/theme/components/ui/Section.astro";
-import { formatAmount, formatCurrency } from "@/theme/utils/money";
+import { formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
 
 type Props = Pick<InferProps<typeof featuredProduct>, "featured" | "currencySymbol" | "scheme" | "style"> & {
   blocks: BlocksHandle;
+  currencyCode?: string;
   content: StoreFrontContent;
 };
 
-const { blocks, featured, currencySymbol, content, scheme, style } = Astro.props;
+const { blocks, featured, currencySymbol, currencyCode = Astro.locals.store.config.currency, content, scheme, style } = Astro.props;
+const prefixCurrency = isPrefixCurrency(currencyCode, currencySymbol);
 const view = featured ? getProductView(featured) : null;
 const photo = featured?.images[0];
 const rating = featured?.reviewStats && featured.reviewStats.reviewCount > 0 ? featured.reviewStats : null;
@@ -44,8 +46,8 @@ const excerpt = featured?.descriptionPlain ? featured.descriptionPlain.slice(0, 
           </p>
         )}
         <p class="spotlight-price">
-          <span class:list={["price", view.hasDiscount && "is-sale"]}>{formatAmount(view.basePrice)}<span class="price-cur">{currencySymbol}</span></span>
-          {view.hasDiscount && view.comparePrice !== null && <span class="price-was">{formatCurrency(view.comparePrice, currencySymbol)}</span>}
+          <span class:list={["price", view.hasDiscount && "is-sale"]}>{prefixCurrency && <span class="price-cur">{currencySymbol}</span>}{formatAmount(view.basePrice, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{currencySymbol}</span>}</span>
+          {view.hasDiscount && view.comparePrice !== null && <span class="price-was">{formatCurrency(view.comparePrice, currencySymbol, MONEY_LOCALE, currencyCode)}</span>}
         </p>
         {excerpt && <p class="spotlight-text">{excerpt}</p>}
         <a href={Astro.locals.store.href(storefrontPath("product", { handle: featured.handle }))} class="btn-primary btn-auto spotlight-cta">{content.featuredProductCta}</a>

@@ -8,6 +8,8 @@ import { formatMoney } from "@/features/orders/model";
 import { everyDay } from "@/lib/graphs";
 import { latinDigits } from "@/lib/digits";
 import { intlLocale, monthDays, shiftDay, shiftMonth } from "@/lib/store-time";
+import { activeStoreCurrency } from "@/lib/store-currency";
+import { currencyInfo } from "../../../../cod-shared/i18n/currency";
 import { isPerOrder, MAX_COST_AMOUNT, type RepeatingCharge } from "../../../../cod-shared/finance/model";
 import type { Cost, CostCategory, CostCharge, CostDay, CostParts, CostProduct, CostsSummary, Currency, ExchangeRate, ForeignCurrency } from "./types";
 
@@ -54,22 +56,30 @@ export function parseAmount(text: string, max = MAX_COST_AMOUNT): number | null 
   return value > 0 && value <= max ? value : null;
 }
 
-const SYMBOLS = { USD: "$", EUR: "€" } as const;
-
-/** An amount in its currency, as the merchant reads it: 30,000 DA, $20, 12,50 € — in Arabic, the number then its sign, like dinars. */
+/** An amount in its currency, as the merchant reads it: 30,000 DA, $20, 12,50 € — in Arabic, the number then its sign. */
 export function formatAmount(amount: number, currency: Currency, locale: Locale): string {
-  if (currency === "DZD") return formatMoney(amount, locale);
-  const digits = { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 };
-  if (locale === "ar") return `${new Intl.NumberFormat(intlLocale(locale), digits).format(amount)} ${SYMBOLS[currency]}`;
+  const active = activeStoreCurrency();
+  if (currency === active.code) return formatMoney(amount, locale);
+  const info = currencyInfo(currency);
+  const digits = { minimumFractionDigits: info.decimals === 2 && !Number.isInteger(amount) ? 2 : 0, maximumFractionDigits: info.decimals };
+  if (locale === "ar") return `${new Intl.NumberFormat(intlLocale(locale), digits).format(amount)} ${info.defaultSymbol}`;
   return new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency, currencyDisplay: "narrowSymbol", ...digits }).format(amount);
 }
 
-/** Dinars a summary counted, to the dinar; an amount under one dinar keeps its exact cents, never shown as 0. */
+/** Store-currency amount rounded to currency precision; sub-unit values keep exact digits, never shown as 0. */
 export function formatDinars(amount: number, locale: Locale): string {
+  const active = activeStoreCurrency();
+  if (active.decimals === 2) {
+    if (amount === 0) return formatMoney(0, locale);
+    const cents = Math.round(amount * 100);
+    if (cents !== 0) return formatMoney(cents / 100, locale);
+    const fraction = Math.min(6, Math.max(2, 1 - Math.floor(Math.log10(Math.abs(amount)))));
+    return formatMoney(amount, locale, undefined, { minimumFractionDigits: 2, maximumFractionDigits: fraction });
+  }
   const whole = Math.round(amount);
   if (whole !== 0 || amount === 0) return formatMoney(whole === 0 ? 0 : whole, locale);
   const fraction = Math.min(6, Math.max(2, 1 - Math.floor(Math.log10(Math.abs(amount)))));
-  return formatMoney(amount, locale, "DA", { minimumFractionDigits: 2, maximumFractionDigits: fraction });
+  return formatMoney(amount, locale, active.symbol, { minimumFractionDigits: 2, maximumFractionDigits: fraction });
 }
 
 /** Where a cost stands on a day. */

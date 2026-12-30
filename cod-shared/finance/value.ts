@@ -1,3 +1,4 @@
+import { currencyDecimals } from "../i18n/currency";
 import { addDays } from "../time/store-day";
 import { countsKey, isPerOrder, type CostCategory, type CostCharge, type CostVersion, type Currency, type DailyCounts, type ExchangeRate, type ForeignCurrency, type RepeatingCharge } from "./model";
 
@@ -82,13 +83,14 @@ export interface CostsValue {
  * always agree to the dinar as the merchant reads them; a day takes the
  * dinars its version reached on it, so the days add up to them too.
  */
-export function valueCosts(versions: readonly CostVersion[], rates: readonly ExchangeRate[], counts: ReadonlyMap<string, DailyCounts>, from: string, to: string): CostsValue {
+export function valueCosts(versions: readonly CostVersion[], rates: readonly ExchangeRate[], counts: ReadonlyMap<string, DailyCounts>, from: string, to: string, baseCurrency: Currency = "DZD"): CostsValue {
   const series = new Map<string, CostValue>();
   const centimes: CostsValue["centimes"] = { total: 0, ads: 0, running: 0, per_order: 0 };
   const missing = new Map<ForeignCurrency, MissingRate>();
 
   const currencies = new Map<string, Set<Currency>>();
   const days = new Map<string, CostDay>();
+  const step = currencyDecimals(baseCurrency) === 0 ? 100 : 1;
 
   for (const version of versions) {
     const line = series.get(version.seriesId) ?? { seriesId: version.seriesId, category: version.category, centimes: 0, ownMinor: 0, currency: null, orders: null, missingFrom: null };
@@ -100,7 +102,7 @@ export function valueCosts(versions: readonly CostVersion[], rates: readonly Exc
 
     const add = (date: string, centimesOfDay: number) => {
       dinars += centimesOfDay;
-      const reached = Math.round(dinars / 100) * 100;
+      const reached = Math.round(dinars / step) * step;
       if (reached === counted) return;
       const day = days.get(date) ?? { date, ads: 0, running: 0, per_order: 0 };
       day[group] += reached - counted;
@@ -111,14 +113,16 @@ export function valueCosts(versions: readonly CostVersion[], rates: readonly Exc
     const count = (day: string, minor: number) => {
       if (minor === 0) return;
       own += minor;
-      if (version.currency === "DZD") return add(day, minor);
-      const rate = rateOn(rates, version.currency, day);
+      if (version.currency === baseCurrency) return add(day, minor);
+      const rate = version.currency === "USD" || version.currency === "EUR" ? rateOn(rates, version.currency, day) : null;
       if (rate !== null) return add(day, (minor * rate) / 100);
-      if (line.missingFrom === null || day < line.missingFrom) line.missingFrom = day;
-      const gap = missing.get(version.currency) ?? { currency: version.currency, from: day, seriesIds: [] };
-      if (day < gap.from) gap.from = day;
-      if (!gap.seriesIds.includes(version.seriesId)) gap.seriesIds.push(version.seriesId);
-      missing.set(version.currency, gap);
+      if (version.currency === "USD" || version.currency === "EUR") {
+        if (line.missingFrom === null || day < line.missingFrom) line.missingFrom = day;
+        const gap = missing.get(version.currency) ?? { currency: version.currency, from: day, seriesIds: [] };
+        if (day < gap.from) gap.from = day;
+        if (!gap.seriesIds.includes(version.seriesId)) gap.seriesIds.push(version.seriesId);
+        missing.set(version.currency, gap);
+      }
     };
 
     const start = version.validFrom > from ? version.validFrom : from;

@@ -13,6 +13,7 @@ import {
   SwitchField,
 } from "@/components/ui";
 import { useT } from "@/i18n/react";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { ProductOptionsManager } from "@/features/products/components/ProductOptionsManager";
 import { VariantImagePicker } from "@/features/products/components/VariantImagePicker";
 import { isUnmade } from "@/features/products/model";
@@ -71,11 +72,14 @@ export function ProductVariantsCard({
   unreadable = false,
 }: ProductVariantsCardProps) {
   const t = useT("products");
-  const common = useT("common");
 
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkSkuPrefix, setBulkSkuPrefix] = useState("");
   const [bulkStock, setBulkStock] = useState("");
+
+  const { symbol, decimals } = useStoreCurrency();
+  const priceStep = decimals === 2 ? "0.01" : "1";
+  const priceInputMode = decimals === 2 ? "decimal" : "numeric";
 
   function updateVariantRow(
     index: number,
@@ -255,12 +259,12 @@ export function ProductVariantsCard({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1 text-xs text-muted-foreground">
-                      {t("form.variant_price")} ({common("currency.symbol")})
-                      <input type="number" inputMode="decimal" value={row.price} onChange={(event) => updateVariantRow(i, "price", event.currentTarget.value)} className="h-10 w-full rounded-lg border bg-card px-2 text-sm font-medium tabular-nums border-border" disabled={busy} />
+                      {t("form.variant_price")} ({symbol})
+                      <input type="number" inputMode={priceInputMode} step={priceStep} value={row.price} onChange={(event) => updateVariantRow(i, "price", event.currentTarget.value)} className="h-10 w-full rounded-lg border bg-card px-2 text-sm font-medium tabular-nums border-border" disabled={busy} />
                     </label>
                     <label className="space-y-1 text-xs text-muted-foreground">
-                      {t("form.variant_cost")} ({common("currency.symbol")})
-                      <input type="number" inputMode="decimal" min={0} value={row.cost} placeholder={productCost} onChange={(event) => updateVariantRow(i, "cost", event.currentTarget.value)} className="h-10 w-full rounded-lg border bg-card px-2 text-sm font-medium tabular-nums border-border" disabled={busy} />
+                      {t("form.variant_cost")} ({symbol})
+                      <input type="number" inputMode={priceInputMode} step={priceStep} min={0} value={row.cost} placeholder={productCost} onChange={(event) => updateVariantRow(i, "cost", event.currentTarget.value)} className="h-10 w-full rounded-lg border bg-card px-2 text-sm font-medium tabular-nums border-border" disabled={busy} />
                     </label>
                     <label className="space-y-1 text-xs text-muted-foreground">
                       {t("form.variant_sku")}
@@ -292,11 +296,10 @@ export function ProductVariantsCard({
                         {t("form.variant_label")}
                       </TableHead>
                       <TableHead className="text-start">
-                        {t("form.variant_price")} ({common("currency.symbol")}
-                        )
+                        {t("form.variant_price")} ({symbol})
                       </TableHead>
                       <TableHead className="text-start" title={t("form.variant_cost_hint")}>
-                        {t("form.variant_cost")} ({common("currency.symbol")})
+                        {t("form.variant_cost")} ({symbol})
                       </TableHead>
                       <TableHead className="text-start">
                         {t("form.variant_sku")}
@@ -333,6 +336,8 @@ export function ProductVariantsCard({
                         <TableCell>
                           <input
                             type="number"
+                            inputMode={priceInputMode}
+                            step={priceStep}
                             value={row.price}
                             onChange={(event) =>
                               updateVariantRow(
@@ -348,6 +353,8 @@ export function ProductVariantsCard({
                         <TableCell>
                           <input
                             type="number"
+                            inputMode={priceInputMode}
+                            step={priceStep}
                             min={0}
                             value={row.cost}
                             placeholder={productCost}

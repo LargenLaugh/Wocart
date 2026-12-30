@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { moneyNumber } from "@/lib/money-schema";
 import { MAX_PRICE_TIERS, MAX_TIER_QUANTITY, OFFER_KINDS } from "../../../../cod-shared/offers/model";
 
 /**
@@ -9,7 +10,7 @@ import { MAX_PRICE_TIERS, MAX_TIER_QUANTITY, OFFER_KINDS } from "../../../../cod
  */
 const priceTier = z.object({
   quantity: z.number().int().min(1).max(MAX_TIER_QUANTITY),
-  price: z.number().int().min(0),
+  price: moneyNumber({ min: 0 }),
   freeShipping: z.boolean().default(false),
 });
 

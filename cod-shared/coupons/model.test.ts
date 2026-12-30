@@ -54,16 +54,18 @@ describe("couponProblem", () => {
 
   it("holds each kind to its own value", () => {
     for (const value of [0, 101, 2.5]) expect(couponProblem(shape({ value }))).toBe("invalid_value");
-    for (const value of [0, -5, 9.5]) expect(couponProblem(shape({ kind: "fixed_amount", value }))).toBe("invalid_value");
+    for (const value of [0, -5, 0.99, 9.555]) expect(couponProblem(shape({ kind: "fixed_amount", value }))).toBe("invalid_value");
+    expect(couponProblem(shape({ kind: "fixed_amount", value: 9.5 }))).toBeNull();
     expect(couponProblem(shape({ kind: "free_shipping", value: 1 }))).toBe("invalid_value");
   });
 
-  it("caps only a percentage, and keeps every amount a whole positive dinar", () => {
+  it("caps only a percentage, and keeps every amount positive with at most 2 decimals", () => {
     expect(couponProblem(shape({ kind: "fixed_amount", value: 500, maxDiscount: 400 }))).toBe("max_discount_not_allowed");
     expect(couponProblem(shape({ kind: "free_shipping", value: 0, maxDiscount: 400 }))).toBe("max_discount_not_allowed");
     expect(couponProblem(shape({ maxDiscount: 0 }))).toBe("invalid_amount");
     expect(couponProblem(shape({ minSubtotal: 0 }))).toBe("invalid_amount");
-    expect(couponProblem(shape({ minSubtotal: 99.5 }))).toBe("invalid_amount");
+    expect(couponProblem(shape({ minSubtotal: 99.5 }))).toBeNull();
+    expect(couponProblem(shape({ minSubtotal: 99.555 }))).toBe("invalid_amount");
     expect(couponProblem(shape({ minQuantity: 0 }))).toBe("invalid_amount");
     expect(couponProblem(shape({ minQuantity: 2 }))).toBeNull();
   });

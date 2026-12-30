@@ -50,13 +50,13 @@ export const ProductVariantSchema = z
       example: { Color: "Red", Size: "M" },
     }),
     currency: z.string().openapi({ example: "DZD" }),
-    price: z.number().int().min(0).openapi({
-      description: "Price in DZD",
+    price: z.number().min(0).openapi({
+      description: "Price in store currency",
       example: 45000,
     }),
-    compareAtPrice: z.number().int().min(0).nullable().openapi({ example: null }),
-    costPrice: z.number().int().min(0).nullable().openapi({
-      description: "What one unit costs the merchant in DZD. Null uses the product's cost. Never shown to shoppers.",
+    compareAtPrice: z.number().min(0).nullable().openapi({ example: null }),
+    costPrice: z.number().min(0).nullable().openapi({
+      description: "What one unit costs the merchant in store currency. Null uses the product's cost. Never shown to shoppers.",
       example: null,
     }),
     sku: z.string().openapi({
@@ -150,12 +150,12 @@ export const ProductSchema = z
       example: "samsung-galaxy-a54-1a2b3c4d",
     }),
     currency: z.string().openapi({ example: "DZD" }),
-    price: z.number().int().min(0).openapi({
-      description: "Price in DZD (smallest unit)",
+    price: z.number().min(0).openapi({
+      description: "Price in store currency",
       example: 45000,
     }),
-    compareAtPrice: z.number().int().min(0).nullable().openapi({ example: null }),
-    costPrice: z.number().int().min(0).nullable().openapi({ example: null }),
+    compareAtPrice: z.number().min(0).nullable().openapi({ example: null }),
+    costPrice: z.number().min(0).nullable().openapi({ example: null }),
     type: z.enum(["PHYSICAL", "DIGITAL"]).openapi({ example: "PHYSICAL" }),
     hasVariants: z.boolean().openapi({ example: true }),
     variantOptions: z.array(ProductVariantOptionSchema).nullable().openapi({
@@ -317,8 +317,8 @@ export const StockOverviewSchema = z
     }),
     outOfStockCount: z.number().int().openapi({ example: 3 }),
     lowStockCount: z.number().int().openapi({ example: 7 }),
-    totalInventoryValue: z.number().int().openapi({
-      description: "Sum of (inventory × price) across all tracked SKUs, in DZD.",
+    totalInventoryValue: z.number().openapi({
+      description: "Sum of (inventory × price) across all tracked SKUs, in store currency.",
       example: 1250000,
     }),
     currency: z.string().openapi({ example: "DZD" }),
@@ -412,7 +412,7 @@ export const OfferSchema = z
       .array(
         z.object({
           quantity: z.number().int().min(1).openapi({ description: "From this many units", example: 2 }),
-          price: z.number().int().min(0).openapi({ description: "The whole price for that many, in DZD", example: 3500 }),
+          price: z.number().min(0).openapi({ description: "The whole price for that many, in store currency", example: 3500 }),
           freeShipping: z.boolean().openapi({ description: "Delivery is free from this tier" }),
         }),
       )

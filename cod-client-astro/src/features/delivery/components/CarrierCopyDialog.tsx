@@ -6,6 +6,8 @@ import { notify } from "@/lib/notify";
 import { relativeTime } from "@/lib/relative-time";
 import { wilayaLabel } from "@/lib/places";
 import { useLocale, useT } from "@/i18n/react";
+import { useStoreCurrency } from "@/lib/store-currency";
+import { hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
 import { formatMoney } from "@/features/orders/model";
 import { copyCarrierRates, listAllDeliveryCompanies, previewCarrierCopy, syncCompanyPlaces, type CarrierPricingDraft } from "@/features/delivery/api";
 import type { DeliveryCompany, ShippingProfileWithRules } from "@/features/delivery/types";
@@ -61,6 +63,7 @@ function Price({ now, was, on, wasOn }: { now: number | null; was: number | null
 export function CarrierCopyDialog({ profile, onClose, onCopied }: { profile: ShippingProfileWithRules; onClose: () => void; onCopied: (profile: ShippingProfileWithRules) => void }) {
   const t = useT("settings");
   const locale = useLocale();
+  const { decimals } = useStoreCurrency();
   const [companies, setCompanies] = useState<DeliveryCompany[] | null>(null);
   const [companyId, setCompanyId] = useState("");
   const [add, setAdd] = useState("0");
@@ -71,7 +74,7 @@ export function CarrierCopyDialog({ profile, onClose, onCopied }: { profile: Shi
   const [readAgain, setReadAgain] = useState(0);
 
   const amount = Number(add);
-  const amountValid = add.trim() !== "" && Number.isInteger(amount) && amount >= 0 && amount <= 5000;
+  const amountValid = add.trim() !== "" && hasAtMostDecimals(amount, decimals) && amount >= 0 && amount <= 5000;
   const draft: CarrierPricingDraft | null = companyId && amountValid ? { companyId, add: amount, roundTo } : null;
 
   useEffect(() => {
@@ -164,7 +167,7 @@ export function CarrierCopyDialog({ profile, onClose, onCopied }: { profile: Shi
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label={t("shipping.copy.add")} hint={t("shipping.copy.add_hint")} error={amountValid ? undefined : t("shipping.copy.add_invalid")}>
-            <Input type="number" inputMode="numeric" min={0} max={5000} step={1} value={add} onChange={(event) => setAdd(event.currentTarget.value)} />
+            <Input type="number" inputMode={decimals === 2 ? "decimal" : "numeric"} min={0} max={5000} step={decimals === 2 ? 0.01 : 1} value={add} onChange={(event) => setAdd(event.currentTarget.value)} />
           </Field>
           <Field label={t("shipping.copy.round")}>
             <Select value={String(roundTo)} onChange={(event) => setRoundTo(Number(event.currentTarget.value) as (typeof ROUNDINGS)[number])} aria-label={t("shipping.copy.round")}>

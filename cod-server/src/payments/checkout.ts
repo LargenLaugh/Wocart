@@ -48,11 +48,13 @@ export const providerFailed = (method: string) => new AppError(`${paymentProvide
 export const noWayToPay = () => new ConflictError("Shoppers would have no way left to pay", ERROR_CODES.NO_WAY_TO_PAY);
 const notWaiting = () => new ConflictError("This order no longer waits for a payment", ERROR_CODES.PAYMENT_NOT_WAITING);
 
+const storeCurrency = async (ctx: PaymentContext) => (await ctx.db.select({ currency: stores.currency }).from(stores).where(eq(stores.id, ctx.storeId)).get())?.currency ?? "DZD";
+
 /** Refused before anything is written: the method is on, and takes this total. */
 export async function assertPayable(ctx: PaymentContext, method: string, total: number | null): Promise<PaymentSetup> {
-  const setup = await setupOf(ctx, method);
+  const [setup, currency] = await Promise.all([setupOf(ctx, method), storeCurrency(ctx)]);
   if (!setup?.enabled) throw unavailable(method, "off");
-  if (total === null || total * 100 < setup.provider.capabilities.minimumMinor || !setup.provider.capabilities.currencies.includes("DZD")) throw unavailable(method, "amount");
+  if (total === null || Math.round(total * 100) < setup.provider.capabilities.minimumMinor || !setup.provider.capabilities.currencies.includes(currency)) throw unavailable(method, "amount");
   return setup;
 }
 
@@ -80,6 +82,7 @@ interface Opening {
   orderId: string;
   orderNumber: string;
   total: number;
+  currency: string;
   customer: PaymentRequest["customer"];
   locale: StoreLocale;
   returnUrl: string;
@@ -88,15 +91,15 @@ interface Opening {
 const customerOf = ({ row }: Pick<StoreOrderPlan, "row">): PaymentRequest["customer"] => ({ name: row.customerName, phone: row.phone, email: row.customerEmail ?? null });
 
 /** Asks the provider for a place to pay. Without one, the attempt is over. */
-async function open(ctx: PaymentContext, { setup, paymentId, orderId, orderNumber, total, customer, locale, returnUrl }: Opening): Promise<string> {
+async function open(ctx: PaymentContext, { setup, paymentId, orderId, orderNumber, total, currency, customer, locale, returnUrl }: Opening): Promise<string> {
   const { provider, feePayer } = setup;
   const back = new URL(returnUrl);
   back.searchParams.set("order", orderId);
   try {
     const opened = await provider.create({
       paymentId,
-      amountMinor: total * 100,
-      currency: "DZD",
+      amountMinor: Math.round(total * 100),
+      currency,
       locale,
       description: orderNumber,
       feePayer,
@@ -118,7 +121,8 @@ async function open(ctx: PaymentContext, { setup, paymentId, orderId, orderNumbe
 /** Holds a planned order and opens its payment: where to send the shopper. An order whose payment cannot be opened is not held. */
 export async function startPayment(ctx: PaymentContext, input: { plan: StoreOrderPlan; setup: PaymentSetup; locale: StoreLocale; returnUrl: string; request: string }): Promise<PaymentView> {
   const { plan, setup, locale, returnUrl } = input;
-  const start = { provider: setup.provider.key, live: setup.provider.live, currency: "DZD" };
+  const currency = await storeCurrency(ctx);
+  const start = { provider: setup.provider.key, live: setup.provider.live, currency };
   let held: Awaited<ReturnType<typeof holdForPayment>>;
   try {
     held = await holdForPayment(ctx.db, plan, start, iso(ctx), input.request);
@@ -127,7 +131,7 @@ export async function startPayment(ctx: PaymentContext, input: { plan: StoreOrde
     throw error;
   }
   try {
-    await open(ctx, { setup, ...held, customer: customerOf(plan), locale, returnUrl });
+    await open(ctx, { setup, ...held, currency, customer: customerOf(plan), locale, returnUrl });
     return (await currentView(ctx, held.orderId))!;
   } catch (error) {
     await endPendingOrder(ctx.db, held.orderId, iso(ctx));
@@ -269,10 +273,10 @@ export async function retryPayment(ctx: PaymentContext, orderId: string, input: 
   const view = await paymentStatus(ctx, orderId);
   if (!view || view.state === "paid" || view.state === "cash" || (view.state === "waiting" && view.payUrl)) return view;
   if (view.state === "ended") throw notWaiting();
-  const [setup, pending] = await Promise.all([assertPayable(ctx, view.method, view.total), pendingOrder(ctx.db, orderId)]);
-  const again = await payAgain(ctx.db, orderId, { provider: setup.provider.key, live: setup.provider.live, currency: "DZD" }, iso(ctx));
+  const [setup, pending, currency] = await Promise.all([assertPayable(ctx, view.method, view.total), pendingOrder(ctx.db, orderId), storeCurrency(ctx)]);
+  const again = await payAgain(ctx.db, orderId, { provider: setup.provider.key, live: setup.provider.live, currency }, iso(ctx));
   if (!again || !pending) throw notWaiting();
-  await open(ctx, { setup, paymentId: again.paymentId, orderId, orderNumber: view.orderNumber, total: again.total, customer: customerOf(JSON.parse(pending.submissionJson) as StoreOrderPlan), ...input });
+  await open(ctx, { setup, paymentId: again.paymentId, orderId, orderNumber: view.orderNumber, total: again.total, currency, customer: customerOf(JSON.parse(pending.submissionJson) as StoreOrderPlan), ...input });
   return currentView(ctx, orderId);
 }
 

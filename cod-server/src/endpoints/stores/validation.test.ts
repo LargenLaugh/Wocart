@@ -21,3 +21,19 @@ describe("a store's domain", () => {
     }
   });
 });
+
+describe("a store's currency and free-shipping threshold", () => {
+  it("accepts all supported store currencies and rejects unknown ones", () => {
+    for (const currency of ["DZD", "HUF", "PLN", "EUR", "DKK", "USD"]) {
+      expect(updateStoreSchema.safeParse({ currency }).success, currency).toBe(true);
+    }
+    expect(updateStoreSchema.safeParse({ currency: "GBP" }).success).toBe(false);
+  });
+
+  it("accepts integer and up-to-2-decimal thresholds >= 1, rejecting 0 and >2 decimals", () => {
+    expect(updateStoreSchema.safeParse({ freeShippingThreshold: 49.99 }).success).toBe(true);
+    expect(updateStoreSchema.safeParse({ freeShippingThreshold: 100 }).success).toBe(true);
+    expect(updateStoreSchema.safeParse({ freeShippingThreshold: 0 }).success).toBe(false);
+    expect(updateStoreSchema.safeParse({ freeShippingThreshold: 49.999 }).success).toBe(false);
+  });
+});

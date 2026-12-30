@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { InfoTip, TableHead } from "@/components/ui";
 import { formatDinars } from "@/features/finance/model";
 import type { Locale } from "@/i18n/config";
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { intlLocale } from "@/lib/store-time";
 import { spendParts } from "../report-model";
 
@@ -43,7 +44,14 @@ export function formatAdDinars(amount: number, locale: Locale): string {
   const centimes = Math.round(amount * 100);
   if (centimes === 0 && amount !== 0) return formatDinars(amount, locale);
   const cents = centimes % 100 === 0 ? 0 : 2;
-  return `${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: cents, maximumFractionDigits: cents }).format(centimes === 0 ? 0 : centimes / 100)} DA`;
+  const active = activeStoreCurrency();
+  const value = centimes === 0 ? 0 : centimes / 100;
+  const opts = { minimumFractionDigits: cents, maximumFractionDigits: cents };
+  if (active.symbolPosition === "prefix") {
+    const abs = new Intl.NumberFormat(intlLocale(locale), opts).format(Math.abs(value));
+    return value < 0 ? `-${active.symbol}${abs}` : `${active.symbol}${abs}`;
+  }
+  return `${new Intl.NumberFormat(intlLocale(locale), opts).format(value)} ${active.symbol}`;
 }
 
 /** "1,784 DA + 12.40 USD": dinars, then each currency left without a rate, in its own money. */

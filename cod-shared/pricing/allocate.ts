@@ -8,15 +8,18 @@
  * quantity; a coupon shares its discount across the lines it covers by what
  * each costs.
  */
-export function allocate(total: number, weights: readonly number[]): number[] {
+export function allocate(total: number, weights: readonly number[], decimals?: 0 | 2): number[] {
   const sum = weights.reduce((acc, weight) => acc + weight, 0);
   if (sum === 0) {
     if (total !== 0) throw new RangeError("allocate: a non-zero total needs a positive weight");
     return weights.map(() => 0);
   }
-  const exact = weights.map((weight) => (total * weight) / sum);
+  const d = decimals ?? (Number.isInteger(total) ? 0 : 2);
+  const factor = 10 ** d;
+  const totalMinor = Math.round(total * factor);
+  const exact = weights.map((weight) => (totalMinor * weight) / sum);
   const shares = exact.map(Math.floor);
-  let left = total - shares.reduce((acc, value) => acc + value, 0);
+  let left = totalMinor - shares.reduce((acc, value) => acc + value, 0);
   const order = exact
     .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
     .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
@@ -25,5 +28,5 @@ export function allocate(total: number, weights: readonly number[]): number[] {
     shares[index]! += 1;
     left -= 1;
   }
-  return shares;
+  return factor === 1 ? shares : shares.map((share) => share / factor);
 }

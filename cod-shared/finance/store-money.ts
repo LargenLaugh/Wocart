@@ -8,7 +8,8 @@
 import { sql } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { AppDb } from "../db/client";
-import { orders, shipments } from "../db/schema";
+import { orders, shipments, stores } from "../db/schema";
+import { currencyDecimals, roundMoney } from "../i18n/currency";
 import { adSpendIn } from "../marketing/ad-spend";
 import { deliveryCostSql } from "../orders/delivery-cost-sql";
 import type { ActivityWindow } from "../queries/analytics";
@@ -78,7 +79,8 @@ export async function storeMoney(db: AppDb, window: ActivityWindow, now: Date = 
   const to = storeDayOf(now.toISOString());
   const from = addDays(to, 1 - window);
   const before = addDays(from, -window);
-  const [ended, [goods], spend, own] = await Promise.all([
+  const [storeRow, ended, [goods], spend, own] = await Promise.all([
+    db.select({ currency: stores.currency }).from(stores).limit(1).get(),
     db.all<EndedRow>(sql`
       with ended as (${endedParcels("delivered", before, to)} union all ${endedParcels("returned", before, to)})
       select ${storeDateOf("at")} as date, total(cash) as collected, sum(arrived) as delivered, sum(1 - arrived) as returned, total(cost) as delivery_cost, sum(cost is null) as unpriced
@@ -90,6 +92,7 @@ export async function storeMoney(db: AppDb, window: ActivityWindow, now: Date = 
     adSpendIn(db, { from, to }),
     costsSummary(db, from, to),
   ]);
+  const decimals = currencyDecimals(storeRow?.currency);
   const recent = ended.filter((row) => row.date >= from);
   return {
     from,
@@ -101,7 +104,7 @@ export async function storeMoney(db: AppDb, window: ActivityWindow, now: Date = 
     unknownCostUnits: goods!.unknown,
     deliveryCost: recent.reduce((sum, row) => sum + row.delivery_cost, 0),
     unpricedParcels: recent.reduce((sum, row) => sum + row.unpriced, 0),
-    ads: Math.round(spend.dinars) + fromMinor(own.centimes.ads),
+    ads: roundMoney(spend.dinars, decimals) + fromMinor(own.centimes.ads),
     costs: fromMinor(own.centimes.running + own.centimes.per_order),
     missingRates: [...new Set([...spend.unrated, ...own.missing.map((gap) => gap.currency)])].sort(),
   };

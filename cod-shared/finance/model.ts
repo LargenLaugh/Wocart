@@ -23,7 +23,9 @@
  * and named, never guessed.
  */
 
-export const CURRENCIES = ["DZD", "USD", "EUR"] as const;
+import { STORE_CURRENCIES } from "../i18n/currency";
+
+export const CURRENCIES = STORE_CURRENCIES;
 export type Currency = (typeof CURRENCIES)[number];
 
 /** The currencies a rate is set for. */

@@ -135,7 +135,7 @@ describe("seedStorePages", () => {
     );
     expect(pages).toHaveLength(4);
     for (const page of pages) {
-      expect(page.translations.map((t) => t.locale).sort()).toEqual(["ar", "en", "fr"]);
+      expect(page.translations.map((t) => t.locale).sort()).toEqual(["ar", "da", "en", "fr", "hu", "nl", "pl"]);
       expect(page.translations.every((t) => t.source === "template")).toBe(true);
     }
   });

@@ -70,6 +70,7 @@ export function initCouponField(root: ParentNode, onApply: () => void): CouponFi
 
   const copy = readCopy(field.dataset.couponCopy);
   const currency = field.dataset.currency ?? "";
+  const currencyCode = field.dataset.currencyCode || "DZD";
   const form = field.closest("form");
   let applied: string | undefined;
   /** The quote has answered for the applied code — `outcome` is what it said. */
@@ -166,7 +167,7 @@ export function initCouponField(root: ParentNode, onApply: () => void): CouponFi
         if (resume) form?.requestSubmit();
         return;
       }
-      const notice = couponNotice(answer, copy, document.documentElement.lang || "ar", currency);
+      const notice = couponNotice(answer, copy, document.documentElement.lang || "ar", currency, currencyCode);
       say(notice.text, notice.tone);
       if (resume && answer.applied) form?.requestSubmit();
       else if (resume) input.focus();

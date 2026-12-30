@@ -3,6 +3,7 @@
  */
 
 import { z } from "zod";
+import { moneyNumber } from "@/lib/money-schema";
 import { LAST_WILAYA_ID } from "../../../../cod-shared/places";
 import { CARRIER_PRICING_MAX_ADD } from "../../../../cod-shared/carriers/profile-from-rates";
 
@@ -42,7 +43,7 @@ export const communeOverrideSchema = z.object({
 /** Copying a delivery company's rates into this profile: which company, and how its prices become the customer's. */
 export const carrierCopySchema = z.object({
   companyId: z.string().min(1),
-  add: z.number().int().min(0).max(CARRIER_PRICING_MAX_ADD).default(0),
+  add: moneyNumber({ min: 0, max: CARRIER_PRICING_MAX_ADD }).default(0),
   roundTo: z.union([z.literal(0), z.literal(10), z.literal(50), z.literal(100)]).default(0),
 });
 

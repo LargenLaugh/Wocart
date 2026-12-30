@@ -1,5 +1,5 @@
 import { and, eq, notInArray } from "drizzle-orm";
-import { storeContentOverrides, storeLocales, storeThemeSettings, stores } from "../db/schema";
+import { productVariants, products, storeContentOverrides, storeLocales, storeThemeSettings, stores } from "../db/schema";
 import type { AppDb } from "../db/client";
 import type { LocaleRow } from "../stores/settings";
 
@@ -34,6 +34,12 @@ export async function updateStore(
   const statements: BatchStatement[] = [
     db.update(stores).set({ ...data, updatedAt: now }).where(eq(stores.id, storeId)),
   ];
+  if (data.currency !== undefined) {
+    statements.push(
+      db.update(products).set({ currency: data.currency }),
+      db.update(productVariants).set({ currency: data.currency }),
+    );
+  }
   if (locales !== null) {
     statements.push(
       db.delete(storeLocales).where(

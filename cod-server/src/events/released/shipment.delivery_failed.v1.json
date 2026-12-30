@@ -100,7 +100,14 @@
             },
             "currency": {
               "type": "string",
-              "const": "DZD"
+              "enum": [
+                "DZD",
+                "HUF",
+                "PLN",
+                "EUR",
+                "DKK",
+                "USD"
+              ]
             }
           },
           "required": [
@@ -448,7 +455,14 @@
                   },
                   "currency": {
                     "type": "string",
-                    "const": "DZD"
+                    "enum": [
+                      "DZD",
+                      "HUF",
+                      "PLN",
+                      "EUR",
+                      "DKK",
+                      "USD"
+                    ]
                   }
                 },
                 "required": [
@@ -466,7 +480,14 @@
                   },
                   "currency": {
                     "type": "string",
-                    "const": "DZD"
+                    "enum": [
+                      "DZD",
+                      "HUF",
+                      "PLN",
+                      "EUR",
+                      "DKK",
+                      "USD"
+                    ]
                   }
                 },
                 "required": [
@@ -484,7 +505,14 @@
                   },
                   "currency": {
                     "type": "string",
-                    "const": "DZD"
+                    "enum": [
+                      "DZD",
+                      "HUF",
+                      "PLN",
+                      "EUR",
+                      "DKK",
+                      "USD"
+                    ]
                   }
                 },
                 "required": [
@@ -558,7 +586,14 @@
             },
             "currency": {
               "type": "string",
-              "const": "DZD"
+              "enum": [
+                "DZD",
+                "HUF",
+                "PLN",
+                "EUR",
+                "DKK",
+                "USD"
+              ]
             }
           },
           "required": [
@@ -576,7 +611,14 @@
             },
             "currency": {
               "type": "string",
-              "const": "DZD"
+              "enum": [
+                "DZD",
+                "HUF",
+                "PLN",
+                "EUR",
+                "DKK",
+                "USD"
+              ]
             }
           },
           "required": [
@@ -594,7 +636,14 @@
             },
             "currency": {
               "type": "string",
-              "const": "DZD"
+              "enum": [
+                "DZD",
+                "HUF",
+                "PLN",
+                "EUR",
+                "DKK",
+                "USD"
+              ]
             }
           },
           "required": [
@@ -618,7 +667,14 @@
                 },
                 "currency": {
                   "type": "string",
-                  "const": "DZD"
+                  "enum": [
+                    "DZD",
+                    "HUF",
+                    "PLN",
+                    "EUR",
+                    "DKK",
+                    "USD"
+                  ]
                 }
               },
               "required": [
@@ -636,7 +692,14 @@
                 },
                 "currency": {
                   "type": "string",
-                  "const": "DZD"
+                  "enum": [
+                    "DZD",
+                    "HUF",
+                    "PLN",
+                    "EUR",
+                    "DKK",
+                    "USD"
+                  ]
                 }
               },
               "required": [
@@ -674,7 +737,14 @@
                     },
                     "currency": {
                       "type": "string",
-                      "const": "DZD"
+                      "enum": [
+                        "DZD",
+                        "HUF",
+                        "PLN",
+                        "EUR",
+                        "DKK",
+                        "USD"
+                      ]
                     }
                   },
                   "required": [

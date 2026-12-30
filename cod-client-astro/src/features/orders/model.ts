@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
 import { apart } from "@/lib/apart";
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { intlLocale } from "@/lib/store-time";
 import type { StoreLocale } from "../../../../cod-shared/i18n/locales";
 import { allowedTransitions } from "../../../../cod-shared/orders/lifecycle";
@@ -419,12 +420,26 @@ export function deliveryTimeline(shipment: Pick<Shipment, "events">): ShipmentEv
 export function formatMoney(
   amount: number | null | undefined,
   locale: Locale | StoreLocale,
-  currency = "DA",
+  currency?: string,
   digits: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {},
 ): string {
   if (amount == null) return "-";
-  const number = new Intl.NumberFormat(intlLocale(locale), digits).format(amount);
-  return amount < 0 ? `${apart(number)} ${currency}` : `${number} ${currency}`;
+  const active = activeStoreCurrency();
+  const useActive = currency === undefined;
+  const symbol = useActive ? active.symbol : currency;
+  const hasDigits = digits.minimumFractionDigits !== undefined || digits.maximumFractionDigits !== undefined;
+  const formatOptions = hasDigits
+    ? digits
+    : useActive && active.decimals === 2
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : {};
+  const isPrefix = useActive && active.symbolPosition === "prefix";
+  if (isPrefix) {
+    const abs = new Intl.NumberFormat(intlLocale(locale), formatOptions).format(Math.abs(amount));
+    return amount < 0 ? apart(`-${symbol}${abs}`) : `${symbol}${abs}`;
+  }
+  const number = new Intl.NumberFormat(intlLocale(locale), formatOptions).format(amount);
+  return amount < 0 ? `${apart(number)} ${symbol}` : `${number} ${symbol}`;
 }
 
 export function orderTotal(

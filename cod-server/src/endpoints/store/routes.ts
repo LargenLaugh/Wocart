@@ -503,7 +503,7 @@ const createStoreOrderRoute = defineRoute({
             price: z.number(),
             deliveryFee: z.number(),
             total: z.number().openapi({ description: "price + deliveryFee, offers and coupon applied" }),
-            couponDiscount: z.number().int().openapi({ description: "What the coupon took off; 0 without one" }),
+            couponDiscount: z.number().openapi({ description: "What the coupon took off; 0 without one" }),
             payment: z
               .object({ method: z.string().openapi({ example: "chargily" }), payUrl: z.string().openapi({ description: "Where the shopper pays" }) })
               .optional()
@@ -536,7 +536,7 @@ const StorePaymentSchema = z
     method: z.string().openapi({ example: "chargily" }),
     price: z.number(),
     deliveryFee: z.number(),
-    couponDiscount: z.number().int(),
+    couponDiscount: z.number(),
     total: z.number().openapi({ description: "What is paid online: price + deliveryFee" }),
     state: z.enum(["waiting", "failed", "paid", "cash", "ended"]).openapi({
       description:
@@ -687,7 +687,7 @@ const validateCartRoute = defineRoute({
                 lineTotal: z.number().openapi({ description: "What the line costs, offers and coupon applied" }),
                 offerId: z.string().nullable().openapi({ description: "The offer applied to the line; null when none" }),
                 offerName: z.string().nullable().openapi({ description: "That offer's name, in the shopper's language" }),
-                discount: z.number().int().openapi({ description: "The line's share of the coupon's discount, already out of `lineTotal`" }),
+                discount: z.number().openapi({ description: "The line's share of the coupon's discount, already out of `lineTotal`" }),
                 maxQuantity: z.number().int().nullable(),
                 blocker: z
                   .enum(["missing", "unlisted", "out_of_stock"])
@@ -710,19 +710,19 @@ const validateCartRoute = defineRoute({
             ),
             freeDelivery: z.object({
               fromOffer: z.boolean(),
-              threshold: z.number().int().nullable().openapi({ description: "The store's free-delivery amount; null when it has none" }),
+              threshold: z.number().nullable().openapi({ description: "The store's free-delivery amount; null when it has none" }),
               qualified: z.boolean().openapi({ description: "Delivery is free for this basket, wherever it goes: by an offer, the coupon or the store's amount" }),
               remaining: z.number().openapi({ description: "How much more to spend for the store's free delivery; 0 once delivery is free, or with no amount" }),
               by: z.enum(["offer", "coupon", "threshold"]).nullable().openapi({ description: "Why delivery is free; null when it is not" }),
             }),
             coupon: z
               .union([
-                z.object({ code: z.string(), applied: z.literal(true), discount: z.number().int(), freeShipping: z.boolean() }),
+                z.object({ code: z.string(), applied: z.literal(true), discount: z.number(), freeShipping: z.boolean() }),
                 z.object({
                   code: z.string(),
                   applied: z.literal(false),
                   reason: z.enum(COUPON_REFUSAL_REASONS),
-                  shortBy: z.number().int().optional().openapi({ description: "Dinars, or items, the covered lines still lack" }),
+                  shortBy: z.number().optional().openapi({ description: "Amount, or items, the covered lines still lack" }),
                   startsAt: z.string().optional(),
                 }),
               ])

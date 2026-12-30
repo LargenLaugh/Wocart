@@ -12,10 +12,11 @@ interface Props {
   products?: Array<ProductList | Product>;
   viewAll?: string;
   currencySymbol?: string;
+  currencyCode?: string;
   content?: StoreFrontContent;
 }
 
-const { name = "", products = [], viewAll = "", currencySymbol = "", content = Astro.locals.store.content } = Astro.props;
+const { name = "", products = [], viewAll = "", currencySymbol = "", currencyCode, content = Astro.locals.store.content } = Astro.props;
 ---
 
 {products.length > 0 && (
@@ -23,7 +24,7 @@ const { name = "", products = [], viewAll = "", currencySymbol = "", content = A
     <h3 class="tab-panel-name">{name}</h3>
     <ul class="product-row">
       {products.map((product, index) => (
-        <li><ProductCard product={product} currencySymbol={currencySymbol} copy={content} eager={index < 2} /></li>
+        <li><ProductCard product={product} currencySymbol={currencySymbol} currencyCode={currencyCode} copy={content} eager={index < 2} /></li>
       ))}
     </ul>
     <div class="row-more tab-view-all">

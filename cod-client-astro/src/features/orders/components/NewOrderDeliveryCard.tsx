@@ -1,6 +1,7 @@
 import { Truck } from "lucide-react";
 import { Button, Card, Field, Input, Textarea } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/react";
+import { useStoreCurrency } from "@/lib/store-currency";
 import type { DeliveryQuote } from "@/features/orders/api";
 import { deliveryFeeHint } from "@/features/orders/model";
 
@@ -34,6 +35,7 @@ export function NewOrderDeliveryCard({
 }: NewOrderDeliveryCardProps) {
   const t = useT("orders");
   const locale = useLocale();
+  const { symbol, decimals } = useStoreCurrency();
   const hint = deliveryFeeHint(quote, feeTyped, locale);
 
   return (
@@ -57,6 +59,8 @@ export function NewOrderDeliveryCard({
           <div className="relative">
             <Input
               type="number"
+              inputMode={decimals === 2 ? "decimal" : "numeric"}
+              step={decimals === 2 ? "0.01" : "1"}
               min="0"
               value={deliveryFee || (feeTyped ? deliveryFee : "")}
               placeholder={quote?.available ? String(quote.fee) : undefined}
@@ -64,7 +68,7 @@ export function NewOrderDeliveryCard({
               className="pe-16"
             />
             <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
-              DA
+              {symbol}
             </span>
           </div>
           {hint && (

@@ -1,5 +1,6 @@
 import { Card, Field, Input } from "@/components/ui";
 import { useT } from "@/i18n/react";
+import { useStoreCurrency } from "@/lib/store-currency";
 
 interface ProductPricingCardProps {
   price: string;
@@ -27,7 +28,8 @@ export function ProductPricingCard({
   busy,
 }: ProductPricingCardProps) {
   const t = useT("products");
-  const common = useT("common");
+  const { symbol, decimals } = useStoreCurrency();
+  const step = decimals === 2 ? "0.01" : "1";
 
   return (
     <Card title={t("form.section_pricing")} help={hasVariantsSwitch ? t("form.base_price_hint") : t("form.product_price_hint")}>
@@ -39,7 +41,8 @@ export function ProductPricingCard({
           <div className="relative">
             <Input
               type="number"
-              inputMode="decimal"
+              inputMode={decimals === 2 ? "decimal" : "numeric"}
+              step={step}
               value={price}
               onChange={(event) => setPrice(event.currentTarget.value)}
               min={0}
@@ -47,14 +50,15 @@ export function ProductPricingCard({
               disabled={busy}
             />
             <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-              {common("currency.symbol")}
+              {symbol}
             </span>
           </div>
         </Field>
         <Field label={t("form.compare_at_price_label")}>
           <Input
             type="number"
-            inputMode="decimal"
+            inputMode={decimals === 2 ? "decimal" : "numeric"}
+            step={step}
             value={compareAtPrice}
             onChange={(event) =>
               setCompareAtPrice(event.currentTarget.value)
@@ -69,7 +73,8 @@ export function ProductPricingCard({
         >
           <Input
             type="number"
-            inputMode="decimal"
+            inputMode={decimals === 2 ? "decimal" : "numeric"}
+            step={step}
             value={costPrice}
             onChange={(event) => setCostPrice(event.currentTarget.value)}
             min={0}

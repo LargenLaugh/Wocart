@@ -54,8 +54,9 @@ describe("createVariantSchema", () => {
     expect(createVariantSchema.safeParse({ ...validBase, price: 0 }).success).toBe(true);
   });
 
-  it("rejects non-integer price", () => {
-    expect(createVariantSchema.safeParse({ ...validBase, price: 99.5 }).success).toBe(false);
+  it("accepts up to 2 decimal places and rejects more", () => {
+    expect(createVariantSchema.safeParse({ ...validBase, price: 99.5 }).success).toBe(true);
+    expect(createVariantSchema.safeParse({ ...validBase, price: 99.555 }).success).toBe(false);
   });
 
   it("defaults inventory to 0", () => {

@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { STORE_CURRENCIES } from "../../../../cod-shared/i18n/currency";
 import { STORE_LOCALES } from "../../../../cod-shared/i18n/locales";
+import { moneyNumber } from "@/lib/money-schema";
 import { MediaKeySchema } from "@/openapi/schemas/media";
 
 const storeLocale = z.enum(STORE_LOCALES);
@@ -41,6 +43,7 @@ export const updateStoreSchema = z.object({
   lang: storeLocale.optional(),
   /** Replaces the store's languages; must publish the primary. */
   languages: storeLanguages.optional(),
+  currency: z.enum(STORE_CURRENCIES).optional(),
   currencySymbol: z.string().min(1).max(10).optional(),
   metaTitle: z.string().max(200).nullable().optional(),
   metaDescription: z.string().max(500).nullable().optional(),
@@ -53,17 +56,17 @@ export const updateStoreSchema = z.object({
    */
   cartEnabled: z.boolean().optional(),
   /**
-   * Order subtotal (DZD) at or above which delivery is free.
+   * Order subtotal at or above which delivery is free.
    * null turns the feature OFF. A minimum of 1 is deliberate: 0 would mean
    * every order ships free, which is a different intention and must be
    * expressed by setting the threshold to 1, not by a value that reads as
    * "unset". Guarding it here keeps the ambiguity out of the database.
    */
-  freeShippingThreshold: z
-    .number()
-    .int()
-    .min(1, "Threshold must be at least 1 DZD — use null to turn it off")
-    .max(10_000_000)
+  freeShippingThreshold: moneyNumber({
+    min: 1,
+    max: 10_000_000,
+    message: "Threshold must be at least 1 — use null to turn it off",
+  })
     .nullable()
     .optional(),
   /** Which rate a basket spanning several shipping profiles pays. */

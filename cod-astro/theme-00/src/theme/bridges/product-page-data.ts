@@ -73,6 +73,7 @@ export interface ProductPageData {
   productId: string;
   productName: string;
   currencySymbol: string;
+  currencyCode: string;
   isRTL: boolean;
   basePrice: number;
   trackInventory: boolean;
@@ -105,6 +106,7 @@ export interface ProductPageDataInput {
   > & { images?: ProductDetail["images"] };
   media?: MediaDelivery;
   currencySymbol: string;
+  currencyCode?: string;
   isRTL: boolean;
   basePrice: number;
   copy: PageDataCopy;
@@ -118,7 +120,7 @@ export interface ProductPageDataInput {
  * ```
  */
 export function buildProductPageData(input: ProductPageDataInput): Record<string, string> {
-  const { product, media, currencySymbol, isRTL, basePrice, copy } = input;
+  const { product, media, currencySymbol, currencyCode, isRTL, basePrice, copy } = input;
   const imageMap = buildVariantImageMap(
     { name: product.name, images: product.images ?? [], variants: product.variants },
     media,
@@ -128,6 +130,7 @@ export function buildProductPageData(input: ProductPageDataInput): Record<string
     "data-product-id": product.id,
     "data-product-name": product.name,
     "data-cur": currencySymbol,
+    "data-currency-code": currencyCode ?? "DZD",
     "data-is-rtl": isRTL ? "1" : "0",
     "data-base-price": String(basePrice),
     "data-track-inventory": product.trackInventory ? "1" : "0",
@@ -168,6 +171,7 @@ export function readProductPageData(root: ParentNode = document): ProductPageDat
     productId: d.productId ?? "",
     productName: d.productName ?? "",
     currencySymbol: d.cur ?? "",
+    currencyCode: d.currencyCode || "DZD",
     isRTL: d.isRtl === "1",
     basePrice: finiteNumber(d.basePrice) ?? 0,
     trackInventory: d.trackInventory === "1",

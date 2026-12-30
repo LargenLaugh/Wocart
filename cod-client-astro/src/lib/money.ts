@@ -1,7 +1,7 @@
 import { intlLocale } from "./store-time";
 
-const SIGNS: Record<string, string> = { DZD: "DA", USD: "$", EUR: "€" };
-/** A currency's sign as merchants write it: DA, $, €; any other by its code. */
+const SIGNS: Record<string, string> = { DZD: "DA", HUF: "Ft", PLN: "zł", EUR: "€", DKK: "kr.", USD: "$" };
+/** A currency's sign as merchants write it: DA, Ft, zł, €, kr., $; any other by its code. */
 export const signOf = (currency: string) => SIGNS[currency] ?? currency;
 
 /** An amount then its sign, kept in one direction inside any sentence: money with two decimals when it has cents, a rate with up to `digits`. */

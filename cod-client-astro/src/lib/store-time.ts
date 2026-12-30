@@ -31,7 +31,18 @@ export function monthDays(month: string): { from: string; to: string } {
   return { from: `${month}-01`, to: shiftDay(`${shiftMonth(month, 1)}-01`, -1) };
 }
 
-export const intlLocale = (locale: string) => (locale === "zh-CN" ? "zh-CN" : locale === "ar" ? "ar-DZ" : `${locale}-DZ`);
+const INTL_LOCALES: Record<string, string> = {
+  "zh-CN": "zh-CN",
+  ar: "ar-DZ",
+  fr: "fr-DZ",
+  en: "en-DZ",
+  hu: "hu-HU",
+  pl: "pl-PL",
+  nl: "nl-NL",
+  da: "da-DK",
+};
+
+export const intlLocale = (locale: string) => INTL_LOCALES[locale] ?? `${locale}-DZ`;
 
 /** A store day (YYYY-MM-DD) as the merchant reads it: 1 Nov 2026. */
 export function formatStoreDay(day: string, locale: string): string {

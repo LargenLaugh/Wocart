@@ -35,6 +35,7 @@ const cartImage = cartImageSrc ? thumbnailImage(cartImageSrc, config.media) : nu
     basePrice={view.basePrice}
     defaultVariant={view.defaultVariant ?? null}
     cur={config.currencySymbol}
+    currencyCode={config.currency}
     isRTL={isRTL}
     offers={product.offers}
     defaultVariantId={view.defaultVariant?.id ?? null}

@@ -13,6 +13,8 @@
  * offer coherent (migration 0051).
  */
 
+import { hasAtMostDecimals, roundMoney } from "../i18n/currency";
+
 export const OFFER_KINDS = ["free", "free_shipping", "quantity_price"] as const;
 export type OfferKind = (typeof OFFER_KINDS)[number];
 
@@ -59,20 +61,26 @@ export function tierFor(tiers: readonly PriceTier[], quantity: number): PriceTie
 }
 
 /**
- * What `quantity` units cost under `tier`, in whole dinars: exactly the tier's
+ * What `quantity` units cost under `tier`: exactly the tier's
  * price at its own quantity, its per-unit price beyond.
  */
-export function tieredTotal(tier: PriceTier, quantity: number): number {
-  return Math.round((tier.price * quantity) / tier.quantity);
+export function tieredTotal(tier: PriceTier, quantity: number, decimals?: 0 | 2): number {
+  const d = decimals ?? (Number.isInteger(tier.price) ? 0 : 2);
+  return roundMoney((tier.price * quantity) / tier.quantity, d);
 }
 
-/** What is wrong with a tier list, or null: at least one tier, quantities distinct, within bounds, prices whole. */
+/** What is wrong with a tier list, or null: at least one tier, quantities distinct, within bounds, prices valid (<= 2 decimals). */
 export function tiersProblem(tiers: readonly PriceTier[]): "empty" | "too_many_tiers" | "duplicate_quantity" | "invalid_tier" | null {
   if (tiers.length === 0) return "empty";
   if (tiers.length > MAX_PRICE_TIERS) return "too_many_tiers";
   if (new Set(tiers.map((tier) => tier.quantity)).size !== tiers.length) return "duplicate_quantity";
   const valid = (tier: PriceTier) =>
-    Number.isInteger(tier.quantity) && tier.quantity >= 1 && tier.quantity <= MAX_TIER_QUANTITY && Number.isInteger(tier.price) && tier.price >= 0;
+    Number.isInteger(tier.quantity) &&
+    tier.quantity >= 1 &&
+    tier.quantity <= MAX_TIER_QUANTITY &&
+    Number.isFinite(tier.price) &&
+    tier.price >= 0 &&
+    hasAtMostDecimals(tier.price, 2);
   return tiers.every(valid) ? null : "invalid_tier";
 }
 

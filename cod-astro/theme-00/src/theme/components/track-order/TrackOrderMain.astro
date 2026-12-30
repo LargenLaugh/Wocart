@@ -12,7 +12,7 @@ import Section from "@/theme/components/ui/Section.astro";
 import type { StoreFrontContent } from "@/theme/content";
 import { message } from "@/theme/content/messages";
 import type { trackOrderMain } from "@/theme/catalog/track-order/track-order-main.def";
-import { formatAmount } from "@/theme/utils/money";
+import { formatAmount, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
 import { storeWhatsApp, whatsappWords } from "@/theme/utils/whatsapp";
 
 type Props = Pick<InferProps<typeof trackOrderMain>, "scheme" | "style"> & {
@@ -25,6 +25,7 @@ const ORDER_EXAMPLE = "ORD-20261023-0042";
 const { content, scheme, style } = Astro.props;
 const store = Astro.locals.store;
 const { config, locale } = store;
+const prefixCurrency = isPrefixCurrency(config.currency, config.currencySymbol);
 const result = Astro.getActionResult(actions.orderStatus);
 const lookup: OrderLookup | { status: "missing" } | null = result?.data?.lookup ?? (result?.error ? { status: "missing" } : null);
 const asked = result?.data?.asked ?? { orderNumber: (Astro.url.searchParams.get("order") ?? "").trim().slice(0, 64), phone: "" };
@@ -111,8 +112,8 @@ const pagePath = store.href(storefrontPath("trackOrder"));
 
       <dl class="track-facts">
         <div><dt>{content.trackDeliveryLabel}</dt><dd>{order.deliveryType === "stop_desk" ? content.trackDeliveryStopDesk : content.trackDeliveryHome}</dd></div>
-        {paidOnline > 0 && <div><dt>{content.trackPaidLabel}</dt><dd class="num">{formatAmount(paidOnline)} <span>{config.currencySymbol}</span></dd></div>}
-        <div><dt>{content.trackTotalLabel}</dt><dd class="num">{formatAmount(due)} <span>{config.currencySymbol}</span></dd></div>
+        {paidOnline > 0 && <div><dt>{content.trackPaidLabel}</dt><dd class="num">{prefixCurrency && <span>{config.currencySymbol}</span>}{formatAmount(paidOnline, MONEY_LOCALE, config.currency)}{!prefixCurrency && <> <span>{config.currencySymbol}</span></>}</dd></div>}
+        <div><dt>{content.trackTotalLabel}</dt><dd class="num">{prefixCurrency && <span>{config.currencySymbol}</span>}{formatAmount(due, MONEY_LOCALE, config.currency)}{!prefixCurrency && <> <span>{config.currencySymbol}</span></>}</dd></div>
         {order.tracking && <div class="is-wide"><dt>{content.trackTrackingLabel}</dt><dd dir="ltr">{order.tracking.carrier ? `${order.tracking.carrier} · ${order.tracking.number}` : order.tracking.number}</dd></div>}
       </dl>
 

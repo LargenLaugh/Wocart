@@ -10,11 +10,24 @@
  * page reads it with `readThankYou`.
  */
 import { isInputError } from "astro:actions";
-import { orderPlacementOf, thankYouHref, type CouponRefusal, type OrderFieldProblem, type OrderPlacement } from "@wocart/storefront";
+import { orderPlacementOf, readThankYou, thankYouHref, type CouponRefusal, type OrderFieldProblem, type OrderPlacement, type ThankYouOrder } from "@wocart/storefront";
 import { message } from "@/theme/content/messages";
 import type { FieldErrors } from "@/theme/types";
 import type { OrderFormStrings } from "@/theme/content/types/order-form";
 import type { PaymentStrings } from "@/theme/content/types/payment";
+
+/** Reads thank-you query params, preserving decimal order totals that upstream int-only parsing drops. */
+export function readThankYouOrder(url: URL | URLSearchParams): ThankYouOrder {
+  const parsed = readThankYou(url);
+  if (parsed.total !== null) return parsed;
+  const params = url instanceof URLSearchParams ? url : url.searchParams;
+  const raw = params.get("total")?.trim() ?? "";
+  if (/^-?\d+(?:\.\d{1,2})?$/.test(raw)) {
+    const total = Number(raw);
+    if (Number.isFinite(total)) return { ...parsed, total };
+  }
+  return parsed;
+}
 
 /** The order form's state after a submit: where to go, or what to show. */
 export interface OrderOutcome {

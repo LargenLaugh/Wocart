@@ -14,7 +14,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 /** Money as an exact decimal string with its currency: never a binary float, never a guessed unit. */
 export interface Money {
   amount: string;
-  currency: "DZD";
+  currency: "DZD" | "HUF" | "PLN" | "EUR" | "DKK" | "USD";
 }
 
 export interface Place<Id extends string | number> {

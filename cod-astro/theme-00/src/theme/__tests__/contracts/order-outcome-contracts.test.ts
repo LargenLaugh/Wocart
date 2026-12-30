@@ -14,7 +14,7 @@ vi.mock("astro:actions", () => ({
     typeof error === "object" && error !== null && (error as { type?: string }).type === "AstroActionInputError",
 }));
 
-const { orderOutcome } = await import("@/theme/pages/order-outcome");
+const { orderOutcome, readThankYouOrder } = await import("@/theme/pages/order-outcome");
 const { resolveContent } = await import("@/theme/content");
 const { readThankYou, thankYouHref } = await import("@wocart/storefront");
 
@@ -52,6 +52,16 @@ describe("the thank-you query", () => {
     expect(readThankYou(absolute("/thank-you?order=A1&total=")).total).toBeNull();
     expect(readThankYou(absolute("/thank-you?order=A1&total=abc")).total).toBeNull();
     expect(readThankYou(absolute("/thank-you?order=A1&total=0")).total).toBe(0);
+  });
+
+  it("preserves decimal totals up to 2 places via readThankYouOrder", () => {
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=49.99")).total).toBe(49.99);
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=120.5")).total).toBe(120.5);
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=4500")).total).toBe(4500);
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=0")).total).toBe(0);
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=")).total).toBeNull();
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=abc")).total).toBeNull();
+    expect(readThankYouOrder(absolute("/thank-you?order=A1&total=12.345")).total).toBeNull();
   });
 });
 

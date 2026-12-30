@@ -8,6 +8,8 @@
     "name_placeholder": "ex: Ma Boutique",
     "logo_label": "Logo",
     "logo_hint": "Affiché dans l’en-tête et le pied de page de votre vitrine, sur les étiquettes d’expédition et dans la discussion WhatsApp. Un PNG à fond transparent rend le mieux ; votre thème décide de sa taille et de sa place. Sans logo, le nom de la boutique s’affiche.",
+    "currency_label": "Devise de la boutique",
+    "currency_hint": "Définit la devise et les décimales pour les prix, commandes, frais de livraison et rapports. Les produits et variantes existants sont mis à jour.",
     "currency_symbol_label": "Symbole monétaire",
     "currency_symbol_hint": "La façon d’écrire les prix sur votre vitrine, par exemple دج. Réglez plus bas son écriture dans les autres langues, par exemple DA en français et en anglais.",
     "seo_title": "SEO",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { moneyNumber } from "@/lib/money-schema";
 import { RICH_TEXT_MAX_CHARS } from "../../../../cod-shared/lib/rich-text";
 import { OPTION_TEXT } from "../../../../cod-shared/i18n/translations";
 import { SEO_TEXT } from "../../../../cod-shared/lib/seo";
@@ -30,9 +31,9 @@ export const createProductSchema = z.object({
   description: z.string().max(DESCRIPTION_MAX_CHARS, "Description must be at most 100,000 characters").optional(),
   descriptionFormat: z.enum(["text", "html"]).optional(),
   handle: z.string().optional(), // auto-generated if not provided
-  price: z.number().int().min(0),
-  compareAtPrice: z.number().int().min(0).optional(),
-  costPrice: z.number().int().min(0).optional(),
+  price: moneyNumber({ min: 0 }),
+  compareAtPrice: moneyNumber({ min: 0 }).optional(),
+  costPrice: moneyNumber({ min: 0 }).optional(),
   type: z.enum(["PHYSICAL", "DIGITAL"]).default("PHYSICAL"),
   hasVariants: z.boolean().default(false),
   variantOptions: z.array(variantOptionSchema).optional().nullable(),
@@ -66,9 +67,9 @@ export const updateProductSchema = z.object({
   description: z.string().max(DESCRIPTION_MAX_CHARS, "Description must be at most 100,000 characters").optional(),
   descriptionFormat: z.enum(["text", "html"]).optional(),
   handle: z.string().optional(),
-  price: z.number().int().min(0).optional(),
-  compareAtPrice: z.number().int().min(0).optional().nullable(),
-  costPrice: z.number().int().min(0).optional().nullable(),
+  price: moneyNumber({ min: 0 }).optional(),
+  compareAtPrice: moneyNumber({ min: 0 }).optional().nullable(),
+  costPrice: moneyNumber({ min: 0 }).optional().nullable(),
   type: z.enum(["PHYSICAL", "DIGITAL"]).optional(),
   hasVariants: z.boolean().optional(),
   variantOptions: z.array(variantOptionSchema).optional().nullable(),

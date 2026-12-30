@@ -10,7 +10,7 @@
 import { couponRefusalTone, type COUPON_REFUSAL_REASONS, type CouponOutcome, type CouponRefusal } from "@wocart/storefront";
 import type { CouponStrings } from "@/theme/content/types/coupon";
 import { message, pluralKeys } from "@/theme/content/messages";
-import { formatCurrency } from "@/theme/utils/money";
+import { formatCurrency, MONEY_LOCALE } from "@/theme/utils/money";
 
 /**
  * `applied`: the code took something off. `refused`: the code itself cannot be
@@ -71,12 +71,13 @@ export function couponNotice(
   copy: CouponCopy,
   locale: string,
   currency: string,
+  currencyCode?: string,
 ): CouponNotice {
   if (answer.applied) {
     const text =
       answer.freeShipping
         ? (copy.couponAppliedFreeShipping ?? "")
-        : message(copy, "couponApplied", { amount: formatCurrency(answer.discount, currency) }, locale);
+        : message(copy, "couponApplied", { amount: formatCurrency(answer.discount, currency, MONEY_LOCALE, currencyCode) }, locale);
     return { tone: "applied", text };
   }
   const refused = (text: string | undefined): CouponNotice => ({
@@ -88,7 +89,7 @@ export function couponNotice(
     return answer.shortBy === undefined ? refused(undefined) : refused(message(copy, "couponBelowQuantity", { count: answer.shortBy }, locale));
   }
   if (answer.reason === "below_minimum_subtotal") {
-    return answer.shortBy === undefined ? refused(undefined) : refused(message(copy, "couponBelowSubtotal", { amount: formatCurrency(answer.shortBy, currency) }, locale));
+    return answer.shortBy === undefined ? refused(undefined) : refused(message(copy, "couponBelowSubtotal", { amount: formatCurrency(answer.shortBy, currency, MONEY_LOCALE, currencyCode) }, locale));
   }
   if (answer.reason === "not_started") {
     const date = answer.startsAt ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(answer.startsAt)) : null;

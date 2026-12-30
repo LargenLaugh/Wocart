@@ -16,7 +16,7 @@ import { storefrontTracking } from "@wocart/storefront";
 import { initCustomFields } from "./custom-fields";
 import { initRequiredSelects } from "./select-required";
 // One money formatter for the whole theme — see utils/money.ts.
-import { formatAmount, formatCurrency } from "../utils/money";
+import { formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "../utils/money";
 // The product page's one SSR→browser contract — see bridges/.
 import { readProductPageData, type ProductPageVariant } from "../bridges/product-page-data";
 import {
@@ -49,6 +49,13 @@ export function initProductPage(): () => void {
   // null when the markup did not carry them — the UI then keeps its
   // server-rendered text instead of inventing copy.
   const cur                = data.currencySymbol;
+  const currencyCode       = data.currencyCode || "DZD";
+  const prefixCurrency     = isPrefixCurrency(currencyCode, cur);
+  const moneyText          = (amount: number) => formatCurrency(amount, cur, MONEY_LOCALE, currencyCode);
+  const moneyHtml          = (amount: number, curMarkup: string, space = "&nbsp;") => {
+    const num = formatAmount(amount, MONEY_LOCALE, currencyCode);
+    return prefixCurrency ? `${curMarkup}${num}` : `${num}${space}${curMarkup}`;
+  };
   const shippingCalc       = data.shippingCalculated ?? "";
   const shippingFree       = data.shippingFree ?? "";
   const shippingUnavailable = data.shippingUnavailable ?? shippingCalc;
@@ -192,12 +199,12 @@ export function initProductPage(): () => void {
   function updateTierPrices() {
     const basePriceEl = document.getElementById("tier-price-base");
     if (basePriceEl) {
-      basePriceEl.innerHTML = `${formatAmount(currentPrice)}&nbsp;<span style="font-size:.5625rem;font-weight:900">${cur}</span>`;
+      basePriceEl.innerHTML = moneyHtml(currentPrice, `<span style="font-size:.5625rem;font-weight:900">${cur}</span>`);
     }
     for (const offer of allOffers) {
       const priceEl = document.getElementById(`tier-price-${offer.id}`);
       if (priceEl) {
-        priceEl.innerHTML = `${formatAmount(getOfferTierView(offer, currentPrice, null).price)}&nbsp;<span style="font-size:.5625rem;font-weight:900">${cur}</span>`;
+        priceEl.innerHTML = moneyHtml(getOfferTierView(offer, currentPrice, null).price, `<span style="font-size:.5625rem;font-weight:900">${cur}</span>`);
       }
     }
   }
@@ -359,19 +366,19 @@ export function initProductPage(): () => void {
 
     // 1. Update main price displays
     document.querySelectorAll<HTMLElement>("#price-display-desktop, #price-display-mobile").forEach((el) => {
-      el.innerHTML = `${formatAmount(currentPrice)}&nbsp;<span style="font-size:.6em;font-weight:700">${cur}</span>`;
+      el.innerHTML = moneyHtml(currentPrice, `<span style="font-size:.6em;font-weight:700">${cur}</span>`);
     });
     // The sticky bar is the order in short: what the chosen quantity, offer
     // and code cost, as the summary says it — never the price of one piece.
     // Under quantity pricing it keeps its figure until the server answers.
     const stickyPrice = document.getElementById("sticky-price");
     if (stickyPrice && itemTotal !== null) {
-      stickyPrice.innerHTML = `${formatAmount(itemTotal)}<span class="price-cur">${cur}</span>`;
+      stickyPrice.innerHTML = moneyHtml(itemTotal, `<span class="price-cur">${cur}</span>`, "");
     }
 
     // 2. Update order summary rows
     const summaryItemPrice = document.getElementById("summary-item-price");
-    if (summaryItemPrice) summaryItemPrice.textContent = itemTotal === null ? "…" : formatCurrency(itemTotal + couponOff, cur);
+    if (summaryItemPrice) summaryItemPrice.textContent = itemTotal === null ? "…" : moneyText(itemTotal + couponOff);
     
     const summaryQtyLabel = document.getElementById("summary-qty-label");
     if (summaryQtyLabel) summaryQtyLabel.textContent = `${qty} ×`;
@@ -385,19 +392,19 @@ export function initProductPage(): () => void {
     } else if (shippingEl && totalEl && itemTotal !== null) {
       if (undeliverable) {
         shippingEl.textContent = shippingUnavailable;
-        totalEl.textContent = formatCurrency(itemTotal, cur);
+        totalEl.textContent = moneyText(itemTotal);
       } else if (awaitingFee) {
         shippingEl.textContent = "…";
         totalEl.textContent = "…";
       } else if (isNaN(currentShipping)) {
         shippingEl.textContent = shippingCalc;
-        totalEl.textContent = formatCurrency(itemTotal, cur);
+        totalEl.textContent = moneyText(itemTotal);
       } else if (currentShipping === 0) {
         shippingEl.textContent = shippingFree;
-        totalEl.textContent = formatCurrency(itemTotal, cur);
+        totalEl.textContent = moneyText(itemTotal);
       } else {
-        shippingEl.textContent = formatCurrency(currentShipping, cur);
-        totalEl.textContent = formatCurrency(itemTotal + currentShipping, cur);
+        shippingEl.textContent = moneyText(currentShipping);
+        totalEl.textContent = moneyText(itemTotal + currentShipping);
       }
     }
 
@@ -419,7 +426,7 @@ export function initProductPage(): () => void {
     const label = row.querySelector<HTMLElement>("[data-coupon-label]");
     const amount = row.querySelector<HTMLElement>("[data-coupon-amount]");
     if (label) label.textContent = embeddedTemplate(row.dataset.labelTemplate ?? "{code}", { code: applied.code });
-    if (amount) amount.textContent = `−${formatCurrency(applied.discount, cur)}`;
+    if (amount) amount.textContent = `−${moneyText(applied.discount)}`;
   }
 
   // ── VARIANT OPTION CLICKS ──────────────────────────────────────────────────

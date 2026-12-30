@@ -14,6 +14,7 @@ import { webp } from "../../../cod-shared/media/hosts/testing/files";
 import { demoCatalogSql, starterImageKey, starterPrefix, storeDefaultsSql, storeStarterPictures, type StarterStore } from "../../../cod-shared/starter";
 import { STARTER_CATEGORIES, STARTER_IMAGES, STARTER_PRODUCTS } from "../../../cod-shared/starter/content";
 import { LAST_WILAYA_ID } from "../../../cod-shared/places";
+import { STORE_LOCALES } from "../../../cod-shared/i18n/locales";
 
 const WORKER = `
 import { OpenAPIHono } from "@hono/zod-openapi";
@@ -245,7 +246,7 @@ describe("a new store, set up by a run cut short and retried", () => {
         store,
       );
     const seeded = await pages("store-1");
-    expect(seeded).toHaveLength(12);
+    expect(seeded).toHaveLength(4 * STORE_LOCALES.length);
     expect(seeded).toEqual(await pages("store-2"));
   });
 

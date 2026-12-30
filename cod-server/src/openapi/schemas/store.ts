@@ -67,8 +67,8 @@ export const StoreSchema = z
         "When true the storefront renders the shopping cart alongside the direct order form",
       example: false,
     }),
-    freeShippingThreshold: z.number().int().nullable().openapi({
-      description: "Order subtotal (DZD) at or above which delivery is free. null = off",
+    freeShippingThreshold: z.number().nullable().openapi({
+      description: "Order subtotal at or above which delivery is free. null = off",
       example: null,
     }),
     cartShippingMode: z.enum(["highest", "default_profile"]).openapi({
@@ -98,7 +98,7 @@ export const PaymentChoiceSchema = z
         z.object({
           method: z.string().openapi({ example: "chargily" }),
           name: z.string().openapi({ example: "Chargily" }),
-          minimum: z.number().openapi({ description: "The least total it takes (DZD)", example: 50 }),
+          minimum: z.number().openapi({ description: "The least total it takes", example: 50 }),
           test: z.boolean().openapi({ description: "Set up with a test key: no money moves" }),
         }),
       )
@@ -106,8 +106,8 @@ export const PaymentChoiceSchema = z
   })
   .openapi("PaymentChoice");
 
-export const StoreSummarySchema = StoreSchema.pick({ name: true, domain: true, logo: true, lang: true }).openapi("StoreSummary", {
-  description: "The store as the dashboard frame shows it to every signed-in member: its name, storefront domain, logo and primary language.",
+export const StoreSummarySchema = StoreSchema.pick({ name: true, domain: true, logo: true, lang: true, currency: true, currencySymbol: true }).openapi("StoreSummary", {
+  description: "The store as the dashboard frame shows it to every signed-in member: its name, storefront domain, logo, primary language, and currency.",
 });
 
 export const StorePixelConfigSchema = z
@@ -237,7 +237,7 @@ export const StoreQuantityPricingSchema = z
       .array(
         z.object({
           quantity: z.number().int().openapi({ example: 2 }),
-          price: z.number().int().openapi({ description: "What that many units cost, in DZD", example: 3500 }),
+          price: z.number().openapi({ description: "What that many units cost, in store currency", example: 3500 }),
           freeShipping: z.boolean().openapi({ description: "Delivery is free from this tier, for a basket of this product alone" }),
         }),
       )
@@ -546,9 +546,9 @@ export const StoreConfigSchema = z
         "order form. False (the default) leaves the storefront exactly as it was.",
       example: false,
     }),
-    freeShippingThreshold: z.number().int().nullable().openapi({
+    freeShippingThreshold: z.number().nullable().openapi({
       description:
-        "Order subtotal (DZD) at or above which delivery is free. null = no threshold. " +
+        "Order subtotal at or above which delivery is free. null = no threshold. " +
         "Exposed so the storefront can show the promise and how far the shopper is from it.",
       example: 10000,
     }),

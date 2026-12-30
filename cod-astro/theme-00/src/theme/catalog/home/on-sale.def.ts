@@ -29,6 +29,7 @@ export const onSale = defineComponent({
       products: await reads.get(onSaleRead(props.limit), () => storefront.products.list({ onSale: true, limit: props.limit })),
       viewAll: props.showViewAll ? storefrontPath("catalog") : undefined,
       currencySymbol: context.store.currencySymbol,
+      currencyCode: context.store.currency,
       content,
     };
   },

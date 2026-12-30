@@ -9,6 +9,7 @@
 import { z } from "@hono/zod-openapi";
 import { ORDER_STATUSES } from "../../../cod-shared/orders/lifecycle";
 import { SHIPMENT_KINDS } from "../../../cod-shared/shipments/model";
+import { STORE_CURRENCIES } from "../../../cod-shared/i18n/currency";
 import { STORE_LOCALES } from "../../../cod-shared/i18n/locales";
 import { EVENT_CATALOGUE, EVENT_TYPES, ORDERLESS_EVENTS, ORDER_FIELDS, type EventData, type EventOrderId, type EventType } from "../../../cod-shared/events/catalogue";
 import { ORIGINS } from "../../../cod-shared/events/actor";
@@ -16,7 +17,7 @@ import { ASSIGNMENT_WAYS } from "../../../cod-shared/team/model";
 
 const money = z.object({
   amount: z.string().regex(/^\d+\.\d{2}$/),
-  currency: z.literal("DZD"),
+  currency: z.enum(STORE_CURRENCIES),
 });
 
 const instant = z.iso.datetime({ offset: true });

@@ -117,7 +117,7 @@ const fonts = { body: themeFont(settings.font, BODY_FONT), heading: themeFont(se
         on: a merchant who never enabled it ships none of this markup. */}
     {config.cartEnabled && (
       <>
-        <CartDrawer content={content} currency={config.currencySymbol} />
+        <CartDrawer content={content} currency={config.currencySymbol} currencyCode={config.currency} />
         {/* Imported for its side effect: the module binds on every page through
             onEachPage. Calling initCart() here as well would bind every handler twice. */}
         <script>

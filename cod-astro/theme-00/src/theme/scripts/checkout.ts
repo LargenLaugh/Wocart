@@ -86,6 +86,7 @@ export function initCheckout(): () => void {
   if (!list || !template) return noop;
 
   const currency = root.dataset.currency ?? "";
+  const currencyCode = root.dataset.currencyCode || "DZD";
   // Every string comes from the content pack via the markup. Nothing here
   // invents user-facing text; an absent key degrades to empty, never to a
   // hardcoded fallback in a language the shopper may not read.
@@ -102,7 +103,7 @@ export function initCheckout(): () => void {
 
   const aborter = new AbortController();
   const { signal } = aborter;
-  const money = moneyFormatter(currency);
+  const money = moneyFormatter(currency, currencyCode);
   const validate = createValidator();
   const isRTL = document.documentElement.dir === "rtl";
 
@@ -206,6 +207,7 @@ export function initCheckout(): () => void {
       subtotal,
       { earned: copy.freeEarned, remaining: copy.freeRemaining },
       currency,
+      currencyCode,
     );
   }
 

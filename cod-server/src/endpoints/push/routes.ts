@@ -8,6 +8,7 @@ import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppContext } from "@/types";
 import { defineRoute } from "@/lib/route-builder";
 import { MessageResponseSchema, SuccessResponseSchema } from "@/openapi/schemas";
+import { STORE_CURRENCIES } from "../../../../cod-shared/i18n/currency";
 import { PUSH_EVENTS, RECENT_SHOWN, isOrderPushEvent } from "../../../../cod-shared/push/model";
 import type { RecentNotice } from "../../../../cod-shared/push/recent";
 import * as h from "./handlers";
@@ -29,7 +30,7 @@ const PushDeviceSchema = z
 
 const notFound = { 404: { description: "Not one of the caller's devices" } };
 
-const money = z.object({ amount: z.string(), currency: z.literal("DZD") });
+const money = z.object({ amount: z.string(), currency: z.enum(STORE_CURRENCIES) });
 const notice = { id: z.string(), sequence: z.number().int(), occurredAt: z.string() };
 const RecentNoticeSchema = z
   .discriminatedUnion("type", [

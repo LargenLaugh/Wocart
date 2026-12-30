@@ -9,13 +9,14 @@ import { Image } from "astro:assets";
 import { getProductListView, getProductView, type Product, type ProductList } from "@wocart/storefront";
 import type { ProductCardCopy } from "@/theme/bridges/island-props";
 import { Icon } from "astro-icon/components";
-import { formatAmount, formatCurrency } from "@/theme/utils/money";
+import { formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
 import { storefrontPath } from "@wocart/storefront";
 
 interface Props {
   /** A product as a list gives it, or whole (a product the merchant picked). */
   product: ProductList | Product;
   currencySymbol: string;
+  currencyCode?: string;
   eager?: boolean;
   /** The copy keys this card renders — see bridges/island-props.ts for why picks. */
   copy: ProductCardCopy;
@@ -32,12 +33,14 @@ interface Props {
 const {
   product,
   currencySymbol,
+  currencyCode = Astro.locals.store.config.currency,
   eager = false,
   copy,
   action = true,
   sizes = "(min-width: 1280px) 300px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 46vw",
 } = Astro.props;
 const locale = Astro.locals.store.locale;
+const prefixCurrency = isPrefixCurrency(currencyCode, currencySymbol);
 
 const image = ("coverImage" in product ? product.coverImage : product.images[0]) ?? null;
 const view = "variants" in product ? getProductView(product) : getProductListView(product);
@@ -45,7 +48,7 @@ const { hasDiscount, discountPct, isOutOfStock, isLowStock, comparePrice, basePr
 const rating = product.reviewStats && product.reviewStats.reviewCount > 0 ? product.reviewStats : null;
 // The name a screen reader hears is the card's own words: the visible order
 // button is part of the link, so it is part of the name too.
-const cardLabel = message(copy, "ariaProductCard", { name: product.name, price: formatAmount(basePrice), currency: currencySymbol }, locale);
+const cardLabel = message(copy, "ariaProductCard", { name: product.name, price: formatAmount(basePrice, MONEY_LOCALE, currencyCode), currency: currencySymbol }, locale);
 // A card's status is its badge or its order button, both hidden from assistive
 // tech, so the name carries the status it shows: sold out, or the quick order.
 const cardStatus = isOutOfStock ? copy.outOfStock : action ? copy.orderCta : null;
@@ -107,8 +110,8 @@ const filled = rating ? Math.round(rating.avgRating) : 0;
     )}
     <p class="card-name">{product.name}</p>
     <p class="card-price">
-      <span class:list={["price", hasDiscount && "is-sale"]}>{formatAmount(basePrice)}<span class="price-cur">{currencySymbol}</span></span>
-      {hasDiscount && comparePrice != null && <span class="price-was">{formatCurrency(comparePrice, currencySymbol)}</span>}
+      <span class:list={["price", hasDiscount && "is-sale"]}>{prefixCurrency && <span class="price-cur">{currencySymbol}</span>}{formatAmount(basePrice, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{currencySymbol}</span>}</span>
+      {hasDiscount && comparePrice != null && <span class="price-was">{formatCurrency(comparePrice, currencySymbol, MONEY_LOCALE, currencyCode)}</span>}
     </p>
   </div>
 </a>

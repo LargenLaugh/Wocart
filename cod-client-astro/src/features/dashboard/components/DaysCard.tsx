@@ -6,6 +6,7 @@ import { formatMoney } from "@/features/orders/model";
 import { summarizeActivity, type OrderActivity, type StoreMoney } from "@/features/dashboard/model";
 import { BarsChart, type Bar } from "@/components/graphs/BarsChart";
 import { byWeek, dayGroups, everyDay, gridOf, sumOf } from "@/lib/graphs";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { intlLocale } from "@/lib/store-time";
 
 type Measure = "orderValue" | "orders" | "cash";
@@ -15,11 +16,12 @@ export function DaysCard({ activity, money }: { activity: OrderActivity; money: 
   const t = useT("dashboard");
   const common = useT("common");
   const locale = useLocale();
+  const storeCurrency = useStoreCurrency();
   const [chosen, setChosen] = useState<Measure>("orderValue");
   const measure = chosen === "cash" && !money ? "orderValue" : chosen;
   const summary = summarizeActivity(activity);
   const number = (count: number) => count.toLocaleString(intlLocale(locale));
-  const cash = (amount: number) => formatMoney(Math.round(amount), locale);
+  const cash = (amount: number) => formatMoney(storeCurrency.decimals === 2 ? Math.round(amount * 100) / 100 : Math.round(amount), locale);
   const names = { orderValue: t("performance.order_value"), orders: t("performance.orders"), cash: t("performance.cash") };
 
   const barsOf = <T extends { date: string }>(days: T[], value: (group: T[]) => number, lines: (group: T[]) => Bar["lines"]): Bar[] =>

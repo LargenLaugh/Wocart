@@ -1,4 +1,5 @@
 import { z } from "@hono/zod-openapi";
+import { moneyNumber } from "@/lib/money-schema";
 import { DISTRIBUTIONS, PAY_KINDS } from "../../../../cod-shared/team/model";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "A day as YYYY-MM-DD");
@@ -29,7 +30,7 @@ export const teamConfigSchema = z.object({
 
 export const payRateSchema = z.object({
   kind: z.enum(PAY_KINDS).openapi({ description: "`salary` a month; `per_confirmed` per order they confirm; `per_delivered` per order they confirmed that is delivered" }),
-  amount: z.number().int().min(0).max(10_000_000).openapi({ description: "In DZD" }),
+  amount: moneyNumber({ min: 0, max: 10_000_000 }).openapi({ description: "In store currency" }),
   validFrom: day.openapi({ description: "From this day on (a salary, from the first of its month); the same kind from the same day is replaced" }),
 });
 

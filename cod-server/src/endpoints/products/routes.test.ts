@@ -39,13 +39,15 @@ const NOW = new Date().toISOString();
 let mockDb: any;
 
 function dbSelectReturning(result: any) {
+  const leaf = {
+    get: vi.fn(async () => result),
+    all: vi.fn(async () => (result ? [result] : [])),
+  };
   return {
     select: vi.fn(() => ({
       from: vi.fn(() => ({
-        where: vi.fn(() => ({
-          get: vi.fn(async () => result),
-          all: vi.fn(async () => (result ? [result] : [])),
-        })),
+        where: vi.fn(() => leaf),
+        limit: vi.fn(() => leaf),
       })),
     })),
   };
@@ -449,6 +451,7 @@ describe("Products routes (OpenAPIHono)", () => {
     });
 
     it("POST /{productId}/variants returns 201", async () => {
+      mockDb = dbSelectReturning({ currency: "DZD" });
       vi.mocked(variantQueries.createVariant).mockResolvedValue(variantRow() as any);
 
       const res = await app.request("/api/products/prod_1/variants", {

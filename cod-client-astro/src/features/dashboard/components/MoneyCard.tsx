@@ -15,14 +15,14 @@ export function MoneyCard({ money }: { money: StoreMoney }) {
   const spending = spendingOf(money);
   const most = Math.max(1, money.collected, ...spending.map(({ amount }) => amount));
   return (
-    <Card title={t("money.title")} subtitle={t("money.subtitle", { value: formatMoney(Math.round(money.collected), locale) })} help={t("money.help")} className="h-full">
+    <Card title={t("money.title")} subtitle={t("money.subtitle", { value: formatMoney(money.collected, locale) })} help={t("money.help")} className="h-full">
       <ul className="-mx-2">
         {spending.map(({ key, amount, share, unpriced, href }, index) => (
           <MeterLine
             key={key}
             icon={ICONS[key]}
             label={t(`money.${key}`)}
-            value={formatMoney(Math.round(amount), locale)}
+            value={formatMoney(amount, locale)}
             part={amount / most}
             warning={unpriced > 0 && t(`money.${key}_unpriced`, { count: unpriced })}
             share={amount > 0 && share !== null ? t("money.share", { value: share }) : null}

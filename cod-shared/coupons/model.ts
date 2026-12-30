@@ -13,6 +13,8 @@
  * use.
  */
 
+import { hasAtMostDecimals } from "../i18n/currency";
+
 export const COUPON_KINDS = ["percentage", "fixed_amount", "free_shipping"] as const;
 export type CouponKind = (typeof COUPON_KINDS)[number];
 
@@ -87,16 +89,17 @@ export type CouponProblem =
   | "schedule_ends_before_start";
 
 const wholeAtLeast = (value: number, min: number) => Number.isInteger(value) && value >= min;
+const moneyAtLeast = (value: number, min: number) => Number.isFinite(value) && value >= min && hasAtMostDecimals(value, 2);
 
 function valueFits(coupon: Pick<CouponShape, "kind" | "value">): boolean {
   if (coupon.kind === "percentage") return wholeAtLeast(coupon.value, 1) && coupon.value <= 100;
-  if (coupon.kind === "fixed_amount") return wholeAtLeast(coupon.value, 1);
+  if (coupon.kind === "fixed_amount") return moneyAtLeast(coupon.value, 1);
   return coupon.value === 0;
 }
 
 /**
  * What makes a coupon incoherent, or null. A percentage is 1–100, an amount
- * at least one dinar, free delivery carries no value; only a percentage has a
+ * at least one unit (up to 2 decimals), free delivery carries no value; only a percentage has a
  * cap; a minimum is an amount or a number of items, not both. A scope or audience that picks names at least one, and only what it
  * picks. A schedule ends after it starts.
  */
@@ -104,7 +107,8 @@ export function couponProblem(coupon: CouponShape): CouponProblem | null {
   if (!COUPON_CODE_PATTERN.test(coupon.code)) return "invalid_code";
   if (!valueFits(coupon)) return "invalid_value";
   if (coupon.maxDiscount !== null && coupon.kind !== "percentage") return "max_discount_not_allowed";
-  for (const amount of [coupon.maxDiscount, coupon.minSubtotal, coupon.minQuantity]) if (amount !== null && !wholeAtLeast(amount, 1)) return "invalid_amount";
+  for (const amount of [coupon.maxDiscount, coupon.minSubtotal]) if (amount !== null && !moneyAtLeast(amount, 1)) return "invalid_amount";
+  if (coupon.minQuantity !== null && !wholeAtLeast(coupon.minQuantity, 1)) return "invalid_amount";
   if (coupon.minSubtotal !== null && coupon.minQuantity !== null) return "minimum_conflict";
 
   const picks = { products: coupon.productIds.length, collections: coupon.collectionIds.length };

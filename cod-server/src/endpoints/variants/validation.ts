@@ -1,12 +1,13 @@
 import { z } from "zod";
+import { moneyNumber } from "@/lib/money-schema";
 import { MAX_VARIANTS_PER_PRODUCT } from "../../../../cod-shared/queries/variants";
 import { variantOptionSchema } from "../products/validation";
 
 export const createVariantSchema = z.object({
   variations: z.record(z.string(), z.string()), // {"Color": "Red", "Size": "M"}
-  price: z.number().int().min(0),
-  compareAtPrice: z.number().int().min(0).optional().nullable(),
-  costPrice: z.number().int().min(0).optional().nullable(),
+  price: moneyNumber({ min: 0 }),
+  compareAtPrice: moneyNumber({ min: 0 }).optional().nullable(),
+  costPrice: moneyNumber({ min: 0 }).optional().nullable(),
   sku: z.string().min(1),
   barcode: z.string().optional().nullable(),
   inventory: z.number().int().min(0).default(0),
@@ -20,9 +21,9 @@ export const createVariantSchema = z.object({
 
 export const updateVariantSchema = z.object({
   variations: z.record(z.string(), z.string()).optional(),
-  price: z.number().int().min(0).optional(),
-  compareAtPrice: z.number().int().min(0).optional().nullable(),
-  costPrice: z.number().int().min(0).optional().nullable(),
+  price: moneyNumber({ min: 0 }).optional(),
+  compareAtPrice: moneyNumber({ min: 0 }).optional().nullable(),
+  costPrice: moneyNumber({ min: 0 }).optional().nullable(),
   sku: z.string().min(1).optional(),
   barcode: z.string().optional().nullable(),
   inventory: z.number().int().min(0).optional(),
@@ -40,9 +41,9 @@ export type UpdateVariantInput = z.infer<typeof updateVariantSchema>;
 export const syncVariantSchema = z.object({
   id: z.string().min(1).optional().nullable(),
   variations: z.record(z.string(), z.string()),
-  price: z.number().int().min(0),
-  compareAtPrice: z.number().int().min(0).optional().nullable(),
-  costPrice: z.number().int().min(0).optional().nullable(),
+  price: moneyNumber({ min: 0 }),
+  compareAtPrice: moneyNumber({ min: 0 }).optional().nullable(),
+  costPrice: moneyNumber({ min: 0 }).optional().nullable(),
   sku: z.string().trim().min(1),
   barcode: z.string().optional().nullable(),
   inventory: z.number().int().min(0).optional(),

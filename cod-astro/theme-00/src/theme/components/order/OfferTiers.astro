@@ -7,7 +7,7 @@ import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import { getOfferTierView, getProductView, getQuantityTierViews, optionStates, productImageSource, type Offer, type OptionSelection, type ProductDetail } from "@wocart/storefront";
 import type { StoreFrontContent } from "@/theme/content";
-import { formatAmount, formatCurrency } from "@/theme/utils/money";
+import { currencyDecimals, formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
 import { safeHex } from "@/theme/utils/brand";
 import { thumbnailImage } from "@/theme/utils/images";
 import { buildVariantImageMap, optionValueThumbnails, variantLabel } from "@/theme/utils/variant-images";
@@ -19,14 +19,18 @@ interface Props {
   basePrice: number;
   comparePrice: number | null;
   cur: string;
+  currencyCode?: string;
   content: StoreFrontContent;
   defaultVariantId: string | null;
   packPickerStyle?: "auto" | "counter" | "slots";
 }
 
-const { product, offers, basePrice, comparePrice, cur, content, defaultVariantId, packPickerStyle = "auto" } = Astro.props;
+const { product, offers, basePrice, comparePrice, cur, currencyCode = Astro.locals.store.config.currency, content, defaultVariantId, packPickerStyle = "auto" } = Astro.props;
 const locale = Astro.locals.store.locale;
 const media = Astro.locals.store.config.media;
+const prefixCurrency = isPrefixCurrency(currencyCode, cur);
+const unitFactor = 10 ** currencyDecimals(currencyCode);
+const roundMoneyValue = (value: number) => Math.round(value * unitFactor) / unitFactor;
 const hasVariants = product.hasVariants && product.variantOptions && product.variantOptions.length > 0;
 const photo = productImageSource(product);
 const imageMap = buildVariantImageMap(product, media);
@@ -40,11 +44,19 @@ const states = optionStates(product, selection);
 
 // Each tier is priced once here; the best-value tile is the one that saves the
 // shopper the most money, so the badge is earned by the numbers, never claimed.
-const tiers = offers.map((offer) => ({ offer, view: getOfferTierView(offer, basePrice, comparePrice) }));
+const tiers = offers.map((offer) => {
+  const view = getOfferTierView(offer, basePrice, comparePrice);
+  return { offer, view: { ...view, savingsAmount: roundMoneyValue(view.savingsAmount) } };
+});
 // Quantity pricing's tiers, as the cards that choose the quantity — one piece at
 // the catalog price first when no tier starts there. What the chosen quantity
 // costs is the server's cart quote, never computed here.
-const pricedTiers = product.quantityPricing ? getQuantityTierViews(product.quantityPricing, basePrice) : [];
+const pricedTiers = product.quantityPricing
+  ? getQuantityTierViews(product.quantityPricing, basePrice).map((tier) => ({
+      ...tier,
+      perUnit: roundMoneyValue(tier.price / Math.max(1, tier.quantity)),
+    }))
+  : [];
 const quantityTiers =
   pricedTiers.length === 0 || pricedTiers.some((tier) => tier.quantity === 1)
     ? pricedTiers
@@ -78,8 +90,8 @@ const bestId = tiers.reduce<{ id: string | null; saved: number }>(
           {photo && <Image src={photo} alt="" width={160} height={160} quality={80} class="tier-img" />}
         </span>
         <span class="tier-name">{content.offerBuyOne}</span>
-        <span class="tier-price" id="tier-price-base">{formatAmount(basePrice)}<span class="price-cur">{cur}</span></span>
-        {comparePrice != null && <span class="tier-was">{formatCurrency(comparePrice, cur)}</span>}
+        <span class="tier-price" id="tier-price-base">{prefixCurrency && <span class="price-cur">{cur}</span>}{formatAmount(basePrice, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{cur}</span>}</span>
+        {comparePrice != null && <span class="tier-was">{formatCurrency(comparePrice, cur, MONEY_LOCALE, currencyCode)}</span>}
       </label>
 
       {tiers.map(({ offer, view }) => {
@@ -102,15 +114,15 @@ const bestId = tiers.reduce<{ id: string | null; saved: number }>(
               {photo && <Image src={photo} alt="" width={160} height={160} quality={80} class="tier-img" />}
             </span>
             <span class="tier-name">{offer.name}</span>
-            <span class="tier-price" id={`tier-price-${offer.id}`}>{formatAmount(view.price)}<span class="price-cur">{cur}</span></span>
-            {view.comparePrice != null && <span class="tier-was">{formatCurrency(view.comparePrice, cur)}</span>}
+            <span class="tier-price" id={`tier-price-${offer.id}`}>{prefixCurrency && <span class="price-cur">{cur}</span>}{formatAmount(view.price, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{cur}</span>}</span>
+            {view.comparePrice != null && <span class="tier-was">{formatCurrency(view.comparePrice, cur, MONEY_LOCALE, currencyCode)}</span>}
             {view.isFreeShipping ? (
               <span class="tier-reward">{content.offerFreeShippingBadge}</span>
             ) : (
               <span class="tier-reward">{rewardLabel} · {content.offerFreeLabel}</span>
             )}
             {!view.isFreeShipping && view.savingsAmount > 0 && (
-              <span class="tier-save">{message(content, "offerSavingsText", { amount: formatAmount(view.savingsAmount), currency: cur }, locale)}</span>
+              <span class="tier-save">{message(content, "offerSavingsText", { amount: formatAmount(view.savingsAmount, MONEY_LOCALE, currencyCode), currency: cur }, locale)}</span>
             )}
           </label>
         );
@@ -192,8 +204,8 @@ const bestId = tiers.reduce<{ id: string | null; saved: number }>(
         <button type="button" class:list={["tier-tile qty-tier", tier.quantity === 1 && "is-selected"]} data-qty={tier.quantity} role="radio" aria-checked={tier.quantity === 1 ? "true" : "false"}>
           <span class="tier-check" aria-hidden="true"></span>
           <span class="tier-qty">{message(content, "offerQuantity", { count: tier.quantity }, locale)}</span>
-          <span class="tier-price">{formatAmount(tier.price)}<span class="price-cur">{cur}</span></span>
-          <span class="tier-name">{message(content, "qtyTierEach", { price: formatCurrency(tier.perUnit, cur) }, locale)}</span>
+          <span class="tier-price">{prefixCurrency && <span class="price-cur">{cur}</span>}{formatAmount(tier.price, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{cur}</span>}</span>
+          <span class="tier-name">{message(content, "qtyTierEach", { price: formatCurrency(tier.perUnit, cur, MONEY_LOCALE, currencyCode) }, locale)}</span>
           {tier.savePct > 0 && <span class="tier-save">{message(content, "qtyTierSave", { pct: tier.savePct }, locale)}</span>}
           {tier.freeShipping && <span class="tier-reward">{content.offerFreeShippingBadge}</span>}
         </button>

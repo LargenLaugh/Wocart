@@ -35,6 +35,8 @@ describe("breakingChanges", () => {
     expect(breakingChanges(released, schema(order.extend({ notes: z.string() })))).toEqual([]);
     const anyNumber = schema(z.object({ weight: z.number() }));
     expect(breakingChanges(anyNumber, schema(z.object({ weight: z.number().int() })))).toEqual([]);
+    const widenedCurrency = order.extend({ total: z.object({ amount: z.string().regex(/^\d+\.\d{2}$/), currency: z.enum(["DZD", "EUR"]) }) });
+    expect(breakingChanges(released, schema(widenedCurrency))).toEqual([]);
   });
 
   it.each([
@@ -47,6 +49,7 @@ describe("breakingChanges", () => {
     ["a removed enum value", order.extend({ status: z.enum(["new"]) }), 'data.status: no longer takes "confirmed"'],
     ["an enum opened to any string", order.extend({ status: z.string() }), "data.status: is no longer one of a fixed list"],
     ["a changed currency", order.extend({ total: z.object({ amount: z.string().regex(/^\d+\.\d{2}$/), currency: z.literal("EUR") }) }), 'data.total.currency: is no longer always "DZD"'],
+    ["an enum dropping the original const", order.extend({ total: z.object({ amount: z.string().regex(/^\d+\.\d{2}$/), currency: z.enum(["EUR", "USD"]) }) }), 'data.total.currency: is no longer always "DZD"'],
     ["a changed money format", order.extend({ total: z.object({ amount: z.string().regex(/^\d+$/), currency: z.literal("DZD") }) }), "data.total.amount: pattern changed"],
     ["a date that is no longer a date", order.extend({ placedAt: z.string() }), "data.placedAt: format changed from date-time to none"],
     ["a nested field removed", order.extend({ lines: z.array(z.object({ id: z.string() })) }), "data.lines[].quantity: removed"],

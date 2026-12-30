@@ -35,6 +35,7 @@
  *  7. Products are judged in basket order, so a basket always comes out the
  *     same.
  */
+import { roundMoney } from "../i18n/currency";
 import { allocate } from "../pricing/allocate";
 import { tierFor, tieredTotal, type OfferKind, type PriceTier } from "./model";
 
@@ -108,7 +109,10 @@ function reached(offer: EngineOffer, quantity: number): number | null {
 }
 
 export function applyOffers<L extends OfferLine>(lines: readonly L[], candidates: readonly EngineOffer[], placeReward: PlaceReward<L>): AppliedOffers<L> {
-  const priced: PricedOfferLine[] = lines.map((line) => ({ lineTotal: line.unitPrice * line.quantity, offerId: null }));
+  const priced: PricedOfferLine[] = lines.map((line) => ({
+    lineTotal: roundMoney(line.unitPrice * line.quantity, Number.isInteger(line.unitPrice) ? 0 : 2),
+    offerId: null,
+  }));
   const rewards: EarnedReward<L>[] = [];
   let freeShippingOfferId: string | null = null;
 
@@ -122,7 +126,8 @@ export function applyOffers<L extends OfferLine>(lines: readonly L[], candidates
       .map((offer) => {
         const counting = counted(lines, offer);
         const units = counting.reduce((sum, line) => sum + line.quantity, 0);
-        const atCatalog = counting.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+        const d: 0 | 2 = counting.every((line) => Number.isInteger(line.unitPrice)) ? 0 : 2;
+        const atCatalog = roundMoney(counting.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0), d);
         return { offer, threshold: reached(offer, units), units, atCatalog, first: counting[0]! };
       })
       .filter((entry): entry is { offer: EngineOffer; threshold: number; units: number; atCatalog: number; first: L } => entry.threshold !== null)
@@ -134,7 +139,8 @@ export function applyOffers<L extends OfferLine>(lines: readonly L[], candidates
       if (offer.discountType === "free_shipping") return singleProductBasket;
       if (offer.discountType === "quantity_price") {
         const tier = tierFor(offer.tiers, units)!;
-        return tieredTotal(tier, units) !== atCatalog || (tier.freeShipping && singleProductBasket);
+        const d: 0 | 2 = Number.isInteger(tier.price) && Number.isInteger(atCatalog) ? 0 : 2;
+        return tieredTotal(tier, units, d) !== atCatalog || (tier.freeShipping && singleProductBasket);
       }
       if (offer.discountType === "free") {
         const placement = placeReward(offer, first, rewards);
@@ -149,7 +155,8 @@ export function applyOffers<L extends OfferLine>(lines: readonly L[], candidates
 
     if (offer.discountType === "quantity_price") {
       const tier = tierFor(offer.tiers, units)!;
-      const shares = allocate(tieredTotal(tier, units), lineIndexes.map((index) => lines[index]!.quantity));
+      const d: 0 | 2 = Number.isInteger(tier.price) && lineIndexes.every((index) => Number.isInteger(lines[index]!.unitPrice)) ? 0 : 2;
+      const shares = allocate(tieredTotal(tier, units, d), lineIndexes.map((index) => lines[index]!.quantity), d);
       lineIndexes.forEach((index, at) => {
         priced[index] = { lineTotal: shares[at]!, offerId: offer.id };
       });

@@ -1,6 +1,7 @@
 import { Context } from "hono";
 import type { AppContext } from "@/types";
 import { getDb } from "@/db";
+import { stores } from "@/db/schema";
 import * as queries from "./queries";
 import * as validation from "./validation";
 import { logActivity, ACTIONS } from "@/lib/activity";
@@ -76,7 +77,8 @@ export async function createProduct(c: Context<AppContext>) {
   }
 
   try {
-    const product = await queries.createProduct(db, validated, mediaDeliveryOf(c.env));
+    const storeRow = await db.select({ currency: stores.currency }).from(stores).limit(1).get();
+    const product = await queries.createProduct(db, { ...validated, currency: storeRow?.currency ?? "DZD" }, mediaDeliveryOf(c.env));
     if (!product) {
       throw new SystemError("Failed to create product");
     }

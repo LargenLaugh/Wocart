@@ -34,6 +34,7 @@ interface Props {
   basePrice: number;
   defaultVariant: ProductVariant | null;
   cur: string;
+  currencyCode?: string;
   isRTL: boolean;
   offers: Offer[];
   defaultVariantId: string | null;
@@ -61,12 +62,12 @@ interface Props {
   scheme?: string | undefined;
 }
 
-const { product, content, fieldErrors, notice, couponRefusal = null, basePrice, defaultVariant, cur, isRTL, offers, defaultVariantId, isOutOfStock = false, otpEnabled = false, turnstileEnabled = false, turnstileSiteKey = null, landingPageSlug = null, formPolicy, buttonOrder = "order-first", quantityPlace = "button", packPickerStyle = "auto", showAssurance = true, scheme } = Astro.props;
+const { product, content, fieldErrors, notice, couponRefusal = null, basePrice, defaultVariant, cur, currencyCode = Astro.locals.store.config.currency, isRTL, offers, defaultVariantId, isOutOfStock = false, otpEnabled = false, turnstileEnabled = false, turnstileSiteKey = null, landingPageSlug = null, formPolicy, buttonOrder = "order-first", quantityPlace = "button", packPickerStyle = "auto", showAssurance = true, scheme } = Astro.props;
 
 const comparePrice = getProductView(product).comparePrice;
 const { payments } = Astro.locals.store;
 const hasTiers = offers.length > 0 || (product.quantityPricing ? getQuantityTierViews(product.quantityPricing, basePrice).length > 0 : false);
-const tiers = { product, offers, basePrice, comparePrice, cur, content, defaultVariantId, packPickerStyle };
+const tiers = { product, offers, basePrice, comparePrice, cur, currencyCode, content, defaultVariantId, packPickerStyle };
 ---
 
 <!-- The order form: the product's options, then the checkout panel, which ends
@@ -127,12 +128,13 @@ const tiers = { product, offers, basePrice, comparePrice, cur, content, defaultV
 
       {quantityPlace === "button" && hasTiers && <OfferTiers {...tiers} />}
 
-      <CouponField content={content} cur={cur} couponRefusal={couponRefusal} />
+      <CouponField content={content} cur={cur} currencyCode={currencyCode} couponRefusal={couponRefusal} />
 
       <OrderSummary
         product={product}
         basePrice={basePrice}
         cur={cur}
+        currencyCode={currencyCode}
         offers={offers}
         content={content}
       />

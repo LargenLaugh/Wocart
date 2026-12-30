@@ -17,16 +17,17 @@ import { couponCopy, couponNotice } from "@/theme/utils/coupon-notice";
 interface Props {
   content: StoreFrontContent;
   cur: string;
+  currencyCode?: string;
   /** The order was refused for its code: said here, under the box. */
   couponRefusal?: CouponRefusal | null;
 }
 
-const { content, cur, couponRefusal = null } = Astro.props;
+const { content, cur, currencyCode = "DZD", couponRefusal = null } = Astro.props;
 const copy = couponCopy(content);
-const refused = couponRefusal ? couponNotice({ applied: false, ...couponRefusal }, copy, Astro.locals.store.locale, cur) : null;
+const refused = couponRefusal ? couponNotice({ applied: false, ...couponRefusal }, copy, Astro.locals.store.locale, cur, currencyCode) : null;
 ---
 
-<div class="coupon-field" data-coupon-field data-coupon-copy={JSON.stringify(copy)} data-currency={cur} data-checking={content.couponChecking}>
+<div class="coupon-field" data-coupon-field data-coupon-copy={JSON.stringify(copy)} data-currency={cur} data-currency-code={currencyCode} data-checking={content.couponChecking}>
   <button
     type="button"
     class="coupon-toggle inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold"
