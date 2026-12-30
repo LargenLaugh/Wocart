@@ -12,6 +12,7 @@ import type { FieldErrors } from "@/theme/types";
 import { Icon } from "astro-icon/components";
 import { schemeClass } from "@wocart/theme";
 
+import VariantPreview from "./VariantPreview.astro";
 import VariantSelector from "./VariantSelector.astro";
 import OfferTiers from "./OfferTiers.astro";
 import QuantityStepper from "./QuantityStepper.astro";
@@ -52,18 +53,20 @@ interface Props {
   buttonOrder?: "order-first" | "cart-first";
   /** Where the quantity — the stepper, or the cards of offers and quantity prices — is chosen: by the order button, under the total it changes, or above the form. */
   quantityPlace?: "button" | "top";
+  /** How shoppers pick each piece's variant in quantity packs. */
+  packPickerStyle?: "auto" | "counter" | "slots";
   /** The three assurances under the buttons. */
   showAssurance?: boolean;
   /** The color scheme the panel wears; absent, a tint of the page's. */
   scheme?: string | undefined;
 }
 
-const { product, content, fieldErrors, notice, couponRefusal = null, basePrice, defaultVariant, cur, isRTL, offers, defaultVariantId, isOutOfStock = false, otpEnabled = false, turnstileEnabled = false, turnstileSiteKey = null, landingPageSlug = null, formPolicy, buttonOrder = "order-first", quantityPlace = "button", showAssurance = true, scheme } = Astro.props;
+const { product, content, fieldErrors, notice, couponRefusal = null, basePrice, defaultVariant, cur, isRTL, offers, defaultVariantId, isOutOfStock = false, otpEnabled = false, turnstileEnabled = false, turnstileSiteKey = null, landingPageSlug = null, formPolicy, buttonOrder = "order-first", quantityPlace = "button", packPickerStyle = "auto", showAssurance = true, scheme } = Astro.props;
 
 const comparePrice = getProductView(product).comparePrice;
 const { payments } = Astro.locals.store;
 const hasTiers = offers.length > 0 || (product.quantityPricing ? getQuantityTierViews(product.quantityPricing, basePrice).length > 0 : false);
-const tiers = { product, offers, basePrice, comparePrice, cur, content, defaultVariantId };
+const tiers = { product, offers, basePrice, comparePrice, cur, content, defaultVariantId, packPickerStyle };
 ---
 
 <!-- The order form: the product's options, then the checkout panel, which ends
@@ -88,6 +91,7 @@ const tiers = { product, offers, basePrice, comparePrice, cur, content, defaultV
     <input type="hidden" name="landingPageSlug" value={landingPageSlug ?? ""} />
 
     <div class="order-choices">
+      <VariantPreview product={product} content={content} />
       <VariantSelector product={product} />
       {quantityPlace === "top" && (hasTiers ? <OfferTiers {...tiers} /> : <QuantityStepper content={content} labelled />)}
       {quantityPlace === "top" && <p id="qty-stock-hint" class="qty-hint hidden" aria-live="polite"></p>}

@@ -1,7 +1,7 @@
 import { defineComponent } from "@wocart/theme";
 import { FIELD, GROUP, HELP, SECTION } from "../labels";
 import { SCHEME_OF } from "@/theme/appearance";
-import { copyOverrides, quantityPlaceField, schemeField, styleField } from "../shared";
+import { copyOverrides, packPickerStyleField, quantityPlaceField, schemeField, styleField } from "../shared";
 import { routeLanding } from "../product/shared";
 import LandingImages from "@/theme/components/landing/LandingImages.astro";
 import LandingOrder from "@/theme/components/landing/LandingOrder.astro";
@@ -47,6 +47,7 @@ export const landingOrder = defineComponent({
   role: "order-form",
   fields: [
     quantityPlaceField,
+    packPickerStyleField,
     { key: "showAssurance", kind: "boolean", label: FIELD.showAssurance, default: true },
     { key: "stickyCta", kind: "boolean", label: FIELD.stickyCta, default: true },
     { key: "orderCta", kind: "text", label: FIELD.stickyCtaLabel, contentKey: "orderCta", visibleIf: { field: "stickyCta", equals: true } },

@@ -1,0 +1,197 @@
+---
+/**
+ * Inline preview of the currently selected variant's photo, paired with a
+ * native modal dialog for zooming in. Helps single-page landing pages (which
+ * have no top product gallery) and multi-unit bundle pickers show each flavor
+ * or color right where the shopper chooses it.
+ */
+import { Icon } from "astro-icon/components";
+import { getProductView, type ProductDetail } from "@wocart/storefront";
+import type { StoreFrontContent } from "@/theme/content";
+import { buildVariantImageMap, variantLabel } from "@/theme/utils/variant-images";
+
+interface Props {
+  product: ProductDetail;
+  content: StoreFrontContent;
+}
+
+const { product, content } = Astro.props;
+const imageMap = buildVariantImageMap(product, Astro.locals.store.config.media);
+const hasVariantImages = product.hasVariants && Object.keys(imageMap).length > 0;
+const defaultVariant = getProductView(product).defaultVariant ?? null;
+const initialImage = defaultVariant?.imageId ? (imageMap[defaultVariant.imageId] ?? null) : null;
+const initialLabel = defaultVariant ? variantLabel(defaultVariant.variations) : "";
+---
+
+{hasVariantImages && (
+  <>
+    <div id="variant-preview" class:list={["variant-preview", !initialImage && "hidden"]}>
+      <button
+        type="button"
+        id="variant-preview-open"
+        class="variant-preview-btn"
+        aria-label={content.variantPreviewZoom}
+      >
+        <img
+          id="variant-preview-img"
+          class="variant-preview-thumb"
+          src={initialImage?.thumb ?? ""}
+          alt={initialImage?.alt ?? product.name}
+          width="64"
+          height="64"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="variant-preview-meta">
+          <span id="variant-preview-label" class="variant-preview-name">{initialLabel}</span>
+          <span class="variant-preview-hint">{content.variantPreviewZoom}</span>
+        </span>
+        <span class="variant-preview-zoom" aria-hidden="true">
+          <Icon name="heroicons:magnifying-glass" />
+        </span>
+      </button>
+    </div>
+
+    <dialog id="variant-preview-dialog" class="variant-dialog">
+      <div class="variant-dialog-head">
+        <span id="variant-dialog-label" class="variant-dialog-title">{initialLabel}</span>
+        <button
+          type="button"
+          id="variant-dialog-close"
+          class="variant-dialog-close"
+          aria-label={content.variantPreviewClose}
+        >
+          <Icon name="heroicons:x-mark" aria-hidden="true" />
+        </button>
+      </div>
+      <div class="variant-dialog-body">
+        <img
+          id="variant-dialog-img"
+          class="variant-dialog-img"
+          src={initialImage?.preview ?? ""}
+          alt={initialImage?.alt ?? product.name}
+        />
+      </div>
+    </dialog>
+  </>
+)}
+
+<style>
+  .variant-preview.hidden { display: none; }
+  .variant-preview-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-input);
+    background: var(--clr-field);
+    color: var(--clr-ink);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .variant-preview-btn:hover { border-color: var(--clr-ink); }
+  .variant-preview-btn:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
+  .variant-preview-thumb {
+    width: 4rem;
+    height: 4rem;
+    flex: none;
+    border-radius: var(--radius-input);
+    object-fit: cover;
+    background: var(--clr-surface);
+  }
+  .variant-preview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .variant-preview-name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--clr-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .variant-preview-hint {
+    font-size: var(--text-xs);
+    color: var(--clr-muted);
+  }
+  .variant-preview-zoom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border-radius: var(--radius-round);
+    background: var(--clr-surface);
+    color: var(--clr-ink);
+  }
+  .variant-preview-zoom :global(svg) { width: 1.125rem; height: 1.125rem; }
+
+  .variant-dialog {
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-card);
+    background: var(--clr-field);
+    color: var(--clr-ink);
+    box-shadow: var(--shadow-card);
+  }
+  .variant-dialog::backdrop {
+    background: color-mix(in oklab, var(--clr-ink) 60%, transparent);
+  }
+  .variant-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .variant-dialog-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .variant-dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--clr-border);
+    background: transparent;
+    color: var(--clr-ink);
+    cursor: pointer;
+  }
+  .variant-dialog-close:hover { border-color: var(--clr-ink); }
+  .variant-dialog-close:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
+  .variant-dialog-close :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .variant-dialog-body {
+    padding: 0.75rem;
+    display: flex;
+    justify-content: center;
+    background: var(--clr-surface);
+  }
+  .variant-dialog-img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-input);
+    object-fit: contain;
+  }
+</style>

@@ -39,7 +39,7 @@ const view = product ? getProductView(product) : null;
     <div
       id={PRODUCT_PAGE_DATA_ID}
       class="sr-only"
-      {...buildProductPageData({ product, currencySymbol: config.currencySymbol, isRTL, basePrice: view.basePrice, copy: pageDataCopy(content) })}
+      {...buildProductPageData({ product, media: config.media, currencySymbol: config.currencySymbol, isRTL, basePrice: view.basePrice, copy: pageDataCopy(content) })}
     />
 
     <Section scheme={scheme} style={style}>

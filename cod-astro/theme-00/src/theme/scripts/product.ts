@@ -18,7 +18,7 @@ import { initRequiredSelects } from "./select-required";
 // One money formatter for the whole theme — see utils/money.ts.
 import { formatAmount, formatCurrency } from "../utils/money";
 // The product page's one SSR→browser contract — see bridges/.
-import { readProductPageData } from "../bridges/product-page-data";
+import { readProductPageData, type ProductPageVariant } from "../bridges/product-page-data";
 import {
   createQuoter,
   getOfferTierView,
@@ -41,6 +41,7 @@ export function initProductPage(): () => void {
   if (!data) return () => {};
 
   const variants = data.variants;
+  const variantImages = data.variantImages;
   const productId = data.productId;
   const productName = data.productName;
   
@@ -58,6 +59,10 @@ export function initProductPage(): () => void {
   const trackInventory     = data.trackInventory;
   const outOfStockLabel    = data.outOfStock;
   const qtyMaxStockLabel   = data.qtyMaxStock;
+  const packProgressLabel  = data.packProgress;
+  const packRemainingLabel = data.packRemaining;
+  const packReadyLabel     = data.packReady;
+  const packStockExceededLabel = data.packStockExceeded;
   const productInventory   = data.inventory || 100;
 
   const allOffers = data.offers;
@@ -71,8 +76,16 @@ export function initProductPage(): () => void {
   let selection: OptionSelection = initialVariant(catalog)?.variations ?? {};
   /** Each unit of an offer the shopper chose a variant for, by `offerId:unit`; the others follow `selection`. */
   const unitSelections = new Map<string, OptionSelection>();
+  /** Counter quantities chosen for a quantity-price pack, by variant id. */
+  const packCounts = new Map<string, number>();
+  /** Slot selections chosen for a quantity-price pack, by zero-based unit index. */
+  const qtySlotSelections = new Map<number, OptionSelection>();
   /** The chosen variant is sold out. */
   let mainOos = false;
+  /** A quantity-price pack has fewer chosen pieces than the selected tier requires. */
+  let packIncomplete = false;
+  /** A quantity-price pack in slots mode requests more of a variant than stock allows. */
+  let packStockInvalid = false;
 
   /** Current unit price based on selected variant */
   let currentPrice        = data.basePrice || 0;
@@ -110,9 +123,26 @@ export function initProductPage(): () => void {
   const dots      = document.querySelectorAll<HTMLButtonElement>(".gallery-dot");
   const thumbs    = document.querySelectorAll<HTMLButtonElement>(".gallery-thumb");
   const submitBtn     = document.getElementById("submit-btn") as HTMLButtonElement | null;
+  const addToCartBtn  = document.querySelector<HTMLButtonElement>("[data-add-to-cart]");
   const submitLabel   = submitBtn?.textContent?.trim() ?? "";
   const qtyPlusBtn    = document.getElementById("qty-plus") as HTMLButtonElement | null;
   const qtyStockHint  = document.getElementById("qty-stock-hint") as HTMLParagraphElement | null;
+  const singleVariantWrap = document.getElementById("single-variant-selector");
+  const packPicker = document.getElementById("qty-tier-picker");
+  const packMode = packPicker?.dataset.packMode as "counter" | "slots" | undefined;
+  const packProgressText = document.getElementById("pack-progress-text");
+  const packBarFill = document.getElementById("pack-bar-fill");
+  const packResetBtn = document.getElementById("pack-reset-btn");
+  const packStatusHint = document.getElementById("pack-status-hint");
+  const variantPreview = document.getElementById("variant-preview");
+  const variantPreviewOpen = document.getElementById("variant-preview-open") as HTMLButtonElement | null;
+  const variantPreviewImg = document.getElementById("variant-preview-img") as HTMLImageElement | null;
+  const variantPreviewLabel = document.getElementById("variant-preview-label");
+  const previewDialog = document.getElementById("variant-preview-dialog") as HTMLDialogElement | null;
+  const previewDialogImg = document.getElementById("variant-dialog-img") as HTMLImageElement | null;
+  const previewDialogLabel = document.getElementById("variant-dialog-label");
+  const previewDialogClose = document.getElementById("variant-dialog-close") as HTMLButtonElement | null;
+  let activePreviewVariant: ProductPageVariant | null = null;
 
   // ── OFFER TIER SELECTION ───────────────────────────────────────────────────
   
@@ -247,8 +277,56 @@ export function initProductPage(): () => void {
     return out;
   }
 
+  function variantName(variant: ProductPageVariant): string {
+    return Object.values(variant.variations).join(" / ");
+  }
+
+  function showVariantPhoto(variant: ProductPageVariant | null, options: { syncGallery?: boolean } = {}) {
+    activePreviewVariant = variant;
+    const img = variant?.imageId ? variantImages[variant.imageId] : undefined;
+    const label = variant ? variantName(variant) : "";
+    if (variantPreview && variantPreviewImg) {
+      if (img) {
+        variantPreviewImg.src = img.thumb;
+        variantPreviewImg.alt = img.alt;
+        if (variantPreviewLabel) variantPreviewLabel.textContent = label;
+        variantPreview.classList.remove("hidden");
+      } else {
+        variantPreviewImg.removeAttribute("src");
+        variantPreviewImg.alt = "";
+        if (variantPreviewLabel) variantPreviewLabel.textContent = "";
+        variantPreview.classList.add("hidden");
+      }
+    }
+    if (previewDialogImg && img) {
+      previewDialogImg.src = img.preview;
+      previewDialogImg.alt = img.alt;
+      if (previewDialogLabel) previewDialogLabel.textContent = label;
+    }
+    if (options.syncGallery !== false && variant?.imageId && gallery) {
+      const slide = gallery.querySelector<HTMLElement>(`[data-image-id="${variant.imageId}"]`);
+      if (slide) {
+        const index = Array.from(gallery.children).indexOf(slide);
+        if (index >= 0) goToImage(index);
+      }
+    }
+  }
+
+  function openPreviewDialog(variant: ProductPageVariant | null) {
+    if (!previewDialog || !variant?.imageId || !variantImages[variant.imageId]) return;
+    showVariantPhoto(variant, { syncGallery: false });
+    if (typeof previewDialog.showModal === "function") previewDialog.showModal();
+    else previewDialog.setAttribute("open", "");
+  }
+
+  function closePreviewDialog() {
+    if (!previewDialog) return;
+    if (typeof previewDialog.close === "function") previewDialog.close();
+    else previewDialog.removeAttribute("open");
+  }
+
   // Per-unit option buttons of an offer: each unit moves like the page's own buttons.
-  document.querySelectorAll<HTMLButtonElement>(".tier-unit-opt").forEach((btn) => {
+  document.querySelectorAll<HTMLButtonElement>(".tier-unit-opt:not(.qty-unit-opt)").forEach((btn) => {
     btn.addEventListener("click", () => {
       const offerId = btn.dataset.tierId ?? "";
       const unit = Number(btn.dataset.unit);
@@ -256,6 +334,7 @@ export function initProductPage(): () => void {
       if (!picked.variant) return;
       unitSelections.set(`${offerId}:${unit}`, picked.selection);
       paintUnits(offerId);
+      showVariantPhoto(picked.variant);
       updateVariantSelectionsInput();
       refreshShipping();
     });
@@ -376,9 +455,11 @@ export function initProductPage(): () => void {
     else if (outOfStockLabel != null) submitBtn.textContent = outOfStockLabel;
   }
 
-  /** The order is held back while the variant is sold out or the store does not deliver there. */
+  /** The order is held back while the variant is sold out, undeliverable, or the bundle pack is incomplete/over stock. */
   function syncSubmit() {
-    if (submitBtn) submitBtn.disabled = variantOos || undeliverable;
+    const blocked = variantOos || undeliverable || packIncomplete || packStockInvalid;
+    if (submitBtn) submitBtn.disabled = blocked;
+    if (addToCartBtn) addToCartBtn.disabled = blocked;
   }
 
   /**
@@ -405,6 +486,165 @@ export function initProductPage(): () => void {
     }
   }
 
+  function totalAvailableVariantStock(): number {
+    if (!trackInventory) return Infinity;
+    return variants.reduce((sum, variant) => sum + Math.max(0, variant.inventory), 0);
+  }
+
+  function hasVariantStockConflict(chosenVariants: readonly ProductPageVariant[]): boolean {
+    if (!trackInventory) return false;
+    const counts = new Map<string, number>();
+    for (const variant of chosenVariants) {
+      counts.set(variant.id, (counts.get(variant.id) ?? 0) + 1);
+    }
+    for (const [id, needed] of counts) {
+      const variant = variants.find((entry) => entry.id === id);
+      if (!variant || variant.inventory <= 0 || needed > variant.inventory) return true;
+    }
+    return false;
+  }
+
+  function syncQtyPack(targetQty: number) {
+    if (!packPicker || allOffers.length > 0) return;
+    if (targetQty <= 1) {
+      packPicker.classList.add("hidden");
+      singleVariantWrap?.classList.remove("hidden");
+      packIncomplete = false;
+      packStockInvalid = false;
+      if (variantSelectionsInput) variantSelectionsInput.value = "[]";
+      setVariantOosState(mainOos);
+      return;
+    }
+
+    packPicker.classList.remove("hidden");
+    singleVariantWrap?.classList.add("hidden");
+
+    if (packMode === "counter") {
+      let selected = 0;
+      for (const variant of variants) {
+        let count = packCounts.get(variant.id) ?? 0;
+        if (count < 0) count = 0;
+        if (trackInventory && count > variant.inventory) count = Math.max(0, variant.inventory);
+        if (count === 0) packCounts.delete(variant.id);
+        else packCounts.set(variant.id, count);
+        selected += count;
+      }
+      if (selected > targetQty) {
+        let excess = selected - targetQty;
+        for (let i = variants.length - 1; i >= 0 && excess > 0; i--) {
+          const id = variants[i]!.id;
+          const cur = packCounts.get(id) ?? 0;
+          if (cur <= 0) continue;
+          const take = Math.min(cur, excess);
+          if (cur - take <= 0) packCounts.delete(id);
+          else packCounts.set(id, cur - take);
+          excess -= take;
+        }
+        selected = targetQty;
+      }
+
+      if (packProgressText) {
+        packProgressText.textContent = embeddedTemplate(packProgressLabel ?? "{selected}/{total}", {
+          selected: String(selected),
+          total: String(targetQty),
+        });
+      }
+      if (packBarFill) {
+        packBarFill.style.width = `${Math.min(100, Math.round((selected / targetQty) * 100))}%`;
+        packBarFill.classList.toggle("is-complete", selected === targetQty);
+      }
+      if (packResetBtn) packResetBtn.classList.toggle("hidden", selected === 0);
+      if (packStatusHint) {
+        packStatusHint.classList.remove("hidden", "is-ready", "is-error");
+        if (selected < targetQty) {
+          packStatusHint.textContent = packRemainingLabel != null
+            ? embeddedMessage(packRemainingLabel, "packRemaining", { count: targetQty - selected })
+            : "";
+        } else {
+          packStatusHint.textContent = packReadyLabel ?? "";
+          packStatusHint.classList.add("is-ready");
+        }
+      }
+
+      const chosenVariants: ProductPageVariant[] = [];
+      for (const variant of variants) {
+        const count = packCounts.get(variant.id) ?? 0;
+        for (let i = 0; i < count; i++) chosenVariants.push(variant);
+        const card = packPicker.querySelector<HTMLElement>(`.pack-card[data-variant-id="${variant.id}"]`);
+        card?.classList.toggle("is-selected", count > 0);
+        const countEl = packPicker.querySelector<HTMLElement>(`[data-count-for="${variant.id}"]`);
+        if (countEl) countEl.textContent = String(count);
+        const minusBtn = packPicker.querySelector<HTMLButtonElement>(`.pack-minus[data-variant-id="${variant.id}"]`);
+        if (minusBtn) minusBtn.disabled = count <= 0;
+        const plusBtn = packPicker.querySelector<HTMLButtonElement>(`.pack-plus[data-variant-id="${variant.id}"]`);
+        if (plusBtn) {
+          plusBtn.disabled = selected >= targetQty || (trackInventory && count >= variant.inventory);
+        }
+      }
+
+      packIncomplete = selected < targetQty;
+      packStockInvalid = false;
+      if (variantSelectionsInput) {
+        variantSelectionsInput.value = selected === targetQty
+          ? JSON.stringify(chosenVariants.map((variant) => ({ variantId: variant.id, variantLabel: variantName(variant) })))
+          : "[]";
+      }
+      setVariantOosState(false);
+      return;
+    }
+
+    const chosenVariants: ProductPageVariant[] = [];
+    packPicker.querySelectorAll<HTMLElement>(".qty-slot").forEach((slotEl) => {
+      const unitIndex = Number(slotEl.dataset.qtyUnit);
+      const active = unitIndex < targetQty;
+      slotEl.classList.toggle("hidden", !active);
+      if (!active) return;
+
+      const slotSelection = qtySlotSelections.get(unitIndex) ?? selection;
+      paintOptions(packPicker.querySelectorAll<HTMLButtonElement>(`.qty-unit-opt[data-qty-unit="${unitIndex}"]`), slotSelection);
+      const chosen = variantFor(variants, slotSelection);
+      if (chosen) chosenVariants.push(chosen);
+
+      const labelEl = packPicker.querySelector<HTMLElement>(`[data-slot-label="${unitIndex}"]`);
+      if (labelEl) labelEl.textContent = chosen ? variantName(chosen) : "";
+      const thumbEl = packPicker.querySelector<HTMLImageElement>(`[data-slot-thumb="${unitIndex}"]`);
+      if (thumbEl) {
+        const img = chosen?.imageId ? variantImages[chosen.imageId] : undefined;
+        if (img) {
+          thumbEl.src = img.thumb;
+          thumbEl.classList.remove("hidden");
+        } else {
+          thumbEl.removeAttribute("src");
+          thumbEl.classList.add("hidden");
+        }
+      }
+    });
+
+    if (variantSelectionsInput) {
+      variantSelectionsInput.value = JSON.stringify(
+        chosenVariants.map((variant) => ({ variantId: variant.id, variantLabel: variantName(variant) })),
+      );
+    }
+
+    const conflict = hasVariantStockConflict(chosenVariants);
+    const hasSoldOut = trackInventory && chosenVariants.some((variant) => variant.inventory === 0);
+    packIncomplete = chosenVariants.length < targetQty;
+    packStockInvalid = conflict;
+    if (packStatusHint) {
+      packStatusHint.classList.remove("is-ready");
+      if (conflict && packStockExceededLabel != null) {
+        packStatusHint.textContent = packStockExceededLabel;
+        packStatusHint.classList.remove("hidden");
+        packStatusHint.classList.add("is-error");
+      } else {
+        packStatusHint.textContent = "";
+        packStatusHint.classList.add("hidden");
+        packStatusHint.classList.remove("is-error");
+      }
+    }
+    setVariantOosState(hasSoldOut);
+  }
+
   /** Shows the selected variant: its buttons, price, stock and photo; the offer units that follow it. */
   function updateVariant() {
     paintOptions(variantButtons, selection);
@@ -415,7 +655,7 @@ export function initProductPage(): () => void {
     if (priceInput) priceInput.value = String(match.price);
     if (variantIdInput) variantIdInput.value = match.id;
     if (variantLabelInput) {
-      variantLabelInput.value = Object.values(match.variations).join(" / ");
+      variantLabelInput.value = variantName(match);
     }
 
     mainOos = trackInventory && match.inventory === 0;
@@ -429,20 +669,19 @@ export function initProductPage(): () => void {
       hasStockCap = false;
     }
     if (qtyInput) {
-      qtyInput.max = String(currentVariantMax);
-      const curQty = parseInt(qtyInput.value) || 1;
-      if (curQty > currentVariantMax) qtyInput.value = String(fittingQuantity(currentVariantMax));
+      const effectiveCap = packPicker ? totalAvailableVariantStock() : currentVariantMax;
+      if (Number.isFinite(effectiveCap)) {
+        qtyInput.max = String(effectiveCap);
+        const curQty = parseInt(qtyInput.value) || 1;
+        if (curQty > effectiveCap) qtyInput.value = String(fittingQuantity(effectiveCap));
+      } else {
+        qtyInput.max = "100";
+      }
     }
     updateQtyState();
 
-    // Jump gallery to the variant's assigned image (if any)
-    if (match.imageId && gallery) {
-      const slide = gallery.querySelector<HTMLElement>(`[data-image-id="${match.imageId}"]`);
-      if (slide) {
-        const index = Array.from(gallery.children).indexOf(slide);
-        if (index >= 0) goToImage(index);
-      }
-    }
+    // Update inline variant preview and jump gallery to the variant's assigned image (if any)
+    showVariantPhoto(match);
 
     // Refresh dependent UI
     if (tierLabels.length > 0) {
@@ -451,6 +690,9 @@ export function initProductPage(): () => void {
     }
     if (currentOfferId) paintUnits(currentOfferId);
     updateVariantSelectionsInput();
+    if (packPicker && allOffers.length === 0) {
+      syncQtyPack(Math.max(1, parseInt(qtyInput?.value || "1") || 1));
+    }
     updatePriceUI();
     // The threshold and the offers read the price, so the delivery moves with it.
     refreshShipping();
@@ -473,23 +715,99 @@ export function initProductPage(): () => void {
    * the product or chosen variant is sold out.
    */
   function syncQuantityTiers(qty: number) {
+    const totalStock = totalAvailableVariantStock();
     quantityTierTiles.forEach((tile) => {
       const tileQty = Number(tile.dataset.qty);
       const chosen = tileQty === qty;
       tile.setAttribute("aria-checked", String(chosen));
       tile.classList.toggle("is-selected", chosen);
-      tile.disabled = mainOos || (hasStockCap && tileQty > currentVariantMax);
+      tile.disabled = packPicker
+        ? trackInventory && tileQty > totalStock
+        : mainOos || (hasStockCap && tileQty > currentVariantMax);
     });
   }
 
   quantityTierTiles.forEach((tile) =>
     tile.addEventListener("click", () => {
       if (!qtyInput || tile.disabled) return;
-      qtyInput.value = String(Number(tile.dataset.qty) || 1);
+      const nextQty = Number(tile.dataset.qty) || 1;
+      qtyInput.value = String(nextQty);
+      syncQtyPack(nextQty);
       refreshShipping();
       updateQtyState();
     }),
   );
+
+  // Counter mode controls for quantity-price bundles.
+  packPicker?.querySelectorAll<HTMLButtonElement>(".pack-plus").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.variantId ?? "";
+      const variant = variants.find((entry) => entry.id === id);
+      if (!variant) return;
+      const targetQty = Math.max(1, parseInt(qtyInput?.value || "1") || 1);
+      const selected = [...packCounts.values()].reduce((sum, n) => sum + n, 0);
+      const cur = packCounts.get(id) ?? 0;
+      if (selected >= targetQty || (trackInventory && cur >= variant.inventory)) return;
+      packCounts.set(id, cur + 1);
+      showVariantPhoto(variant);
+      syncQtyPack(targetQty);
+      refreshShipping();
+    });
+  });
+
+  packPicker?.querySelectorAll<HTMLButtonElement>(".pack-minus").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.variantId ?? "";
+      const cur = packCounts.get(id) ?? 0;
+      if (cur <= 0) return;
+      if (cur === 1) packCounts.delete(id);
+      else packCounts.set(id, cur - 1);
+      syncQtyPack(Math.max(1, parseInt(qtyInput?.value || "1") || 1));
+      refreshShipping();
+    });
+  });
+
+  packResetBtn?.addEventListener("click", () => {
+    packCounts.clear();
+    syncQtyPack(Math.max(1, parseInt(qtyInput?.value || "1") || 1));
+    refreshShipping();
+  });
+
+  // Slots mode controls for quantity-price bundles.
+  packPicker?.querySelectorAll<HTMLButtonElement>(".qty-unit-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const unitIndex = Number(btn.dataset.qtyUnit);
+      const current = qtySlotSelections.get(unitIndex) ?? selection;
+      const picked = pickOption(catalog, current, btn.dataset.option ?? "", btn.dataset.value ?? "");
+      if (!picked.variant) return;
+      qtySlotSelections.set(unitIndex, picked.selection);
+      showVariantPhoto(picked.variant);
+      syncQtyPack(Math.max(1, parseInt(qtyInput?.value || "1") || 1));
+      refreshShipping();
+    });
+  });
+
+  // Inline variant photo zoom dialog triggers.
+  packPicker?.querySelectorAll<HTMLButtonElement>(".pack-card-media").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const variant = variants.find((entry) => entry.id === btn.dataset.previewVariant) ?? null;
+      if (!variant) return;
+      showVariantPhoto(variant);
+      openPreviewDialog(variant);
+    });
+  });
+
+  variantPreviewOpen?.addEventListener("click", () => {
+    openPreviewDialog(activePreviewVariant ?? variantFor(variants, selection) ?? null);
+  });
+
+  previewDialogClose?.addEventListener("click", () => {
+    closePreviewDialog();
+  });
+
+  previewDialog?.addEventListener("click", (event) => {
+    if (event.target === previewDialog) closePreviewDialog();
+  });
 
   // ── QUANTITY STEPPER ───────────────────────────────────────────────────────
   

@@ -54,6 +54,7 @@ export const HELP = {
   firstImage: text("الصورة الأولى من صور الصفحة التي يعرضها هذا القسم.", "La première des images de la page que montre cette section.", "The first of the page's images this section shows."),
   hours: text("مثال: من السبت إلى الخميس، 9:00–18:00. اتركه فارغاً إن لم تُرد عرضها.", "Exemple : du samedi au jeudi, 9 h – 18 h. Laissez vide pour ne pas les afficher.", "For example Saturday to Thursday, 9:00–18:00. Leave empty to show none."),
   imageCount: text("0 لعرض كل الصور التي تليها.", "0 pour montrer toutes les suivantes.", "0 shows every image after it."),
+  packPickerStyle: text("طريقة اختيار تنويعات كل قطعة في باقات الكمية (مثلاً: باقة 3 أو 5 قطع).", "Comment le client choisit chaque variante dans un pack par quantité.", "How shoppers pick each piece's variant in quantity packs (e.g. 3-pack or 5-pack)."),
 };
 
 export const FIELD = {
@@ -72,6 +73,7 @@ export const FIELD = {
   deliveryNote: text("ملاحظة التوصيل", "Note de livraison", "Delivery note"),
   buttonOrder: text("ترتيب الأزرار", "Ordre des boutons", "Button order"),
   quantityPlace: text("موضع الكمية والعروض", "Emplacement de la quantité et des offres", "Quantity and offers position"),
+  packPickerStyle: text("اختيار قطع الباقة", "Choix des pièces du pack", "Bundle piece picker"),
   showAssurance: text("ضمانات تحت الزر", "Garanties sous le bouton", "Assurances under the button"),
   thumbnails: text("الصور المصغّرة على الحاسوب", "Miniatures sur ordinateur", "Thumbnails on desktop"),
   photoShape: text("شكل الصورة", "Format de la photo", "Photo shape"),
@@ -162,6 +164,9 @@ export const OPTION = {
   acrossPage: text("بعرض الصفحة", "Pleine largeur", "Full width"),
   nearButton: text("عند زر الطلب", "Près du bouton", "By the button"),
   aboveForm: text("فوق الاستمارة", "Avant le formulaire", "Above the form"),
+  packAuto: text("تلقائي", "Automatique", "Auto"),
+  packCounter: text("عدّاد", "Compteur", "Counter"),
+  packSlots: text("قطعة بقطعة", "Pièce par pièce", "Slot by slot"),
   side: text("بجانب الصورة", "À côté", "Beside"),
   below: text("تحت الصورة", "En dessous", "Below"),
   iconCash: text("نقود", "Billets", "Cash"),

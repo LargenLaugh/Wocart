@@ -8,6 +8,7 @@
  */
 import { getProductView, optionStates, type ProductDetail } from "@wocart/storefront";
 import { safeHex } from "@/theme/utils/brand";
+import { buildVariantImageMap, optionValueThumbnails } from "@/theme/utils/variant-images";
 
 interface Props {
   product: ProductDetail;
@@ -16,16 +17,19 @@ interface Props {
 const { product } = Astro.props;
 const selection = getProductView(product).defaultVariant?.variations ?? {};
 const states = optionStates(product, selection);
+const imageMap = buildVariantImageMap(product, Astro.locals.store.config.media);
+const thumbs = optionValueThumbnails(product, imageMap);
 ---
 
 {product.hasVariants && product.variantOptions && product.variants.length > 0 && (
-  <div class="space-y-4">
+  <div id="single-variant-selector" class="space-y-4">
     {product.variantOptions.map((opt) => (
       <div class="space-y-2">
         <span class="option-name">{opt.name}</span>
         <div class="option-values">
           {opt.values.map((val) => {
             const selected = selection[opt.name] === val.value;
+            const thumb = thumbs.get(opt.name)?.get(val.value);
             return (
               <button
                 type="button"
@@ -35,7 +39,18 @@ const states = optionStates(product, selection);
                 data-state={states[opt.name]?.[val.value]}
                 aria-pressed={selected ? "true" : "false"}
               >
-                {val.hexColor && (
+                {thumb ? (
+                  <img
+                    src={thumb.thumb}
+                    alt=""
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    decoding="async"
+                    class="opt-thumb"
+                    aria-hidden="true"
+                  />
+                ) : val.hexColor && (
                   <span class="swatch" style={`background: ${safeHex(val.hexColor, "transparent")}`}></span>
                 )}
                 <span>{val.value}</span>
@@ -66,11 +81,13 @@ const states = optionStates(product, selection);
     white-space: nowrap;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .variant-opt:has(.swatch) { padding-inline-start: 0.375rem; }
+  .variant-opt:has(.swatch),
+  .variant-opt:has(.opt-thumb) { padding-inline-start: 0.375rem; }
   .variant-opt:hover { border-color: var(--clr-ink); }
   .variant-opt:focus-visible { outline: 2px solid var(--clr-ink); outline-offset: 2px; }
   .variant-opt.is-selected { border-color: var(--clr-ink); box-shadow: inset 0 0 0 1px var(--clr-ink); font-weight: 600; }
   .variant-opt[data-state="sold_out"] { color: var(--clr-muted); text-decoration: line-through; }
   .variant-opt[data-state="unavailable"] { color: var(--clr-muted); border-style: dashed; }
   .swatch { width: 1.875rem; height: 1.875rem; border-radius: var(--radius-round); box-shadow: inset 0 0 0 1px color-mix(in oklab, black 12%, transparent); flex: none; }
+  .opt-thumb { width: 1.875rem; height: 1.875rem; border-radius: var(--radius-round); object-fit: cover; flex: none; background: var(--clr-surface); }
 </style>

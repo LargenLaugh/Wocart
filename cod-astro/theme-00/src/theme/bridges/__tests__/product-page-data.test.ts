@@ -196,4 +196,63 @@ describe("product page-data bridge", () => {
     expect(data?.variants).toHaveLength(1);
     expect(data?.variants[0]).toMatchObject({ id: "ok", price: 10, variations: { Size: "M" } });
   });
+
+  it("round-trips variantImages and pack copy keys", () => {
+    mount(
+      build({
+        images: [
+          {
+            id: "img_red",
+            key: "products/red.jpg",
+            url: "https://cdn.example.com/red.jpg",
+            altText: "Red flavor",
+            width: 800,
+            height: 800,
+            position: 1,
+          },
+          {
+            id: "img_unused",
+            key: "products/unused.jpg",
+            url: "https://cdn.example.com/unused.jpg",
+            altText: "Unused",
+            width: 800,
+            height: 800,
+            position: 2,
+          },
+        ],
+        variants: [
+          {
+            id: "var_1",
+            variations: { Flavor: "Strawberry" },
+            price: 4000,
+            compareAtPrice: null,
+            sku: null,
+            inventory: 7,
+            lowStockThreshold: 5,
+            imageId: "img_red",
+            isDefault: true,
+          },
+        ],
+      }),
+    );
+
+    const data = readProductPageData();
+
+    expect(data?.variantImages).toEqual({
+      img_red: {
+        thumb: "https://cdn.example.com/red.jpg",
+        preview: "https://cdn.example.com/red.jpg",
+        alt: "Red flavor",
+      },
+    });
+    expect(data?.packProgress).toBe(ar.packProgress);
+    expect(data?.packReady).toBe(ar.packReady);
+    expect(data?.packStockExceeded).toBe(ar.packStockExceeded);
+    expect(data?.packRemaining).not.toBeNull();
+  });
+
+  it("degrades malformed variantImages JSON to an empty map", () => {
+    mount({ "data-variant-images": "{invalid" });
+    expect(readProductPageData()?.variantImages).toEqual({});
+  });
 });

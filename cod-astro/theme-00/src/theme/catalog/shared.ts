@@ -18,7 +18,7 @@
 
 import type { FieldAi, FieldDefinition, StyleValue } from "@wocart/theme";
 import { PAGE_SCHEME, type SchemeId } from "../appearance";
-import { FIELD, OPTION } from "./labels";
+import { FIELD, HELP, OPTION } from "./labels";
 
 export const CATALOG_READ = "catalog.products";
 export const CATEGORIES_READ = "catalog.categories";
@@ -83,6 +83,18 @@ export const quantityPlaceField = {
   options: ["button", "top"],
   optionLabels: { button: OPTION.nearButton, top: OPTION.aboveForm },
   default: "button",
+  display: "segmented",
+} as const satisfies FieldDefinition;
+
+/** How shoppers pick each piece's variant in quantity packs: automatic, counter cards, or slot by slot. */
+export const packPickerStyleField = {
+  key: "packPickerStyle",
+  kind: "select",
+  label: FIELD.packPickerStyle,
+  description: HELP.packPickerStyle,
+  options: ["auto", "counter", "slots"],
+  optionLabels: { auto: OPTION.packAuto, counter: OPTION.packCounter, slots: OPTION.packSlots },
+  default: "auto",
   display: "segmented",
 } as const satisfies FieldDefinition;
 

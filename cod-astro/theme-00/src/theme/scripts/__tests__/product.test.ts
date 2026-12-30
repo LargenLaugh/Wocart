@@ -1408,3 +1408,232 @@ describe("Option buttons and the variant ordered", () => {
     expect(submit().disabled).toBe(true);
   });
 });
+
+describe("Quantity pack picker and inline variant preview", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ success: true, data: served({ subtotal: 5000, lines: [] }) }),
+      }) as unknown as Response),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const flavors = [
+    { id: "v_strawberry", price: 1000, compareAtPrice: null, inventory: 2, variations: { Flavor: "Strawberry" }, isDefault: true, imageId: "img_s" },
+    { id: "v_mango", price: 1000, compareAtPrice: null, inventory: 4, variations: { Flavor: "Mango" }, isDefault: false, imageId: "img_m" },
+    { id: "v_mint", price: 1000, compareAtPrice: null, inventory: 3, variations: { Flavor: "Mint" }, isDefault: false, imageId: null },
+  ];
+
+  const flavorOptions = [
+    { name: "Flavor", values: [{ value: "Strawberry" }, { value: "Mango" }, { value: "Mint" }] },
+  ];
+
+  const flavorImages = {
+    img_s: { thumb: "https://cdn.example.com/s-thumb.jpg", preview: "https://cdn.example.com/s-large.jpg", alt: "Strawberry" },
+    img_m: { thumb: "https://cdn.example.com/m-thumb.jpg", preview: "https://cdn.example.com/m-large.jpg", alt: "Mango" },
+  };
+
+  function mountPackPage(mode: "counter" | "slots") {
+    const selections = () =>
+      JSON.parse((document.getElementById("variant-selections-input") as HTMLInputElement).value).map(
+        (s: { variantId: string }) => s.variantId,
+      );
+    const submitBtn = () => document.getElementById("submit-btn") as HTMLButtonElement;
+
+    const pickerHtml =
+      mode === "counter"
+        ? `
+          <div id="qty-tier-picker" class="pack-picker hidden" data-pack-mode="counter">
+            <span id="pack-progress-text"></span>
+            <button type="button" id="pack-reset-btn" class="hidden">Reset</button>
+            <span id="pack-bar-fill"></span>
+            <p id="pack-status-hint"></p>
+            ${flavors
+              .map(
+                (v) => `
+              <div class="pack-card" data-variant-id="${v.id}">
+                <button type="button" class="pack-card-media" data-preview-variant="${v.id}"></button>
+                <button type="button" class="pack-minus" data-variant-id="${v.id}"></button>
+                <span class="pack-count" data-count-for="${v.id}">0</span>
+                <button type="button" class="pack-plus" data-variant-id="${v.id}"></button>
+              </div>`,
+              )
+              .join("")}
+          </div>`
+        : `
+          <div id="qty-tier-picker" class="pack-picker hidden" data-pack-mode="slots">
+            <p id="pack-status-hint" class="hidden"></p>
+            ${[0, 1, 2, 3, 4]
+              .map(
+                (unit) => `
+              <div class="tier-unit qty-slot hidden" data-qty-unit="${unit}">
+                <img class="slot-thumb hidden" data-slot-thumb="${unit}" alt="" />
+                <span data-slot-label="${unit}"></span>
+                ${flavorOptions[0]!.values
+                  .map(
+                    (val) =>
+                      `<button type="button" class="tier-unit-opt qty-unit-opt" data-qty-unit="${unit}" data-option="Flavor" data-value="${val.value}"></button>`,
+                  )
+                  .join("")}
+              </div>`,
+              )
+              .join("")}
+          </div>`;
+
+    document.body.innerHTML = `
+      <div id="page-data"
+        data-product-id="p_mix"
+        data-product-name="Gummies"
+        data-base-price="1000"
+        data-cur="DA"
+        data-is-rtl="0"
+        data-track-inventory="1"
+        data-inventory="0"
+        data-variants='${JSON.stringify(flavors)}'
+        data-variant-options='${JSON.stringify(flavorOptions)}'
+        data-variant-images='${JSON.stringify(flavorImages)}'
+        data-offers="[]"
+        data-quantity-priced="1"
+        data-out-of-stock-label="Out of stock"
+        data-pack-progress="{selected} / {total}"
+        data-pack-remaining='{"packRemaining_one":"Pick {count} more","packRemaining_other":"Pick {count} more"}'
+        data-pack-ready="Ready"
+        data-pack-stock-exceeded="Too many of one flavor"
+      ></div>
+      <div id="variant-preview">
+        <button type="button" id="variant-preview-open">
+          <img id="variant-preview-img" src="https://cdn.example.com/s-thumb.jpg" alt="Strawberry" />
+          <span id="variant-preview-label">Strawberry</span>
+        </button>
+      </div>
+      <dialog id="variant-preview-dialog">
+        <span id="variant-dialog-label"></span>
+        <button type="button" id="variant-dialog-close"></button>
+        <img id="variant-dialog-img" alt="" />
+      </dialog>
+      <div id="single-variant-selector">
+        ${flavorOptions[0]!.values
+          .map((val) => `<button type="button" class="variant-opt" data-option="Flavor" data-value="${val.value}"></button>`)
+          .join("")}
+      </div>
+      <button type="button" class="qty-tier" data-qty="1"></button>
+      <button type="button" class="qty-tier" data-qty="3"></button>
+      <button type="button" class="qty-tier" data-qty="5"></button>
+      ${pickerHtml}
+      <form method="POST">
+        <input type="hidden" id="price-input" />
+        <input type="hidden" id="variant-id-input" />
+        <input type="hidden" id="variant-label-input" />
+        <input type="hidden" id="variant-selections-input" value="[]" />
+        <input type="hidden" id="offer-id-input" value="" />
+        <input type="number" id="qty-input" value="1" />
+        <button type="submit" id="submit-btn">Order</button>
+      </form>
+    `;
+
+    initProductPage();
+    return { selections, submitBtn };
+  }
+
+  it("counter mode enforces completion and per-variant stock, trims on downgrade, resets, and clears on 1-pack", () => {
+    const { selections, submitBtn } = mountPackPage("counter");
+    const tier = (q: number) => document.querySelector<HTMLButtonElement>(`.qty-tier[data-qty="${q}"]`)!;
+    const plus = (id: string) => document.querySelector<HTMLButtonElement>(`.pack-plus[data-variant-id="${id}"]`)!;
+
+    tier(5).click();
+    expect(document.getElementById("qty-tier-picker")!.classList.contains("hidden")).toBe(false);
+    expect(document.getElementById("single-variant-selector")!.classList.contains("hidden")).toBe(true);
+    expect(submitBtn().disabled).toBe(true);
+    expect(document.getElementById("pack-progress-text")!.textContent).toBe("0 / 5");
+    expect(document.getElementById("pack-status-hint")!.textContent).toBe("Pick 5 more");
+
+    // Strawberry stock is 2: third click is capped.
+    plus("v_strawberry").click();
+    plus("v_strawberry").click();
+    expect(plus("v_strawberry").disabled).toBe(true);
+    expect(document.getElementById("pack-progress-text")!.textContent).toBe("2 / 5");
+    expect(submitBtn().disabled).toBe(true);
+
+    plus("v_mango").click();
+    plus("v_mango").click();
+    plus("v_mint").click();
+    expect(document.getElementById("pack-progress-text")!.textContent).toBe("5 / 5");
+    expect(document.getElementById("pack-status-hint")!.textContent).toBe("Ready");
+    expect(submitBtn().disabled).toBe(false);
+    expect(selections()).toEqual(["v_strawberry", "v_strawberry", "v_mango", "v_mango", "v_mint"]);
+
+    // Downgrading 5 -> 3 trims excess from the end.
+    tier(3).click();
+    expect(document.getElementById("pack-progress-text")!.textContent).toBe("3 / 3");
+    expect(selections()).toEqual(["v_strawberry", "v_strawberry", "v_mango"]);
+    expect(submitBtn().disabled).toBe(false);
+
+    // Reset clears selections and blocks submit.
+    document.getElementById("pack-reset-btn")!.click();
+    expect(document.getElementById("pack-progress-text")!.textContent).toBe("0 / 3");
+    expect(selections()).toEqual([]);
+    expect(submitBtn().disabled).toBe(true);
+
+    // Returning to 1-pack hides picker, shows single selector, and clears variantSelections.
+    tier(1).click();
+    expect(document.getElementById("qty-tier-picker")!.classList.contains("hidden")).toBe(true);
+    expect(document.getElementById("single-variant-selector")!.classList.contains("hidden")).toBe(false);
+    expect(selections()).toEqual([]);
+    expect(submitBtn().disabled).toBe(false);
+  });
+
+  it("slots mode mixes per-unit flavors and blocks submit on cumulative stock conflict", () => {
+    const { selections, submitBtn } = mountPackPage("slots");
+    const tier = (q: number) => document.querySelector<HTMLButtonElement>(`.qty-tier[data-qty="${q}"]`)!;
+    const slotOpt = (unit: number, value: string) =>
+      document.querySelector<HTMLButtonElement>(`.qty-unit-opt[data-qty-unit="${unit}"][data-value="${value}"]`)!;
+
+    tier(3).click();
+    // Default is Strawberry (inventory 2), so 3x Strawberry exceeds stock.
+    expect(selections()).toEqual(["v_strawberry", "v_strawberry", "v_strawberry"]);
+    expect(submitBtn().disabled).toBe(true);
+    expect(document.getElementById("pack-status-hint")!.textContent).toBe("Too many of one flavor");
+
+    slotOpt(1, "Mango").click();
+    slotOpt(2, "Mint").click();
+    expect(selections()).toEqual(["v_strawberry", "v_mango", "v_mint"]);
+    expect(submitBtn().disabled).toBe(false);
+    expect(document.getElementById("pack-status-hint")!.classList.contains("hidden")).toBe(true);
+    expect(document.querySelector<HTMLImageElement>('[data-slot-thumb="1"]')!.getAttribute("src")).toBe(
+      "https://cdn.example.com/m-thumb.jpg",
+    );
+  });
+
+  it("updates inline variant preview on selection and opens/closes zoom dialog", () => {
+    mountPackPage("counter");
+    const preview = document.getElementById("variant-preview")!;
+    const previewImg = document.getElementById("variant-preview-img") as HTMLImageElement;
+    const dialog = document.getElementById("variant-preview-dialog") as HTMLDialogElement;
+    const dialogImg = document.getElementById("variant-dialog-img") as HTMLImageElement;
+
+    document.querySelector<HTMLButtonElement>('.variant-opt[data-value="Mango"]')!.click();
+    expect(preview.classList.contains("hidden")).toBe(false);
+    expect(previewImg.getAttribute("src")).toBe("https://cdn.example.com/m-thumb.jpg");
+    expect(document.getElementById("variant-preview-label")!.textContent).toBe("Mango");
+
+    // Variant without photo hides preview instead of leaving stale image.
+    document.querySelector<HTMLButtonElement>('.variant-opt[data-value="Mint"]')!.click();
+    expect(preview.classList.contains("hidden")).toBe(true);
+
+    // Clicking a pack card thumbnail updates preview and opens dialog.
+    document.querySelector<HTMLButtonElement>('.pack-card-media[data-preview-variant="v_strawberry"]')!.click();
+    expect(preview.classList.contains("hidden")).toBe(false);
+    expect(dialogImg.getAttribute("src")).toBe("https://cdn.example.com/s-large.jpg");
+    expect(dialog.hasAttribute("open")).toBe(true);
+
+    document.getElementById("variant-dialog-close")!.click();
+    expect(dialog.hasAttribute("open")).toBe(false);
+  });
+});

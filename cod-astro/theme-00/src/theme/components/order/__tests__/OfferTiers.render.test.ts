@@ -106,3 +106,73 @@ describe("the same tiles in Arabic", () => {
     expect(text(doc.querySelector("#tier-card-offer_2 .tier-qty"))).toBe("3 قطع");
   });
 });
+
+describe("quantity pack picker modes", () => {
+  const pricing = {
+    offerId: "qp_mix",
+    name: "Mix & Match",
+    triggerVariantId: null,
+    tiers: [
+      { quantity: 1, price: 2000, freeShipping: false },
+      { quantity: 3, price: 5400, freeShipping: false },
+      { quantity: 5, price: 8000, freeShipping: true },
+    ],
+  };
+
+  const singleAxisProduct = () =>
+    product({
+      hasVariants: true,
+      variantOptions: [{ name: "Flavor", values: [{ value: "Strawberry", hexColor: null }, { value: "Mango", hexColor: null }] }],
+      images: [
+        { id: "img_s", key: "products/s.jpg", url: "https://cdn.example.com/s.jpg", altText: "Strawberry", width: 600, height: 600, position: 1 },
+        { id: "img_m", key: "products/m.jpg", url: "https://cdn.example.com/m.jpg", altText: "Mango", width: 600, height: 600, position: 2 },
+      ],
+      variants: [
+        { id: "v_s", variations: { Flavor: "Strawberry" }, price: 2000, compareAtPrice: null, sku: null, inventory: 4, lowStockThreshold: 2, imageId: "img_s", isDefault: true },
+        { id: "v_m", variations: { Flavor: "Mango" }, price: 2000, compareAtPrice: null, sku: null, inventory: 5, lowStockThreshold: 2, imageId: "img_m", isDefault: false },
+      ],
+      quantityPricing: pricing,
+    });
+
+  const twoAxisProduct = () =>
+    product({
+      hasVariants: true,
+      variantOptions: [
+        { name: "Color", values: [{ value: "Black", hexColor: "#111111" }, { value: "White", hexColor: "#ffffff" }] },
+        { name: "Size", values: [{ value: "M", hexColor: null }, { value: "L", hexColor: null }] },
+      ],
+      variants: [
+        { id: "bm", variations: { Color: "Black", Size: "M" }, price: 2000, compareAtPrice: null, sku: null, inventory: 4, lowStockThreshold: 2, imageId: null, isDefault: true },
+        { id: "bl", variations: { Color: "Black", Size: "L" }, price: 2000, compareAtPrice: null, sku: null, inventory: 4, lowStockThreshold: 2, imageId: null, isDefault: false },
+        { id: "wm", variations: { Color: "White", Size: "M" }, price: 2000, compareAtPrice: null, sku: null, inventory: 4, lowStockThreshold: 2, imageId: null, isDefault: false },
+        { id: "wl", variations: { Color: "White", Size: "L" }, price: 2000, compareAtPrice: null, sku: null, inventory: 4, lowStockThreshold: 2, imageId: null, isDefault: false },
+      ],
+      quantityPricing: pricing,
+    });
+
+  it("auto renders counter mode for a single-axis flavor product with thumbnails", async () => {
+    const doc = await render({ product: singleAxisProduct(), packPickerStyle: "auto" });
+    const picker = doc.querySelector("#qty-tier-picker");
+    expect(picker?.getAttribute("data-pack-mode")).toBe("counter");
+    expect(doc.querySelectorAll(".pack-card")).toHaveLength(2);
+    expect(doc.querySelectorAll(".pack-card-img")).toHaveLength(2);
+    expect(doc.querySelector("#pack-bar-fill")).not.toBeNull();
+  });
+
+  it("auto renders slots mode for a two-axis variant product", async () => {
+    const doc = await render({ product: twoAxisProduct(), packPickerStyle: "auto" });
+    const picker = doc.querySelector("#qty-tier-picker");
+    expect(picker?.getAttribute("data-pack-mode")).toBe("slots");
+    expect(doc.querySelectorAll(".qty-slot")).toHaveLength(5);
+  });
+
+  it("respects explicit slots and counter overrides", async () => {
+    const singleSlots = await render({ product: singleAxisProduct(), packPickerStyle: "slots" });
+    expect(singleSlots.querySelector("#qty-tier-picker")?.getAttribute("data-pack-mode")).toBe("slots");
+    expect(singleSlots.querySelectorAll(".qty-slot")).toHaveLength(5);
+
+    const twoCounter = await render({ product: twoAxisProduct(), packPickerStyle: "counter" });
+    expect(twoCounter.querySelector("#qty-tier-picker")?.getAttribute("data-pack-mode")).toBe("counter");
+    expect(twoCounter.querySelectorAll(".pack-card")).toHaveLength(4);
+  });
+});

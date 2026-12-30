@@ -25,7 +25,8 @@
  * fallback in a language the shopper may not read.
  */
 import { messageData } from "../content/messages";
-import type { ProductDetail } from "@wocart/storefront";
+import type { MediaDelivery, ProductDetail } from "@wocart/storefront";
+import { buildVariantImageMap } from "../utils/variant-images";
 import type { PageDataCopy } from "./island-props";
 
 /** The hidden element the product surfaces render the bridge into. */
@@ -61,6 +62,12 @@ export interface ProductPageOffer {
   rewardUnitPrice: number | null;
 }
 
+export interface ProductPageVariantImage {
+  thumb: string;
+  preview: string;
+  alt: string;
+}
+
 /** What `readProductPageData` returns — the scripts' whole view of the page. */
 export interface ProductPageData {
   productId: string;
@@ -72,6 +79,7 @@ export interface ProductPageData {
   inventory: number;
   variants: ProductPageVariant[];
   variantOptions: ProductPageOption[];
+  variantImages: Record<string, ProductPageVariantImage>;
   offers: ProductPageOffer[];
   /** Priced by quantity tiers: only the server's quote says what a quantity costs. */
   quantityPriced: boolean;
@@ -84,13 +92,18 @@ export interface ProductPageData {
   communePlaceholder: string | null;
   communeLoading: string | null;
   communeDisabled: string | null;
+  packProgress: string | null;
+  packRemaining: string | null;
+  packReady: string | null;
+  packStockExceeded: string | null;
 }
 
 export interface ProductPageDataInput {
   product: Pick<
     ProductDetail,
     "id" | "name" | "trackInventory" | "inventory" | "variants" | "variantOptions" | "offers" | "quantityPricing"
-  >;
+  > & { images?: ProductDetail["images"] };
+  media?: MediaDelivery;
   currencySymbol: string;
   isRTL: boolean;
   basePrice: number;
@@ -105,7 +118,11 @@ export interface ProductPageDataInput {
  * ```
  */
 export function buildProductPageData(input: ProductPageDataInput): Record<string, string> {
-  const { product, currencySymbol, isRTL, basePrice, copy } = input;
+  const { product, media, currencySymbol, isRTL, basePrice, copy } = input;
+  const imageMap = buildVariantImageMap(
+    { name: product.name, images: product.images ?? [], variants: product.variants },
+    media,
+  );
 
   return {
     "data-product-id": product.id,
@@ -117,6 +134,7 @@ export function buildProductPageData(input: ProductPageDataInput): Record<string
     "data-inventory": String(product.inventory),
     "data-variants": JSON.stringify(product.variants),
     "data-variant-options": JSON.stringify((product.variantOptions ?? []).map((option) => ({ name: option.name, values: option.values.map(({ value }) => ({ value })) }))),
+    "data-variant-images": JSON.stringify(imageMap),
     "data-offers": JSON.stringify(product.offers),
     "data-quantity-priced": product.quantityPricing ? "1" : "0",
     "data-phone-invalid": copy.formPhoneInvalid,
@@ -128,6 +146,10 @@ export function buildProductPageData(input: ProductPageDataInput): Record<string
     "data-commune-placeholder": copy.formCommunePlaceholder,
     "data-commune-loading": copy.formCommuneLoading,
     "data-commune-disabled": copy.formCommuneDisabled,
+    "data-pack-progress": copy.packProgress,
+    "data-pack-remaining": messageData(copy, "packRemaining"),
+    "data-pack-ready": copy.packReady,
+    "data-pack-stock-exceeded": copy.packStockExceeded,
   };
 }
 
@@ -152,6 +174,7 @@ export function readProductPageData(root: ParentNode = document): ProductPageDat
     inventory: finiteNumber(d.inventory) ?? 0,
     variants: toVariants(parseJsonArray(d.variants)),
     variantOptions: toOptions(parseJsonArray(d.variantOptions)),
+    variantImages: toVariantImages(d.variantImages),
     offers: toOffers(parseJsonArray(d.offers)),
     quantityPriced: d.quantityPriced === "1",
     phoneInvalid: d.phoneInvalid ?? null,
@@ -163,6 +186,10 @@ export function readProductPageData(root: ParentNode = document): ProductPageDat
     communePlaceholder: d.communePlaceholder ?? null,
     communeLoading: d.communeLoading ?? null,
     communeDisabled: d.communeDisabled ?? null,
+    packProgress: d.packProgress ?? null,
+    packRemaining: d.packRemaining ?? null,
+    packReady: d.packReady ?? null,
+    packStockExceeded: d.packStockExceeded ?? null,
   };
 }
 
@@ -190,6 +217,25 @@ function stringRecord(raw: unknown): Record<string, string> {
     if (typeof value === "string") out[key] = value;
   }
   return out;
+}
+
+function toVariantImages(raw: string | undefined): Record<string, ProductPageVariantImage> {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
+    const out: Record<string, ProductPageVariantImage> = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof value !== "object" || value === null || Array.isArray(value)) continue;
+      const entry = value as Record<string, unknown>;
+      if (typeof entry.thumb === "string" && typeof entry.preview === "string" && typeof entry.alt === "string") {
+        out[key] = { thumb: entry.thumb, preview: entry.preview, alt: entry.alt };
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 function toVariants(rows: unknown[]): ProductPageVariant[] {

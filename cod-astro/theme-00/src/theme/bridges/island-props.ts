@@ -107,6 +107,10 @@ export const PAGE_DATA_KEYS = [
   "formCommunePlaceholder",
   "formCommuneLoading",
   "formCommuneDisabled",
+  "packProgress",
+  ...pluralKeys("packRemaining"),
+  "packReady",
+  "packStockExceeded",
 ] as const;
 
 export type PageDataCopy = Pick<StoreFrontContent, (typeof PAGE_DATA_KEYS)[number]>;
