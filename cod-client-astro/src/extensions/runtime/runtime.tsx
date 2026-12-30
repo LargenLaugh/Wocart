@@ -8,11 +8,12 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { PowerOff } from "lucide-react";
 import { Alert, ConfirmDialogProvider, EmptyState, LinkButton } from "@/components/ui";
 import { canScope, RequireAuth, useIdentity } from "@/features/auth/components/RequireAuth";
-import { extensionLocale, type ExtensionLocale } from "@/i18n/config";
+import { extensionLocale, type ExtensionLocale, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/react";
 import { apiFetch } from "@/lib/api";
 import { useActiveExtensions } from "../active";
 import type { ExtensionFrame } from "../slots";
+import { localizeStudioManifest } from "./studio-i18n";
 
 export interface ExtensionRuntime {
   /** The extension's key, as its passport names it. */
@@ -44,10 +45,15 @@ function ownPath(key: string, path: string): string | null {
 }
 
 /** An extension's calls: its own routes and nothing else of the store's API, whatever the member may do. */
-export const extensionApi = (key: string) => <T,>(path: string, init?: RequestInit): Promise<T> => {
+export const extensionApi = (key: string, locale?: Locale) => <T,>(path: string, init?: RequestInit): Promise<T> => {
   const own = ownPath(key, path);
   if (own === null) return Promise.reject(new TypeError(`An extension's screen calls only its own routes: "${path}" must be /api/ext/${key} or under it`));
-  return apiFetch<T>(own, init);
+  const method = (init?.method ?? "GET").toUpperCase();
+  const result = apiFetch<T>(own, init);
+  if (key === "design" && locale === "zh-CN" && method === "GET" && (own === "/api/ext/design" || own.startsWith("/api/ext/design?"))) {
+    return result.then((res) => localizeStudioManifest(res));
+  }
+  return result;
 };
 
 /** The runtime of a screen or panel, for whoever is signed in. */
@@ -56,8 +62,8 @@ export function ExtensionProvider({ extension, children }: { extension: string; 
   const locale = useLocale();
   const extLocale = extensionLocale(locale);
   const runtime = useMemo<ExtensionRuntime>(
-    () => ({ key: extension, locale: extLocale, dir: extLocale === "ar" ? "rtl" : "ltr", can: (wanted) => canScope(identity, wanted), api: extensionApi(extension) }),
-    [extension, extLocale, identity],
+    () => ({ key: extension, locale: extLocale, dir: extLocale === "ar" ? "rtl" : "ltr", can: (wanted) => canScope(identity, wanted), api: extensionApi(extension, locale) }),
+    [extension, extLocale, identity, locale],
   );
   return (
     <ExtensionContext.Provider value={runtime}>

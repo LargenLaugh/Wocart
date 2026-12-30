@@ -26,4 +26,5 @@ export { StickyFormActions } from "@/components/ui/sticky-form-actions";
 export { CellEmpty, Initial, RowTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, openRowOnClick, showRowOnClick } from "@/components/ui/table";
 export { InfoTip } from "@/components/ui/tooltip";
 export { ACTION_TOAST_MS, notify, type ToastAction } from "@/lib/notify";
-export { makeT, type MessageValues, type Translate } from "@/i18n/core";
+export { extensionMakeT as makeT } from "./studio-i18n";
+export type { MessageValues, Translate } from "@/i18n/core";

@@ -1,3 +1,5 @@
+import { STUDIO_PASSPORT_ZH_CN } from "@/extensions/runtime/studio-zh-cn";
+
 export const LOCALES = ["ar", "en", "fr", "zh-CN"] as const;
 export type Locale = (typeof LOCALES)[number];
 export type ExtensionLocale = "ar" | "en" | "fr";
@@ -8,6 +10,9 @@ export function extensionLocale(locale: Locale): ExtensionLocale {
 }
 
 export function pickLocalized(text: Readonly<Partial<Record<string, string>>>, locale: Locale): string {
+  if (locale === "zh-CN" && !text["zh-CN"] && typeof text.en === "string" && Object.hasOwn(STUDIO_PASSPORT_ZH_CN, text.en)) {
+    return STUDIO_PASSPORT_ZH_CN[text.en]!;
+  }
   return text[locale] ?? text.en ?? text.fr ?? text.ar ?? "";
 }
 

@@ -15,7 +15,7 @@ const specifiers = [...source.matchAll(/from\s+"([^"]+)"/g)].map((match) => matc
 
 describe("wocart:dashboard/ui", () => {
   it("reaches only the kit, the messages and the text rules", () => {
-    const outside = specifiers.filter((spec) => !/^@\/components\/ui\/[a-z-]+$/.test(spec) && spec !== "@/lib/notify" && spec !== "@/i18n/core");
+    const outside = specifiers.filter((spec) => !/^@\/components\/ui\/[a-z-]+$/.test(spec) && spec !== "@/lib/notify" && spec !== "@/i18n/core" && spec !== "./studio-i18n");
     expect(outside).toEqual([]);
   });
 
