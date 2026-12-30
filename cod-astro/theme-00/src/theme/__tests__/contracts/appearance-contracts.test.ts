@@ -32,7 +32,7 @@ describe("the default color schemes", () => {
   });
 
   it("name themselves in every language the theme ships", () => {
-    for (const scheme of DEFAULT_SCHEMES) expect(Object.keys(scheme.name).sort()).toEqual(["ar", "en", "fr"]);
+    for (const scheme of DEFAULT_SCHEMES) expect(Object.keys(scheme.name).sort()).toEqual(["ar", "da", "en", "fr", "hu", "nl", "pl"]);
   });
 
   it("give the browser's chrome the page scheme's background, white for an unknown one", () => {

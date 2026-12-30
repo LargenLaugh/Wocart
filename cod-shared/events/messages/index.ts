@@ -16,14 +16,18 @@ import type { EventType } from "../catalogue";
 import type { MessageLanguage } from "./language";
 import { storeTime } from "./time";
 import { ar } from "./ar";
+import { da } from "./da";
 import { en } from "./en";
 import { fr } from "./fr";
+import { hu } from "./hu";
+import { nl } from "./nl";
+import { pl } from "./pl";
 import { clip, fact, itemName } from "./text";
 
 export type { MessageLanguage } from "./language";
 export { clip } from "./text";
 
-export const MESSAGE_LANGUAGES: Readonly<Record<StoreLocale, MessageLanguage>> = { ar, fr, en };
+export const MESSAGE_LANGUAGES: Readonly<Record<StoreLocale, MessageLanguage>> = { ar, fr, en, hu, pl, nl, da };
 
 /** The longest message Telegram delivers. */
 export const MESSAGE_TEXT_MAX = 4096;

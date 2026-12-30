@@ -89,7 +89,7 @@ export default defineConfig({
     provider: fontProviders.google(),
     weights: font.weights,
     styles: ["normal"],
-    subsets: ["arabic", "latin"],
+    subsets: ["arabic", "latin", "latin-ext"],
     fallbacks: ["system-ui", "sans-serif"],
   })),
   build: {

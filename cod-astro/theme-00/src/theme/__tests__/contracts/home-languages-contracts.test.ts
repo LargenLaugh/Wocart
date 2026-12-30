@@ -63,7 +63,7 @@ describe("the editor speaks every language the theme ships", () => {
     typeof value === "object" && theme00.locales!.every((locale) => (value[locale] ?? "") !== "");
 
   it("declares the languages its packs cover", () => {
-    expect(theme00.locales).toEqual(["ar", "fr", "en"]);
+    expect(theme00.locales).toEqual(["ar", "fr", "en", "hu", "pl", "nl", "da"]);
   });
 
   it("translates every section, group, field label and surface label", () => {

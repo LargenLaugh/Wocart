@@ -182,7 +182,8 @@ describe("demoCatalogSql", () => {
       const productRow = sql.split("\n").find((line) => line.startsWith("INSERT OR IGNORE INTO products") && line.includes("'leather-handbag'"))!;
       expect(productRow).toContain(`'${handbag.name[lang].replace(/'/g, "''")}'`);
       const translated = sql.split("\n").filter((line) => line.includes("INTO translations") && line.includes("starter:product:handbag', ") && line.includes("'name'"));
-      expect(translated.map((line) => line.match(/'(ar|fr|en)', 'name'/)![1]).sort()).toEqual(STORE_LOCALES.filter((l) => l !== lang).sort());
+      const localePattern = new RegExp(`'(${STORE_LOCALES.join("|")})', 'name'`);
+      expect(translated.map((line) => line.match(localePattern)![1]).sort()).toEqual(STORE_LOCALES.filter((l) => l !== lang).sort());
     }
   });
 

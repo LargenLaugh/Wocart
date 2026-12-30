@@ -49,7 +49,7 @@ export interface OrderSnapshot {
     type: "online" | "offline";
     placedAt: string;
     /** The language the order was placed in; null for one placed before it was recorded. */
-    locale: "ar" | "fr" | "en" | null;
+    locale: "ar" | "fr" | "en" | "hu" | "pl" | "nl" | "da" | null;
     customer: {
         id: string;
         name: string;

@@ -82,7 +82,7 @@ describe("editing the store's languages", () => {
   ];
 
   it("covers every reachable state", () => {
-    expect(drafts).toHaveLength(27);
+    expect(drafts).toHaveLength(STORE_LOCALES.length * 3 ** (STORE_LOCALES.length - 1));
   });
 
   it.each(operations)("%s always leaves a draft the server accepts", (_name, operation) => {
@@ -93,14 +93,14 @@ describe("editing the store's languages", () => {
 
   it("adds a language unpublished, and only one the store does not have", () => {
     const draft: LanguageDraft = { primary: "ar", languages: [{ locale: "ar", published: true }] };
-    expect(addableLocales(draft)).toEqual(["fr", "en"]);
+    expect(addableLocales(draft)).toEqual(["fr", "en", "hu", "pl", "nl", "da"]);
     const added = addLanguage(draft, "fr");
     expect(added.languages).toEqual([
       { locale: "ar", published: true },
       { locale: "fr", published: false },
     ]);
     expect(addLanguage(added, "fr")).toBe(added);
-    expect(addableLocales(added)).toEqual(["en"]);
+    expect(addableLocales(added)).toEqual(["en", "hu", "pl", "nl", "da"]);
   });
 
   it("never removes or unpublishes the default", () => {

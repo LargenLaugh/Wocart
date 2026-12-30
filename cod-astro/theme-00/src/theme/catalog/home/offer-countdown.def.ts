@@ -30,5 +30,19 @@ export const offerCountdown = defineComponent({
     styleField({ spacing: { paddingBlockStart: { base: "s6" }, paddingBlockEnd: { base: "s6" } }, size: { width: { base: "narrow" } } }),
   ],
   load: async ({ context, props }) => ({ content: copyOverrides(context.content, props) }),
-  presets: [{ key: "today", label: { ar: "عرض اليوم فقط", fr: "Offre du jour", en: "Today only" }, props: { countdown: "midnight" } }],
+  presets: [
+    {
+      key: "today",
+      label: {
+        ar: "عرض اليوم فقط",
+        fr: "Offre du jour",
+        en: "Today only",
+        hu: "Csak ma",
+        pl: "Tylko dziś",
+        nl: "Alleen vandaag",
+        da: "Kun i dag",
+      },
+      props: { countdown: "midnight" },
+    },
+  ],
 });

@@ -72,12 +72,64 @@ const WORDS: Readonly<Record<StoreLocale, Words>> = {
     stock: { low: "📉 مخزون منخفض", out: "🚫 نفد المخزون", left: (units) => `المتبقي ${units}` },
     abandonedOrder: "🕗 طلب متروك",
   },
+  hu: {
+    order: {
+      "order.created": (order) => `🛒 Új rendelés #${order}`,
+      "order.assigned": (order) => `👤 A(z) #${order} rendelés az Öné`,
+      "order.callback_due": (order) => `⏰ Ideje visszahívni: #${order} rendelés`,
+      "shipment.delivery_failed": (order) => `⚠️ Sikertelen kézbesítés: #${order} rendelés`,
+      "shipment.returned": (order) => `📥 A csomag visszaérkezett az üzletbe: #${order} rendelés`,
+    },
+    review: (rating) => `⭐ Új értékelés: ${rating}/5`,
+    stock: { low: "📉 Alacsony készlet", out: "🚫 Elfogyott", left: (units) => `${units} maradt` },
+    abandonedOrder: "🕗 Félbehagyott rendelés",
+  },
+  pl: {
+    order: {
+      "order.created": (order) => `🛒 Nowe zamówienie #${order}`,
+      "order.assigned": (order) => `👤 Zamówienie #${order} jest Twoje`,
+      "order.callback_due": (order) => `⏰ Czas oddzwonić: zamówienie #${order}`,
+      "shipment.delivery_failed": (order) => `⚠️ Nieudana dostawa: zamówienie #${order}`,
+      "shipment.returned": (order) => `📥 Paczka wróciła do sklepu: zamówienie #${order}`,
+    },
+    review: (rating) => `⭐ Nowa opinia: ${rating}/5`,
+    stock: { low: "📉 Niski stan magazynowy", out: "🚫 Brak w magazynie", left: (units) => `zostało ${units}` },
+    abandonedOrder: "🕗 Porzucone zamówienie",
+  },
+  nl: {
+    order: {
+      "order.created": (order) => `🛒 Nieuwe bestelling #${order}`,
+      "order.assigned": (order) => `👤 Bestelling #${order} is aan jou toegewezen`,
+      "order.callback_due": (order) => `⏰ Tijd om terug te bellen: bestelling #${order}`,
+      "shipment.delivery_failed": (order) => `⚠️ Bezorging mislukt: bestelling #${order}`,
+      "shipment.returned": (order) => `📥 Pakket terug bij de winkel: bestelling #${order}`,
+    },
+    review: (rating) => `⭐ Nieuwe beoordeling: ${rating}/5`,
+    stock: { low: "📉 Lage voorraad", out: "🚫 Niet op voorraad", left: (units) => `nog ${units} over` },
+    abandonedOrder: "🕗 Afgebroken bestelling",
+  },
+  da: {
+    order: {
+      "order.created": (order) => `🛒 Ny ordre #${order}`,
+      "order.assigned": (order) => `👤 Ordre #${order} er din`,
+      "order.callback_due": (order) => `⏰ Tid til at ringe tilbage: ordre #${order}`,
+      "shipment.delivery_failed": (order) => `⚠️ Levering mislykkedes: ordre #${order}`,
+      "shipment.returned": (order) => `📥 Pakken er tilbage i butikken: ordre #${order}`,
+    },
+    review: (rating) => `⭐ Ny anmeldelse: ${rating}/5`,
+    stock: { low: "📉 Lavt lager", out: "🚫 Udsolgt", left: (units) => `${units} tilbage` },
+    abandonedOrder: "🕗 Afbrudt ordre",
+  },
 };
 
 const TEST: Readonly<Record<StoreLocale, { title: string; body: string }>> = {
   en: { title: "🔔 Notifications work", body: "This device will tell you what happens in your store." },
   fr: { title: "🔔 Les notifications fonctionnent", body: "Cet appareil vous préviendra de ce qui se passe dans votre boutique." },
   ar: { title: "🔔 الإشعارات تعمل", body: "سيخبرك هذا الجهاز بما يحدث في متجرك." },
+  hu: { title: "🔔 Az értesítések működnek", body: "Ez az eszköz jelezni fogja, mi történik az üzletében." },
+  pl: { title: "🔔 Powiadomienia działają", body: "To urządzenie poinformuje Cię o zdarzeniach w Twoim sklepie." },
+  nl: { title: "🔔 Meldingen werken", body: "Dit apparaat laat je weten wat er in je winkel gebeurt." },
+  da: { title: "🔔 Notifikationer virker", body: "Denne enhed giver dig besked om, hvad der sker i din butik." },
 };
 
 interface Notice {

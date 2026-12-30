@@ -3,6 +3,10 @@ const OPEN_GRAPH_LOCALES: ReadonlyMap<string, string> = new Map([
   ["ar", "ar_DZ"],
   ["fr", "fr_DZ"],
   ["en", "en_US"],
+  ["hu", "hu_HU"],
+  ["pl", "pl_PL"],
+  ["nl", "nl_NL"],
+  ["da", "da_DK"],
 ]);
 
 /**

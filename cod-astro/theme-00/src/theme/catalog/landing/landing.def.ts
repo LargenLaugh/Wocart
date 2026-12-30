@@ -30,8 +30,32 @@ export const landingImages = defineComponent({
   ],
   load: async (input) => ({ landing: await routeLanding(input) }),
   presets: [
-    { key: "opening", label: { ar: "الصور الأولى", fr: "Premières images", en: "Opening images" }, props: { first: 1, count: 3 } },
-    { key: "rest", label: { ar: "بقية الصور", fr: "Images suivantes", en: "The other images" }, props: { first: 4, count: 0 } },
+    {
+      key: "opening",
+      label: {
+        ar: "الصور الأولى",
+        fr: "Premières images",
+        en: "Opening images",
+        hu: "Első képek",
+        pl: "Pierwsze zdjęcia",
+        nl: "Eerste afbeeldingen",
+        da: "Første billeder",
+      },
+      props: { first: 1, count: 3 },
+    },
+    {
+      key: "rest",
+      label: {
+        ar: "بقية الصور",
+        fr: "Images suivantes",
+        en: "The other images",
+        hu: "Többi kép",
+        pl: "Pozostałe zdjęcia",
+        nl: "Overige afbeeldingen",
+        da: "Øvrige billeder",
+      },
+      props: { first: 4, count: 0 },
+    },
   ],
 });
 

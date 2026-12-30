@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
 import { apart } from "@/lib/apart";
 import { intlLocale } from "@/lib/store-time";
+import type { StoreLocale } from "../../../../cod-shared/i18n/locales";
 import { allowedTransitions } from "../../../../cod-shared/orders/lifecycle";
 import { ORDER_STAGES } from "../../../../cod-shared/orders/stage";
 import { SCOPE_FOR_KIND, scopeForShipmentAction } from "../../../../cod-shared/shipments/actions";
@@ -417,7 +418,7 @@ export function deliveryTimeline(shipment: Pick<Shipment, "events">): ShipmentEv
  */
 export function formatMoney(
   amount: number | null | undefined,
-  locale: Locale,
+  locale: Locale | StoreLocale,
   currency = "DA",
   digits: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {},
 ): string {

@@ -24,9 +24,42 @@ export const FEATURED_COLLECTION = "featured";
 type Localized = Record<StoreLocale, string>;
 
 export const DEFAULT_COLLECTIONS: readonly { handle: string; title: Localized }[] = [
-  { handle: FEATURED_COLLECTION, title: { ar: "منتجات مميزة", fr: "En vedette", en: "Featured" } },
-  { handle: "best-sellers", title: { ar: "الأكثر مبيعاً", fr: "Meilleures ventes", en: "Best sellers" } },
-  { handle: "new-arrivals", title: { ar: "وصل حديثاً", fr: "Nouveautés", en: "New arrivals" } },
+  {
+    handle: FEATURED_COLLECTION,
+    title: {
+      ar: "منتجات مميزة",
+      fr: "En vedette",
+      en: "Featured",
+      hu: "Kiemelt",
+      pl: "Polecane",
+      nl: "Uitgelicht",
+      da: "Udvalgte",
+    },
+  },
+  {
+    handle: "best-sellers",
+    title: {
+      ar: "الأكثر مبيعاً",
+      fr: "Meilleures ventes",
+      en: "Best sellers",
+      hu: "Legkeresettebbek",
+      pl: "Bestsellery",
+      nl: "Bestsellers",
+      da: "Bestsellere",
+    },
+  },
+  {
+    handle: "new-arrivals",
+    title: {
+      ar: "وصل حديثاً",
+      fr: "Nouveautés",
+      en: "New arrivals",
+      hu: "Újdonságok",
+      pl: "Nowości",
+      nl: "Nieuw binnen",
+      da: "Nyheder",
+    },
+  },
 ];
 
 const q = (value: string) => `'${value.replace(/'/g, "''")}'`;

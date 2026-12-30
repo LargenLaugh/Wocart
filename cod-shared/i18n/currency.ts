@@ -8,7 +8,15 @@
  */
 import type { StoreLocale } from "./locales";
 
-export const DINAR_SYMBOLS: Readonly<Record<StoreLocale, string>> = { ar: "دج", fr: "DA", en: "DZD" };
+export const DINAR_SYMBOLS: Readonly<Record<StoreLocale, string>> = {
+  ar: "دج",
+  fr: "DA",
+  en: "DZD",
+  hu: "DZD",
+  pl: "DZD",
+  nl: "DZD",
+  da: "DZD",
+};
 
 export function servedCurrencySymbol(store: {
   currency: string;

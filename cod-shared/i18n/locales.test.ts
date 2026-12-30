@@ -21,8 +21,9 @@ describe("the language registry", () => {
 
   it("knows Arabic is right-to-left and the others are not", () => {
     expect(STORE_LOCALE_INFO.ar.direction).toBe("rtl");
-    expect(STORE_LOCALE_INFO.fr.direction).toBe("ltr");
-    expect(STORE_LOCALE_INFO.en.direction).toBe("ltr");
+    for (const code of STORE_LOCALES) {
+      if (code !== "ar") expect(STORE_LOCALE_INFO[code].direction, code).toBe("ltr");
+    }
   });
 
   it("accepts only supported codes", () => {

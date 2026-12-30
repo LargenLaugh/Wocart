@@ -1,0 +1,48 @@
+/**
+ * Polish (pl) - misc.
+ */
+
+import type { MiscStrings } from "../types/misc";
+
+export const plMisc: MiscStrings = {
+  required: "*",
+  featured: "Polecane",
+  lowStock_one: "Ostatnia sztuka",
+  lowStock_few: "Zostały {count} szt.",
+  lowStock_many: "Zostało {count} szt.",
+  lowStock_other: "Zostało {count} szt.",
+  outOfStock: "Brak w magazynie",
+  qtyMaxStock_one: "Została tylko {count} szt.",
+  qtyMaxStock_few: "Zostały tylko {count} szt.",
+  qtyMaxStock_many: "Zostało tylko {count} szt.",
+  qtyMaxStock_other: "Zostało tylko {count} szt.",
+  searchLabel: "Szukaj...",
+  noResultsLabel: "Brak wyników",
+  loadMoreLabel: "Wczytaj więcej",
+  allLabel: "Wszystkie",
+  pagerPrevious: "Poprzednia",
+  pagerNext: "Następna",
+  pagerLabel: "Nawigacja po stronach",
+  pagerPageOf: "Strona {page} z {pages}",
+  reviewFormMinLengthError: "Napisz co najmniej 10 znaków lub dodaj nagranie głosowe",
+  reviewFormRatingRequired: "Wybierz ocenę od 1 do 5 gwiazdek",
+  offerSavingsText: "Oszczędzasz {amount}\u00A0{currency}",
+  offerUnitLabel: "Sztuka {n}",
+  ariaMainNavigation: "Nawigacja główna",
+  ariaLanguageSwitcher: "Język",
+  ariaQuantity: "Ilość",
+  ariaGoToImage: "Przejdź do zdjęcia {n} z {total}",
+  ariaBrowseAllProducts: "Przeglądaj wszystkie produkty",
+  ariaBrowseCategoryProducts: "Przeglądaj produkty z kategorii {category}",
+  ariaProductCard: "{name} - {price}{currency}",
+  ariaProductCardAction: "{card}, {action}",
+  ariaStarRating_one: "{count} gwiazdka",
+  ariaStarRating_few: "{count} gwiazdki",
+  ariaStarRating_many: "{count} gwiazdek",
+  ariaStarRating_other: "{count} gwiazdki",
+  thankYouPageTitle: "Zamówienie otrzymane",
+  defaultMetaDescription: "Kupuj w {storeName} — świetne produkty w dobrych cenach z dostawą w całej Polsce",
+  productPageTitle: "{product} - {storeName}",
+  collectionPageTitle: "{collection} - {storeName}",
+  documentTitle: "{title} - {storeName}",
+};

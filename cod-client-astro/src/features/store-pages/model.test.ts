@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  PAGE_LOCALES,
   localeLabelKey,
   orderStorePages,
   pageKindLabelKey,
@@ -101,9 +102,8 @@ describe("pageKindLabelKey / localeLabelKey", () => {
     const keys = kinds.map(pageKindLabelKey);
     expect(new Set(keys).size).toBe(kinds.length);
 
-    const locales = ["ar", "en", "fr"] as const;
-    const localeKeys = locales.map(localeLabelKey);
-    expect(new Set(localeKeys).size).toBe(locales.length);
+    const localeKeys = PAGE_LOCALES.map(localeLabelKey);
+    expect(new Set(localeKeys).size).toBe(PAGE_LOCALES.length);
   });
 });
 

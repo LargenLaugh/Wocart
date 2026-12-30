@@ -21,7 +21,7 @@ export interface MessageFacts {
   products?: readonly string[];
 }
 
-const LIST_MARK: Record<StoreLocale, string> = { ar: "، ", fr: ", ", en: ", " };
+const LIST_MARK: Record<StoreLocale, string> = { ar: "، ", fr: ", ", en: ", ", hu: ", ", pl: ", ", nl: ", ", da: ", " };
 
 /** The lines as a member says them to the customer: "2 × Robe (Red / M)". */
 export function productWords(lines: ReadonlyArray<{ quantity: number; productName: string; variantLabel: string | null }>): string[] {
@@ -45,6 +45,22 @@ const ABANDONED: Record<StoreLocale, (facts: { customer: string; store: string; 
     products
       ? `Hello ${customer}, this is ${store}. You started an order (${products}) and did not finish it. Shall we confirm it for you? You pay on delivery.`
       : `Hello ${customer}, this is ${store}. You started an order and did not finish it. Can we help? You pay on delivery.`,
+  hu: ({ customer, store, products }) =>
+    products
+      ? `Üdvözöljük ${customer}, ${store} csapata. Elkezdett egy rendelést (${products}), de nem fejezte be. Megerősítsük Önnek? Fizetés átvételkor.`
+      : `Üdvözöljük ${customer}, ${store} csapata. Elkezdett egy rendelést, de nem fejezte be. Segíthetünk valamiben? Fizetés átvételkor.`,
+  pl: ({ customer, store, products }) =>
+    products
+      ? `Dzień dobry ${customer}, tu ${store}. W naszym sklepie pozostało niedokończone zamówienie (${products}). Czy mamy je potwierdzić? Płatność przy odbiorze.`
+      : `Dzień dobry ${customer}, tu ${store}. W naszym sklepie pozostało niedokończone zamówienie. Czy możemy w czymś pomóc? Płatność przy odbiorze.`,
+  nl: ({ customer, store, products }) =>
+    products
+      ? `Hallo ${customer}, dit is ${store}. U bent een bestelling begonnen (${products}), maar heeft deze niet afgerond. Zullen we deze voor u bevestigen? Betaling bij levering.`
+      : `Hallo ${customer}, dit is ${store}. U bent een bestelling begonnen, maar heeft deze niet afgerond. Kunnen we u helpen? Betaling bij levering.`,
+  da: ({ customer, store, products }) =>
+    products
+      ? `Hej ${customer}, det er fra ${store}. Du startede en ordre (${products}), men gennemførte den ikke. Skal vi bekræfte den for dig? Betaling ved levering.`
+      : `Hej ${customer}, det er fra ${store}. Du startede en ordre, men gennemførte den ikke. Kan vi hjælpe dig? Betaling ved levering.`,
 };
 
 export function abandonedMessage(lang: StoreLocale, { customer, store, products = [] }: MessageFacts): string {
@@ -56,6 +72,10 @@ const GREETING: Record<StoreLocale, (facts: { customer: string; store: string })
   ar: ({ customer, store }) => `السلام عليكم ${customer}، معك ${shopName(store)}.`,
   fr: ({ customer, store }) => `Bonjour ${customer}, ici ${store}.`,
   en: ({ customer, store }) => `Hello ${customer}, this is ${store}.`,
+  hu: ({ customer, store }) => `Üdvözöljük ${customer}, ${store} csapata.`,
+  pl: ({ customer, store }) => `Dzień dobry ${customer}, tu ${store}.`,
+  nl: ({ customer, store }) => `Hallo ${customer}, dit is ${store}.`,
+  da: ({ customer, store }) => `Hej ${customer}, det er fra ${store}.`,
 };
 
 export function greetingMessage(lang: StoreLocale, { customer, store }: Pick<MessageFacts, "customer" | "store">): string {
@@ -120,6 +140,42 @@ const ABOUT_ORDER: Record<StoreLocale, Record<OrderSubject, (words: OrderWords) 
     delivery_problem: ({ order }) => `We are writing about the delivery of your order ${order}. When can you receive it?`,
     delivered: ({ order }) => `Thank you for your order ${order}. We hope you like it. If anything is wrong, write to us here.`,
     other: ({ order }) => `We are writing about your order ${order}.`,
+  },
+  hu: {
+    confirm: ({ products, total }) => `Megkaptuk a rendelését: ${products}${total ? `, ${total} szállítással együtt` : ""}. Megerősíti?${total ? " Fizetés átvételkor." : ""}`,
+    missed_call: ({ products, total }) => `Hívtuk a rendelése ügyében: ${products}${total ? `, ${total} szállítással együtt` : ""}, de nem értük el. Megerősíti?`,
+    preparing: ({ order, total }) => `${order} számú rendelése előkészítés alatt áll.${total ? ` Fizetendő átvételkor: ${total}.` : ""}`,
+    on_the_way: ({ order, total }) => `${order} számú rendelése úton van. Kérjük, tartsa bekapcsolva a telefonját${total ? `, és készítsen elő ${total} összeget` : ""}.`,
+    delivery_problem: ({ order }) => `${order} számú rendelése kiszállításával kapcsolatban írunk. Mikor tudja átvenni?`,
+    delivered: ({ order }) => `Köszönjük a rendelését (${order}). Reméljük, elégedett vele. Ha bármilyen probléma adódik, írjon nekünk itt.`,
+    other: ({ order }) => `${order} számú rendelésével kapcsolatban írunk.`,
+  },
+  pl: {
+    confirm: ({ products, total }) => `Otrzymaliśmy zamówienie: ${products}${total ? `, ${total} z dostawą` : ""}. Czy mamy je potwierdzić?${total ? " Płatność przy odbiorze." : ""}`,
+    missed_call: ({ products, total }) => `Próbowaliśmy się skontaktować telefonicznie w sprawie zamówienia: ${products}${total ? `, ${total} z dostawą` : ""}, ale nie udało się dodzwonić. Czy mamy je potwierdzić?`,
+    preparing: ({ order, total }) => `Zamówienie ${order} jest w przygotowaniu.${total ? ` Do zapłaty przy odbiorze: ${total}.` : ""}`,
+    on_the_way: ({ order, total }) => `Zamówienie ${order} jest już w drodze. Prosimy o pozostawienie telefonu włączonego${total ? ` i przygotowanie kwoty ${total}` : ""}.`,
+    delivery_problem: ({ order }) => `Piszemy w sprawie dostawy zamówienia ${order}. Kiedy będzie dogodny termin odbioru?`,
+    delivered: ({ order }) => `Dziękujemy za zamówienie ${order}. Mamy nadzieję, że spełnia oczekiwania. W razie jakichkolwiek problemów prosimy o wiadomość.`,
+    other: ({ order }) => `Piszemy w sprawie zamówienia ${order}.`,
+  },
+  nl: {
+    confirm: ({ products, total }) => `We hebben uw bestelling ontvangen: ${products}${total ? `, ${total} inclusief levering` : ""}. Bevestigt u deze?${total ? " Betaling bij levering." : ""}`,
+    missed_call: ({ products, total }) => `We hebben u gebeld over uw bestelling: ${products}${total ? `, ${total} inclusief levering` : ""}, maar konden u niet bereiken. Bevestigt u deze?`,
+    preparing: ({ order, total }) => `Uw bestelling ${order} wordt voorbereid.${total ? ` Te betalen bij levering: ${total}.` : ""}`,
+    on_the_way: ({ order, total }) => `Uw bestelling ${order} is onderweg. Houd uw telefoon aan${total ? ` en houd ${total} gereed` : ""}.`,
+    delivery_problem: ({ order }) => `We schrijven u over de levering van uw bestelling ${order}. Wanneer kunt u deze ontvangen?`,
+    delivered: ({ order }) => `Bedankt voor uw bestelling ${order}. We hopen dat u er blij mee bent. Als er iets mis is, schrijf ons dan hier.`,
+    other: ({ order }) => `We schrijven u over uw bestelling ${order}.`,
+  },
+  da: {
+    confirm: ({ products, total }) => `Vi har modtaget din ordre: ${products}${total ? `, ${total} inkl. levering` : ""}. Bekræfter du den?${total ? " Betaling ved levering." : ""}`,
+    missed_call: ({ products, total }) => `Vi ringede til dig angående din ordre: ${products}${total ? `, ${total} inkl. levering` : ""}, men kunne ikke få fat i dig. Bekræfter du den?`,
+    preparing: ({ order, total }) => `Din ordre ${order} bliver gjort klar.${total ? ` Til betaling ved levering: ${total}.` : ""}`,
+    on_the_way: ({ order, total }) => `Din ordre ${order} er på vej. Hold venligst din telefon tændt${total ? `, og hav ${total} klar` : ""}.`,
+    delivery_problem: ({ order }) => `Vi skriver angående leveringen af din ordre ${order}. Hvornår kan du modtage den?`,
+    delivered: ({ order }) => `Tak for din ordre ${order}. Vi håber, du bliver glad for den. Hvis noget er galt, så skriv til os her.`,
+    other: ({ order }) => `Vi skriver angående din ordre ${order}.`,
   },
 };
 

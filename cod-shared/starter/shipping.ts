@@ -26,11 +26,23 @@ export const DEFAULT_SHIPPING_ZONES: readonly ShippingZone[] = [
 ];
 
 export const DEFAULT_SHIPPING_PROFILE: { name: Readonly<Record<StoreLocale, string>>; notes: Readonly<Record<StoreLocale, string>> } = {
-  name: { ar: "التوصيل القياسي", fr: "Livraison standard", en: "Standard delivery" },
+  name: {
+    ar: "التوصيل القياسي",
+    fr: "Livraison standard",
+    en: "Standard delivery",
+    hu: "Normál szállítás",
+    pl: "Dostawa standardowa",
+    nl: "Standaardlevering",
+    da: "Standardlevering",
+  },
   notes: {
     ar: "أسعار مقترحة حسب المنطقة — عدّلها حسب أسعار شركة التوصيل.",
     fr: "Tarifs proposés par zone — ajustez-les aux prix de votre transporteur.",
     en: "Suggested prices by zone — set them to your carrier's.",
+    hu: "Javasolt árak zónánként — igazítsa a futárszolgálat díjaihoz.",
+    pl: "Sugerowane ceny według strefy — dostosuj je do stawek przewoźnika.",
+    nl: "Voorgestelde prijzen per zone — pas ze aan die van uw vervoerder aan.",
+    da: "Foreslåede priser pr. zone — tilpas dem til din fragtmands priser.",
   },
 };
 

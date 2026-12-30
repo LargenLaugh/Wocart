@@ -1,6 +1,8 @@
+import type { PageLocale } from "../../../../cod-shared/legal/kinds";
+
+export type { PageLocale };
 export type StorePageKind = "terms" | "privacy" | "refund" | "shipping" | "custom";
 export type StorePageStatus = "published" | "draft";
-export type PageLocale = "ar" | "en" | "fr";
 export type TranslationSource = "template" | "merchant";
 
 export interface StorePageTranslationSummary {

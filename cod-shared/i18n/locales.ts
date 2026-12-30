@@ -9,7 +9,7 @@
  * translations). Codes are BCP 47 tags in canonical case. Order is the order
  * an editor or switcher lists them.
  */
-export const STORE_LOCALES = ["ar", "fr", "en"] as const;
+export const STORE_LOCALES = ["ar", "fr", "en", "hu", "pl", "nl", "da"] as const;
 
 export type StoreLocale = (typeof STORE_LOCALES)[number];
 
@@ -24,6 +24,10 @@ export const STORE_LOCALE_INFO: Readonly<Record<StoreLocale, StoreLocaleInfo>> =
   ar: { code: "ar", nativeName: "العربية", direction: "rtl" },
   fr: { code: "fr", nativeName: "Français", direction: "ltr" },
   en: { code: "en", nativeName: "English", direction: "ltr" },
+  hu: { code: "hu", nativeName: "Magyar", direction: "ltr" },
+  pl: { code: "pl", nativeName: "Polski", direction: "ltr" },
+  nl: { code: "nl", nativeName: "Nederlands", direction: "ltr" },
+  da: { code: "da", nativeName: "Dansk", direction: "ltr" },
 };
 
 /** A new store's primary language. Matches the `stores.lang` column default. */

@@ -67,7 +67,7 @@ describe("the contract's data", () => {
     for (const scope of Object.values(EVENT_SCOPES).flat()) expect(platformScopeProblem(scope)).toBeNull();
   });
 
-  it("asks a label in each of the store's languages", () => {
-    expect([...EXTENSION_LANGUAGES].sort()).toEqual([...STORE_LOCALES].sort());
+  it("asks a label only in languages the store knows", () => {
+    for (const language of EXTENSION_LANGUAGES) expect(STORE_LOCALES).toContain(language);
   });
 });

@@ -12,10 +12,14 @@ import type { LegalPageKind, PageLocale } from "./kinds";
 import { serializeLegalDocument } from "./serialize";
 import type { LegalTemplateRegistry, StoreLegalFacts } from "./types";
 import { ar } from "./templates/ar";
+import { da } from "./templates/da";
 import { en } from "./templates/en";
 import { fr } from "./templates/fr";
+import { hu } from "./templates/hu";
+import { nl } from "./templates/nl";
+import { pl } from "./templates/pl";
 
-export const TEMPLATES: LegalTemplateRegistry = { ar, en, fr };
+export const TEMPLATES: LegalTemplateRegistry = { ar, da, en, fr, hu, nl, pl };
 
 export interface RenderedLegalPage {
   readonly title: string;

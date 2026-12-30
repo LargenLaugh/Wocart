@@ -32,7 +32,7 @@ describe("the message to a shopper who left", () => {
   });
 
   it("says nothing of products that are not known", () => {
-    for (const lang of ["ar", "fr", "en"] as const) {
+    for (const lang of STORE_LOCALES) {
       const message = abandonedMessage(lang, { customer: "Amel", store: "Maysa" });
       expect(message).toContain("Amel");
       expect(message).toContain("Maysa");
@@ -77,7 +77,8 @@ describe("the message about an order", () => {
     for (const lang of STORE_LOCALES)
       for (const stage of ORDER_STAGES) {
         const message = orderMessage(lang, { ...facts, stage, total: null });
-        expect(message).not.toMatch(/undefined|null|DA|pay|pai|الدفع|المبلغ|المجموع|تحضير null/i);
+        expect(message).not.toMatch(/undefined|null|pay|pai|الدفع|المبلغ|المجموع|تحضير null/i);
+        expect(message).not.toMatch(/\bDA\b/);
         expect(message.trimEnd()).toBe(message);
       }
     expect(orderMessage("en", { ...facts, total: null })).toBe("Hello Amel, this is Maysa. We received your order: 2 × Robe (Red), Sac. Do you confirm it?");

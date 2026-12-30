@@ -10,7 +10,11 @@
   "locale": {
     "ar": "Arabic",
     "en": "English",
-    "fr": "French"
+    "fr": "French",
+    "hu": "Hungarian",
+    "pl": "Polish",
+    "nl": "Dutch",
+    "da": "Danish"
   },
   "list": {
     "new_page": "New page",

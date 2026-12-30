@@ -102,13 +102,23 @@ describe("no placeholder ever reaches a seeded page (plan D4)", () => {
   // The whole point of guarding clauses instead of substituting tokens: a store
   // that filled in nothing must still produce publishable prose. A page reading
   // "Contact us at [YOUR EMAIL]" is worse for Meta review than no page at all.
-  const FORBIDDEN = ["{{", "}}", "[YOUR", "[your", "undefined", "null", "NaN", "TODO"];
+  const FORBIDDEN: Array<readonly [string, RegExp | string]> = [
+    ["{{", "{{"],
+    ["}}", "}}"],
+    ["[YOUR", "[YOUR"],
+    ["[your", "[your"],
+    ["undefined", /\bundefined\b/],
+    ["null", /\bnull\b/],
+    ["NaN", /\bNaN\b/],
+    ["TODO", /\bTODO\b/],
+  ];
 
   it.each(CASES)("%s / %s with no merchant facts", (locale, kind) => {
     const { title, metaDescription, bodyHtml } = renderLegalTemplate(kind, locale, BARE);
     const all = `${title}\n${metaDescription}\n${bodyHtml}`;
-    for (const token of FORBIDDEN) {
-      expect(all, `leaked "${token}"`).not.toContain(token);
+    for (const [token, pattern] of FORBIDDEN) {
+      if (typeof pattern === "string") expect(all, `leaked "${token}"`).not.toContain(pattern);
+      else expect(all, `leaked "${token}"`).not.toMatch(pattern);
     }
     // An empty element would be the visible shape of a dropped clause that was
     // not dropped cleanly.
@@ -154,17 +164,19 @@ describe("clauses appear only when the merchant fact behind them exists", () => 
   });
 });
 
-describe("the three locales stay one policy in three languages", () => {
-  // Guards the drift that actually happens: a clause added to the French pack
+describe("all locales stay one policy in every language", () => {
+  // Guards the drift that actually happens: a clause added to one pack
   // during a support conversation and never mirrored, so two shoppers of the
   // same store are told different things.
-  it.each(LEGAL_PAGE_KINDS)("%s has the same structure in ar, en and fr", (kind) => {
+  it.each(LEGAL_PAGE_KINDS)("%s has the same structure in every locale", (kind) => {
     for (const facts of [BARE, FULL]) {
       const shapes = PAGE_LOCALES.map((locale) =>
         TEMPLATES[locale][kind](facts).sections.map((s) => s.blocks.map((b) => b.type).join(",")),
       );
-      expect(shapes[1], "en vs ar").toEqual(shapes[0]);
-      expect(shapes[2], "fr vs ar").toEqual(shapes[0]);
+      for (const [index, locale] of PAGE_LOCALES.entries()) {
+        if (index === 0) continue;
+        expect(shapes[index], `${locale} vs ${PAGE_LOCALES[0]}`).toEqual(shapes[0]);
+      }
     }
   });
 

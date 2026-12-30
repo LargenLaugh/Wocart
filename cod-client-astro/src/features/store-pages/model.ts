@@ -65,6 +65,10 @@ const LOCALE_LABEL_KEYS: Record<PageLocale, string> = {
   ar: "locale.ar",
   en: "locale.en",
   fr: "locale.fr",
+  hu: "locale.hu",
+  pl: "locale.pl",
+  nl: "locale.nl",
+  da: "locale.da",
 };
 
 export function localeLabelKey(locale: PageLocale): string {

@@ -53,6 +53,50 @@ const MESSAGES: Record<StoreLanguage, Record<CheckoutPolicyRejectionCode, Messag
     CUSTOM_FIELD_NOT_A_NUMBER: (label) => `${label} must be a number`,
     CUSTOM_FIELD_TOO_LONG: (label) => `${label} is too long`,
   },
+  hu: {
+    DELIVERY_OPTION_UNAVAILABLE:
+      "A kiválasztott szállítási mód már nem elérhető — frissítse az oldalt, és válasszon másikat",
+    ADDRESS_REQUIRED: "A házhoz szállításhoz cím megadása kötelező",
+    EMAIL_REQUIRED: "Az e-mail-cím megadása kötelező",
+    EMAIL_INVALID: "Ez az e-mail-cím nem érvényes",
+    CUSTOM_FIELD_REQUIRED: (label) => `${label} megadása kötelező`,
+    CUSTOM_FIELD_INVALID_CHOICE: (label) => `Érvénytelen választás: ${label}`,
+    CUSTOM_FIELD_NOT_A_NUMBER: (label) => `${label} mezőnek számnak kell lennie`,
+    CUSTOM_FIELD_TOO_LONG: (label) => `${label} túl hosszú`,
+  },
+  pl: {
+    DELIVERY_OPTION_UNAVAILABLE:
+      "Wybrana metoda dostawy nie jest już dostępna — odśwież stronę i wybierz inną",
+    ADDRESS_REQUIRED: "Adres jest wymagany przy dostawie do domu",
+    EMAIL_REQUIRED: "Adres e-mail jest wymagany",
+    EMAIL_INVALID: "Podany adres e-mail jest nieprawidłowy",
+    CUSTOM_FIELD_REQUIRED: (label) => `Pole ${label} jest wymagane`,
+    CUSTOM_FIELD_INVALID_CHOICE: (label) => `Nieprawidłowy wybór dla pola ${label}`,
+    CUSTOM_FIELD_NOT_A_NUMBER: (label) => `Pole ${label} musi być liczbą`,
+    CUSTOM_FIELD_TOO_LONG: (label) => `Pole ${label} jest za długie`,
+  },
+  nl: {
+    DELIVERY_OPTION_UNAVAILABLE:
+      "Die bezorgoptie is niet meer beschikbaar — vernieuw de pagina en kies een andere",
+    ADDRESS_REQUIRED: "Een adres is verplicht voor thuisbezorging",
+    EMAIL_REQUIRED: "E-mailadres is verplicht",
+    EMAIL_INVALID: "Dat e-mailadres is niet geldig",
+    CUSTOM_FIELD_REQUIRED: (label) => `${label} is verplicht`,
+    CUSTOM_FIELD_INVALID_CHOICE: (label) => `Ongeldige keuze voor ${label}`,
+    CUSTOM_FIELD_NOT_A_NUMBER: (label) => `${label} moet een getal zijn`,
+    CUSTOM_FIELD_TOO_LONG: (label) => `${label} is te lang`,
+  },
+  da: {
+    DELIVERY_OPTION_UNAVAILABLE:
+      "Den valgte leveringsmetode er ikke længere tilgængelig — opdater siden, og vælg en anden",
+    ADDRESS_REQUIRED: "Adresse er påkrævet ved hjemmelevering",
+    EMAIL_REQUIRED: "E-mail er påkrævet",
+    EMAIL_INVALID: "Denne e-mailadresse er ikke gyldig",
+    CUSTOM_FIELD_REQUIRED: (label) => `${label} er påkrævet`,
+    CUSTOM_FIELD_INVALID_CHOICE: (label) => `Ugyldigt valg for ${label}`,
+    CUSTOM_FIELD_NOT_A_NUMBER: (label) => `${label} skal være et tal`,
+    CUSTOM_FIELD_TOO_LONG: (label) => `${label} er for langt`,
+  },
 };
 
 /**

@@ -5,8 +5,10 @@ import { canScope, useIdentity } from "@/features/auth/components/RequireAuth";
 import { useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
 import { SCOPES } from "../../../../../cod-shared/rbac/scopes";
+import { STORE_LOCALE_INFO } from "../../../../../cod-shared/i18n/locales";
 import { RICH_TEXT_MAX_CHARS } from "../../../../../cod-shared/lib/rich-text";
 import {
+  PAGE_LOCALES,
   isValidPageSlug,
   pageKindLabelKey,
   localeLabelKey,
@@ -71,6 +73,16 @@ function draftFromPage(page: StorePageDetail, locale: PageLocale): DraftState {
   };
 }
 
+const emptyDraft = (): DraftState => ({ title: "", bodyHtml: "", metaTitle: "", metaDescription: "" });
+
+function emptyDrafts(): Record<PageLocale, DraftState> {
+  return Object.fromEntries(PAGE_LOCALES.map((loc) => [loc, emptyDraft()])) as Record<PageLocale, DraftState>;
+}
+
+function draftsFromPage(page: StorePageDetail): Record<PageLocale, DraftState> {
+  return Object.fromEntries(PAGE_LOCALES.map((loc) => [loc, draftFromPage(page, loc)])) as Record<PageLocale, DraftState>;
+}
+
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -93,11 +105,7 @@ export function PageEditor({
   const [page, setPage] = useState<StorePageDetail | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [locale, setLocale] = useState<PageLocale>(storeLang);
-  const [drafts, setDrafts] = useState<Record<PageLocale, DraftState>>({
-    ar: { title: "", bodyHtml: "", metaTitle: "", metaDescription: "" },
-    en: { title: "", bodyHtml: "", metaTitle: "", metaDescription: "" },
-    fr: { title: "", bodyHtml: "", metaTitle: "", metaDescription: "" },
-  });
+  const [drafts, setDrafts] = useState<Record<PageLocale, DraftState>>(emptyDrafts);
 
   const [slug, setSlug] = useState("");
   const [status, setStatus] = useState<"published" | "draft">("published");
@@ -132,12 +140,7 @@ export function PageEditor({
         setStatus(detail.status);
         setShowInFooter(detail.showInFooter);
 
-        const initialDrafts: Record<PageLocale, DraftState> = {
-          ar: draftFromPage(detail, "ar"),
-          en: draftFromPage(detail, "en"),
-          fr: draftFromPage(detail, "fr"),
-        };
-        setDrafts(initialDrafts);
+        setDrafts(draftsFromPage(detail));
       } catch (cause) {
         setLoadError(cause);
       }
@@ -405,7 +408,7 @@ export function PageEditor({
             <div className="space-y-4 p-4 sm:p-5">
               <Field label={t("editor.title_label")} error={errors.title}>
                 <Input
-                  dir={locale === "ar" ? "rtl" : "ltr"}
+                  dir={STORE_LOCALE_INFO[locale].direction}
                   value={currentDraft.title}
                   onChange={(event) => updateCurrentDraft({ title: event.currentTarget.value })}
                   disabled={busy || !canManage}
@@ -427,7 +430,7 @@ export function PageEditor({
                   }
                 >
                   <Suspense fallback={plainBody}>
-                    <div dir={locale === "ar" ? "rtl" : "ltr"}>
+                    <div dir={STORE_LOCALE_INFO[locale].direction}>
                     <PageBodyEditor
                       key={locale}
                       value={currentDraft.bodyHtml}

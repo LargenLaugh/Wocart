@@ -10,9 +10,13 @@
  */
 import { defineTheme } from "@wocart/theme";
 import { ar } from "./content/ar";
+import { da } from "./content/da";
 import { en } from "./content/en";
 import { CONTENT_GROUPS } from "./content/groups";
 import { fr } from "./content/fr";
+import { hu } from "./content/hu";
+import { nl } from "./content/nl";
+import { pl } from "./content/pl";
 import { THEME_STYLE } from "./appearance";
 import { THEME_KEY } from "./key";
 import { THEME_SETTINGS } from "./settings";
@@ -79,7 +83,7 @@ export const theme00 = defineTheme({
   /** A store that takes no cash on delivery: see `content/online-only.ts`. */
   abilities: ["online-only"],
   ai: {
-    about: "Theme-00 is a clean, light storefront for Algerian cash-on-delivery shops, in Arabic (right to left), French and English: a home page of product sections, product pages with the order form beside the photos, one-product landing pages, and a dark footer.",
+    about: "Theme-00 is a clean, light storefront for Algerian cash-on-delivery shops, in Arabic (right to left), French, English, Hungarian, Polish, Dutch and Danish: a home page of product sections, product pages with the order form beside the photos, one-product landing pages, and a dark footer.",
     rules: [
       "Every text field holds one value per language: write each language natively, not word for word, and keep the languages saying the same thing.",
       "Unedited texts show the theme's own words, and some make promises (a call to confirm each order, checks before shipping, limited offers): keep a promise only if it is true here.",
@@ -93,11 +97,11 @@ export const theme00 = defineTheme({
   },
   // The languages this theme's content packs cover; every editor label must
   // be translated into all of them (`catalog/labels.ts`).
-  locales: ["ar", "fr", "en"],
+  locales: ["ar", "fr", "en", "hu", "pl", "nl", "da"],
   // The theme's own text, per language: what every content-keyed field shows
   // until the merchant edits it. Declared here, the SDK checks every
   // contentKey against each pack and the manifest carries them for the editor.
-  content: { ar: { ...ar }, fr: { ...fr }, en: { ...en } },
+  content: { ar: { ...ar }, fr: { ...fr }, en: { ...en }, hu: { ...hu }, pl: { ...pl }, nl: { ...nl }, da: { ...da } },
   // How the editor groups those words: one group per area of the store.
   contentGroups: CONTENT_GROUPS,
   // The composed pages, each with the document it renders before the store

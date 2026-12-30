@@ -14,8 +14,12 @@ import { theme00 } from "@/theme/theme";
 import shippedHome from "@/theme/pages/home.page.json";
 import shippedProduct from "@/theme/pages/product.page.json";
 import { ar } from "@/theme/content/ar";
+import { da } from "@/theme/content/da";
 import { en } from "@/theme/content/en";
 import { fr } from "@/theme/content/fr";
+import { hu } from "@/theme/content/hu";
+import { nl } from "@/theme/content/nl";
+import { pl } from "@/theme/content/pl";
 
 describe("the manifest file", () => {
   it("is prerendered at the SDK's manifest path", () => {
@@ -40,7 +44,7 @@ describe("the manifest file", () => {
     expect(manifest.surfaces.map((surface) => surface.key)).toEqual(["home", "product", "collection", "category", "catalog", "page", "thank-you", "landing", "search", "track-order", "checkout", "contact"]);
     expect(manifest.surfaces[0]).toEqual({ key: "home", label: theme00.surfaces[0].label, pageType: "home", document: shippedHome });
     expect(manifest.surfaces[1]).toMatchObject({ key: "product", pageType: "product", document: shippedProduct, required: [{ type: "product-main", min: 1, max: 1 }] });
-    expect(manifest.content).toEqual({ ar: { ...ar }, fr: { ...fr }, en: { ...en } });
+    expect(manifest.content).toEqual({ ar: { ...ar }, fr: { ...fr }, en: { ...en }, hu: { ...hu }, pl: { ...pl }, nl: { ...nl }, da: { ...da } });
   });
 
   it("says the theme serves a preview, at the route it renders on demand", async () => {

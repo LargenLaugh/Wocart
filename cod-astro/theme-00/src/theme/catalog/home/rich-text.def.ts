@@ -34,13 +34,33 @@ export const richText = defineComponent({
   presets: [
     {
       key: "satisfaction",
-      label: { ar: "رضاك أولًا", fr: "Votre satisfaction", en: "Your satisfaction" },
+      label: {
+        ar: "رضاك أولًا",
+        fr: "Votre satisfaction",
+        en: "Your satisfaction",
+        hu: "Az elégedettséged az első",
+        pl: "Twoja satysfakcja",
+        nl: "Jouw tevredenheid",
+        da: "Din tilfredshed",
+      },
       props: {
-        richTextTitle: { ar: "رضاك قبل كل شيء", fr: "Votre satisfaction d'abord", en: "Your satisfaction first" },
+        richTextTitle: {
+          ar: "رضاك قبل كل شيء",
+          fr: "Votre satisfaction d'abord",
+          en: "Your satisfaction first",
+          hu: "Az elégedettséged mindenek előtt",
+          pl: "Twoja satysfakcja jest najważniejsza",
+          nl: "Jouw tevredenheid eerst",
+          da: "Din tilfredshed først",
+        },
         body: {
           ar: paragraph("إن لم يصلك طلبك كما توقعت، تواصل معنا ونجد لك الحل."),
           fr: paragraph("Si votre commande n'est pas comme prévu, écrivez-nous et nous trouvons une solution."),
           en: paragraph("If your order is not what you expected, contact us and we will find a solution."),
+          hu: paragraph("Ha a rendelésed nem olyan lett, mint vártad, írj nekünk, és megtaláljuk a megoldást."),
+          pl: paragraph("Jeśli zamówienie nie spełnia Twoich oczekiwań, skontaktuj się z nami — znajdziemy rozwiązanie."),
+          nl: paragraph("Is je bestelling niet zoals verwacht? Neem contact met ons op en we vinden een oplossing."),
+          da: paragraph("Hvis din ordre ikke er som forventet, så kontakt os, så finder vi en løsning."),
         },
       },
     },

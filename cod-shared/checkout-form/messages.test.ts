@@ -6,10 +6,11 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { STORE_LOCALES } from "../i18n/locales";
 import { CHECKOUT_POLICY_MESSAGES, checkoutPolicyMessage, type StoreLanguage } from "./messages";
 import type { CheckoutPolicyRejectionCode } from "./apply";
 
-const LANGS: StoreLanguage[] = ["ar", "fr", "en"];
+const LANGS: readonly StoreLanguage[] = STORE_LOCALES;
 
 const ALL_CODES: CheckoutPolicyRejectionCode[] = [
   "DELIVERY_OPTION_UNAVAILABLE",

@@ -18,8 +18,12 @@
 import { describe, expect, it } from "vitest";
 import { PLURAL_CATEGORIES, pluralFormIssues } from "@wocart/theme";
 import { ar } from "../ar";
+import { da } from "../da";
 import { en } from "../en";
 import { fr } from "../fr";
+import { hu } from "../hu";
+import { nl } from "../nl";
+import { pl } from "../pl";
 
 type Pack = Record<string, string>;
 
@@ -27,6 +31,10 @@ const packs: Array<readonly [string, Pack]> = [
   ["ar", ar],
   ["en", en],
   ["fr", fr],
+  ["hu", hu],
+  ["pl", pl],
+  ["nl", nl],
+  ["da", da],
 ];
 
 const PLURAL_FORM = new RegExp(`_(?:${PLURAL_CATEGORIES.join("|")})$`);

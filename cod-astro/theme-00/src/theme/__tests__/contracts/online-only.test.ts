@@ -15,23 +15,27 @@ import PaymentMain from "@/theme/components/payment/PaymentMain.astro";
 import Sections from "@/theme/components/surface/Sections.astro";
 import { landingRead } from "@/theme/catalog/product/shared";
 import { ar } from "@/theme/content/ar";
+import { da } from "@/theme/content/da";
 import { en } from "@/theme/content/en";
 import { fr } from "@/theme/content/fr";
+import { hu } from "@/theme/content/hu";
+import { nl } from "@/theme/content/nl";
+import { pl } from "@/theme/content/pl";
 import { onlineOnly, onlineOnlyPacks, payOnline } from "@/theme/content/online-only";
 import { storeContext } from "@/theme/runtime/store";
 import { theme00 } from "@/theme/theme";
 import { TEST_CONFIG } from "../support/locals";
 import { productFixture } from "../support/product";
 
-const packs = { ar, fr, en };
-const LOCALES = ["ar", "fr", "en"] as const;
+const packs = { ar, fr, en, hu, pl, nl, da };
+const LOCALES = ["ar", "fr", "en", "hu", "pl", "nl", "da"] as const;
 type Payment = NonNullable<StoreConfig["payments"]>[number];
 const CARDS: Payment = { method: "chargily", name: "Chargily", accepts: ["Edahabia", "CIB"], feePayer: "store", minimum: 50, test: false };
 const OTHER: Payment = { ...CARDS, method: "other", name: "Other" };
 const ONLINE_ONLY: Partial<StoreConfig> = { payments: [CARDS], cashOnDelivery: false };
 
 /** How each language says it is paid in cash, or on delivery. */
-const CASH = /نقد|(?:عند|قبل) (?:ال)?استلام|دفع مسبق|[تا]دفعي? (?:عند|حين)|بطاقة|esp[èe]ces|pa(?:y|i)\S*(?: \S+){0,2} (?:à|a) la (?:livraison|réception)|(?:à|a|avant) la réception|(?:payez|payer) (?:quand|en le recevant)|d.avance|à l.avance|ni carte|carte bancaire|\bcash\b|on (?:delivery|arrival)|(?:payez|payer|payée?s?) à la porte|pay (?:at|to) (?:your|the) (?:door|courier|driver)|prepay|in advance|\bpay when|\bpaid? (?:at the door|once it)|before (?:it|your order) arrives|no card|bank card/i;
+const CASH = /نقد|(?:عند|قبل) (?:ال)?استلام|دفع مسبق|[تا]دفعي? (?:عند|حين)|بطاقة|esp[èe]ces|pa(?:y|i)\S*(?: \S+){0,2} (?:à|a) la (?:livraison|réception)|(?:à|a|avant) la réception|(?:payez|payer) (?:quand|en le recevant)|d.avance|à l.avance|ni carte|carte bancaire|\bcash\b|on (?:delivery|arrival)|(?:payez|payer|payée?s?) à la porte|pay (?:at|to) (?:your|the) (?:door|courier|driver)|prepay|in advance|\bpay when|\bpaid? (?:at the door|once it)|before (?:it|your order) arrives|no card|bank card|utánvét|készpénz|átvételkor|za pobraniem|gotówk|przy odbiorze|onder rembours|contant|bij levering|bij aflevering|efterkrav|kontant|ved levering/i;
 /** Words about one order already placed (an order in cash is still paid on delivery after the switch), and words the page leaves out without cash. */
 const LEFT_OUT = new Set(["trackTotalLabel", "trackStageOutForDeliveryHint", "codNote", "paidNote", "payCash", "payCashHint", "payCashInstead", "productAssureNoPrepay"]);
 /** What only the editor shows. */

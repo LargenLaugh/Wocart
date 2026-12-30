@@ -12,8 +12,12 @@
  */
 
 import { ar } from "./ar";
+import { da } from "./da";
 import { en } from "./en";
 import { fr } from "./fr";
+import { hu } from "./hu";
+import { nl } from "./nl";
+import { pl } from "./pl";
 import { onlineOnlyPacks } from "./online-only";
 import { resolveThemeContent } from "@wocart/theme";
 import type { StoreFrontContent } from "./types";
@@ -24,8 +28,12 @@ import type { StoreFrontContent } from "./types";
  */
 const languages = {
   ar,
+  da,
   en,
   fr,
+  hu,
+  nl,
+  pl,
 } as const;
 
 export type SupportedLanguage = keyof typeof languages;

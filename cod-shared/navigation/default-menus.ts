@@ -27,14 +27,86 @@ interface DefaultMenu {
   items: readonly DefaultItem[];
 }
 
-const HOME: DefaultItem = { key: "home", label: { ar: "الرئيسية", fr: "Accueil", en: "Home" }, destination: { type: "home" } };
-const CATALOG: DefaultItem = { key: "catalog", label: { ar: "كل المنتجات", fr: "Tous les produits", en: "All products" }, destination: { type: "catalog" } };
-const TRACK_ORDER: DefaultItem = { key: "track-order", label: { ar: "تتبع طلبي", fr: "Suivre ma commande", en: "Track my order" }, destination: { type: "trackOrder" } };
-const CONTACT: DefaultItem = { key: "contact", label: { ar: "اتصل بنا", fr: "Contact", en: "Contact" }, destination: { type: "contact" } };
+const HOME: DefaultItem = {
+  key: "home",
+  label: {
+    ar: "الرئيسية",
+    fr: "Accueil",
+    en: "Home",
+    hu: "Főoldal",
+    pl: "Strona główna",
+    nl: "Home",
+    da: "Forside",
+  },
+  destination: { type: "home" },
+};
+const CATALOG: DefaultItem = {
+  key: "catalog",
+  label: {
+    ar: "كل المنتجات",
+    fr: "Tous les produits",
+    en: "All products",
+    hu: "Összes termék",
+    pl: "Wszystkie produkty",
+    nl: "Alle producten",
+    da: "Alle produkter",
+  },
+  destination: { type: "catalog" },
+};
+const TRACK_ORDER: DefaultItem = {
+  key: "track-order",
+  label: {
+    ar: "تتبع طلبي",
+    fr: "Suivre ma commande",
+    en: "Track my order",
+    hu: "Rendelés követése",
+    pl: "Śledź zamówienie",
+    nl: "Bestelling volgen",
+    da: "Spor min ordre",
+  },
+  destination: { type: "trackOrder" },
+};
+const CONTACT: DefaultItem = {
+  key: "contact",
+  label: {
+    ar: "اتصل بنا",
+    fr: "Contact",
+    en: "Contact",
+    hu: "Kapcsolat",
+    pl: "Kontakt",
+    nl: "Contact",
+    da: "Kontakt",
+  },
+  destination: { type: "contact" },
+};
 
 export const DEFAULT_MENUS: readonly DefaultMenu[] = [
-  { handle: "main-menu", title: { ar: "القائمة الرئيسية", fr: "Menu principal", en: "Main menu" }, items: [HOME, CATALOG] },
-  { handle: "footer", title: { ar: "تذييل الصفحة", fr: "Pied de page", en: "Footer" }, items: [HOME, CATALOG, TRACK_ORDER, CONTACT] },
+  {
+    handle: "main-menu",
+    title: {
+      ar: "القائمة الرئيسية",
+      fr: "Menu principal",
+      en: "Main menu",
+      hu: "Főmenü",
+      pl: "Menu główne",
+      nl: "Hoofdmenu",
+      da: "Hovedmenu",
+    },
+    items: [HOME, CATALOG],
+  },
+  {
+    handle: "footer",
+    title: {
+      ar: "تذييل الصفحة",
+      fr: "Pied de page",
+      en: "Footer",
+      hu: "Lábléc",
+      pl: "Stopka",
+      nl: "Voettekst",
+      da: "Sidefod",
+    },
+    items: [HOME, CATALOG, TRACK_ORDER, CONTACT],
+  },
 ];
 
 const q = (value: string) => `'${value.replace(/'/g, "''")}'`;
