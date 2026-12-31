@@ -12,6 +12,7 @@ import type { AppContext } from "@/types";
 import { defineRoute } from "@/lib/route-builder";
 import { SCOPES } from "../../../../cod-shared/rbac/scopes";
 import * as handlers from "./handlers";
+import { createDriverSchema, updateDriverSchema } from "./validation";
 import {
   DriverSchema,
   DriverCompensationRowSchema,
@@ -24,15 +25,6 @@ import { LAST_WILAYA_ID } from "../../../../cod-shared/places";
 const jsonContent = <T extends z.ZodType>(schema: T) => ({
   "application/json": { schema },
 });
-
-const phoneRegex = /^0[5-7]\d{8}$/;
-
-const phoneField = () =>
-  z.string().regex(phoneRegex, "Invalid Algerian phone number (0[5-7]XXXXXXXX)").openapi({
-    pattern: phoneRegex.source,
-    description: "Algerian mobile number starting with 05, 06, or 07",
-    example: "0551234567",
-  });
 
 const idParams = z.object({
   id: z.string().openapi({ description: "Driver ID", example: "drv_123" }),
@@ -67,45 +59,6 @@ const listQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0).openapi({
     description: "Number of results to skip for pagination",
   }),
-});
-
-const createBodySchema = z.object({
-  firstName: z.string().min(1, "First name is required").openapi({ example: "Mohamed" }),
-  lastName: z.string().min(1, "Last name is required").openapi({ example: "Amiri" }),
-  phone: phoneField(),
-  phone2: z.preprocess(
-    (v) => (v === "" || v == null ? undefined : v),
-    z.string().regex(phoneRegex, "Invalid Algerian phone number").optional()
-  ).openapi({ description: "Optional secondary phone number" }),
-  vehicleType: z.enum(["motorcycle", "car", "van"]).nullable().optional().openapi({
-    description: "Type of vehicle. Omit or null if unknown.",
-  }),
-  status: z.enum(["available", "busy", "inactive"]).default("available").openapi({
-    description: "Availability status. Defaults to `available`.",
-  }),
-  notes: z.preprocess(
-    (v) => (v === "" || v == null ? undefined : v),
-    z.string().optional().nullable()
-  ).openapi({
-    description: "Internal notes about the driver (not visible to customers)",
-  }),
-});
-
-const updateBodySchema = z.object({
-  firstName: z.string().min(1, "First name is required").optional(),
-  lastName: z.string().min(1, "Last name is required").optional(),
-  phone: phoneField().optional(),
-  phone2: z.preprocess(
-    (v) => (v === "" ? null : v),
-    z.string().regex(phoneRegex, "Invalid Algerian phone number").nullable().optional()
-  ).openapi({ description: "Updated secondary phone. Send `null` to clear it." }),
-  vehicleType: z.enum(["motorcycle", "car", "van"]).nullable().optional().openapi({
-    description: "Updated vehicle type. Send `null` to clear it.",
-  }),
-  notes: z.preprocess(
-    (v) => (v === "" ? null : v),
-    z.string().nullable().optional()
-  ).openapi({ description: "Updated internal notes. Send `null` to clear." }),
 });
 
 const updateStatusBodySchema = z.object({
@@ -150,7 +103,7 @@ const createDriverRoute = defineRoute({
   summary: "Create driver",
   description: "Register a new delivery driver.",
   operationId: "createDriver",
-  body: createBodySchema,
+  body: createDriverSchema,
   responses: {
     201: {
       description:
@@ -193,7 +146,7 @@ const updateDriverRoute = defineRoute({
     "Partial update — only include fields you want to change. Use `PATCH /{id}/status` to change availability status. Set `phone2`, `vehicleType`, or `notes` to null to clear them.",
   operationId: "updateDriver",
   params: idParams,
-  body: updateBodySchema,
+  body: updateDriverSchema,
   responses: {
     200: {
       description: "Driver updated. Returns full updated driver record.",

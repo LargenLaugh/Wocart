@@ -12,6 +12,7 @@ import type { AppContext } from "@/types";
 import { defineRoute } from "@/lib/route-builder";
 import { SCOPES } from "../../../../cod-shared/rbac/scopes";
 import * as handlers from "./handlers";
+import { createProfileSchema, updateProfileSchema } from "./validation";
 import {
   ShippingProfileSchema,
   ShippingProfileWithRulesSchema,
@@ -47,18 +48,6 @@ const communeParams = z.object({
 });
 
 // ─── Request schemas ──────────────────────────────────────────────────────────
-
-const createBodySchema = z.object({
-  name: z.string().min(1, "Name is required").openapi({ example: "Standard Rates" }),
-  isDefault: z.boolean().default(false).optional(),
-  notes: z.string().nullable().optional(),
-});
-
-const updateBodySchema = z.object({
-  name: z.string().min(1, "Name is required").optional(),
-  isDefault: z.boolean().optional(),
-  notes: z.string().nullable().optional(),
-});
 
 const setRulesBodySchema = z.object({
   rules: z.array(
@@ -106,9 +95,9 @@ const createProfileRoute = defineRoute({
   tags: ["Shipping Profiles"],
   summary: "Create shipping profile",
   description:
-    "Creates a profile (rate-card metadata only). Use `PUT /{id}/rules` afterwards to populate wilaya rates. Setting `isDefault: true` atomically unsets the current default profile.",
+    "Creates a shipping profile. Set flatHomePrice and flatHomeEnabled for international home delivery. Use `PUT /{id}/rules` afterwards to populate wilaya rates. Setting `isDefault: true` atomically unsets the current default profile.",
   operationId: "createShippingProfile",
-  body: createBodySchema,
+  body: createProfileSchema,
   responses: {
     201: {
       description: "Profile created",
@@ -171,7 +160,7 @@ const updateProfileRoute = defineRoute({
     "**Default invariant:** the system always keeps exactly one profile marked `isDefault`. Setting `isDefault: true` here atomically unsets the current default. Setting `isDefault: false` on the **only** default profile is rejected with `422 DEFAULT_PROFILE_REQUIRED`.",
   operationId: "updateShippingProfile",
   params: idParams,
-  body: updateBodySchema,
+  body: updateProfileSchema,
   responses: {
     200: {
       description: "Profile updated",

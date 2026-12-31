@@ -11,10 +11,9 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppContext } from "@/types";
 import { defineRoute } from "@/lib/route-builder";
-import { editedEmailField, newEmailField } from "@/lib/email-field";
 import { SCOPES } from "../../../../cod-shared/rbac/scopes";
 import * as handlers from "./handlers";
-import { customerExportSchema, customerFiltersSchema } from "./validation";
+import { createCustomerSchema, updateCustomerSchema, customerExportSchema, customerFiltersSchema } from "./validation";
 import {
   CustomerSchema,
   CustomerOrderSummarySchema,
@@ -28,67 +27,16 @@ import {
   ExportPageSchema,
 } from "@/openapi/schemas";
 import { EXPORT_PAGE } from "../../../../cod-shared/queries/exports";
-import { LAST_WILAYA_ID } from "../../../../cod-shared/places";
 
 const jsonContent = <T extends z.ZodType>(schema: T) => ({
   "application/json": { schema },
 });
-
-const phoneRegex = /^0[5-7]\d{8}$/;
-
-const phoneField = () =>
-  z.string().regex(phoneRegex, "Invalid Algerian phone number").openapi({
-    pattern: phoneRegex.source,
-    description: "Algerian mobile number starting with 05, 06, or 07",
-    example: "0551234567",
-  });
 
 const idParams = z.object({
   id: z.string().openapi({ description: "Customer ID", example: "550e8400-e29b-41d4-a716-446655440000" }),
 });
 
 // ─── Request schemas ──────────────────────────────────────────────────────────
-
-const createBodySchema = z.object({
-  name: z.string().min(1, "Name is required").openapi({ example: "Ahmed Benali" }),
-  phone: phoneField(),
-  phone2: z.preprocess(
-    (v) => (v === "" || v == null ? undefined : v),
-    z.string().regex(phoneRegex, "Invalid Algerian phone number").optional()
-  ).openapi({ description: "Secondary phone number (optional)" }),
-  email: newEmailField().openapi({ description: "Email address (optional); stored lower-cased", example: "amina@example.com" }),
-  wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID).openapi({
-    description: `Official wilaya number (1–${LAST_WILAYA_ID})`,
-    example: 16,
-  }),
-  communeId: z.string().min(1, "Commune is required").openapi({
-    description: "Commune UUID from /api/wilayas/{id}/communes",
-    example: "550e8400-e29b-41d4-a716-446655440000",
-  }),
-  address: z.string().optional().openapi({ example: "12 Rue Didouche Mourad" }),
-});
-
-const updateBodySchema = z.object({
-  name: z.string().min(1, "Name is required").optional().openapi({ example: "Ahmed Benali" }),
-  phone: phoneField().optional(),
-  phone2: z.preprocess(
-    (v) => (v === "" ? null : v),
-    z.string().regex(phoneRegex, "Invalid Algerian phone number").nullable().optional()
-  ).openapi({ description: "Secondary phone. Set to null to clear it." }),
-  email: editedEmailField().openapi({ description: "Email address. Set to null or empty to clear it." }),
-  wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID).optional().openapi({
-    description: `Official wilaya number (1–${LAST_WILAYA_ID})`,
-    example: 16,
-  }),
-  communeId: z.string().min(1, "Commune is required").nullable().optional().openapi({
-    description: "Commune UUID. Set to null to clear.",
-  }),
-  address: z.string().nullable().optional().openapi({
-    description: "Street address. Set to null to clear it.",
-  }),
-});
-
-// ─── Routes ───────────────────────────────────────────────────────────────────
 
 const listCustomersRoute = defineRoute({
   method: "get",
@@ -134,9 +82,9 @@ const createCustomerRoute = defineRoute({
   tags: ["Customers"],
   summary: "Create customer",
   description:
-    "Register a new customer profile. Resolves wilayaId/communeId to their Arabic display names automatically.",
+    "Register a customer with a phone and destination. International addresses require countryCode, postalCode, city and address.",
   operationId: "createCustomer",
-  body: createBodySchema,
+  body: createCustomerSchema,
   responses: {
     201: {
       description:
@@ -179,7 +127,7 @@ const updateCustomerRoute = defineRoute({
     "Partial update — only include fields you want to change. Set `phone2`, `communeId`, or `address` to null to clear them.",
   operationId: "updateCustomer",
   params: idParams,
-  body: updateBodySchema,
+  body: updateCustomerSchema,
   responses: {
     200: {
       description: "Customer updated. Returns the full updated customer record.",

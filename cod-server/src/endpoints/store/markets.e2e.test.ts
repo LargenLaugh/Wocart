@@ -14,6 +14,10 @@ import { openApiValidationHook } from "@/openapi/validation-hook";
 import { createTestD1, type TestD1 } from "@/test-utils/d1";
 import * as schema from "@/db/schema";
 import storeRouter from "./routes";
+import { ADMIN, apiAs } from "@/test-utils/api";
+import profiles from "../shipping-profiles/routes";
+import customers from "../customers/routes";
+import drivers from "../drivers/routes";
 
 let geo: Partial<AppContext["Bindings"]> = {};
 afterEach(() => {
@@ -186,4 +190,36 @@ it("uses the highest profile price or the store default, including for a mixed b
   await d1.db.update(schema.stores).set({ cartShippingMode: "default_profile" });
   expect((await buy()).json).toMatchObject({ data: { deliveryFee: 4.75 } });
   expect(await d1.db.select().from(schema.customers)).toHaveLength(1);
+});
+
+it("persists international rates through the merchant API before quoting and placing an order", async () => {
+  await d1.db.update(schema.stores).set({ country: "HU", currency: "HUF" });
+  const admin = apiAs(d1, ADMIN, { "/api/shipping-profiles": profiles });
+  const endpoint = "/api/shipping-profiles";
+  const created = await admin.post(endpoint, { name: "Second", flatHomePrice: 0, flatHomeEnabled: false });
+  expect(created.body.data).toMatchObject({ flatHomePrice: 0, flatHomeEnabled: false });
+  const path = endpoint + "/default";
+  const rate = { flatHomePrice: 1490, flatHomeEnabled: true };
+  expect((await admin.patch(path, rate)).body.data).toMatchObject(rate);
+  expect((await admin.patch(path, { flatHomePrice: 4.75 })).status).toBeGreaterThanOrEqual(400);
+  expect((await admin.get(path)).body.data).toMatchObject({ ...rate, rules: [{ homePrice: 600 }] });
+  expect((await admin.get(endpoint)).body.data).toContainEqual(expect.objectContaining(rate));
+  const placed = await checkout({ countryCode: "HU", postalCode: "1051", city: "Budapest" }, "06 30 123 4567");
+  expect(placed.json.data).toMatchObject({ price: 6000, deliveryFee: 1490, total: 7490 });
+  await d1.db.update(schema.stores).set({ country: "PL", currency: "PLN" });
+  expect((await admin.patch(path, { flatHomePrice: 4.75 })).body.data.flatHomePrice).toBe(4.75);
+});
+
+it("accepts the merchant dashboard's international customer and driver contacts over HTTP", async () => {
+  await d1.db.update(schema.stores).set({ country: "HU", currency: "HUF" });
+  const admin = apiAs(d1, ADMIN, { "/api/customers": customers, "/api/drivers": drivers });
+  const address = { countryCode: "HU", postalCode: "1051", city: "Budapest", address: "Example 1" };
+  const created = await admin.post("/api/customers", { ...address, name: "Buyer", phone: "+36301234567" });
+  expect(created.body.data).toMatchObject({ ...address, phone: "+36301234567" });
+  const patch = { phone: "+36301234568", city: "Updated", postalCode: "1052", region: "Test" };
+  expect((await admin.patch("/api/customers/" + created.body.data.id, patch)).body.data).toMatchObject(patch);
+  const driver = await admin.post("/api/drivers", { firstName: "Test", lastName: "Driver", phone: "+36301234569" });
+  expect(driver.body.data).toMatchObject({ phone: "+36301234569" });
+  expect((await admin.patch("/api/drivers/" + driver.body.data.id, { phone2: "+36301234560" })).body.data)
+    .toMatchObject({ phone2: "+36301234560" });
 });
