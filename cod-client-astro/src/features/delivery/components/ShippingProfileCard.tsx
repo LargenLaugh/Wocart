@@ -1,3 +1,5 @@
+import { FlatHomeRate } from "./FlatHomeRate";
+import { useInternationalShipping } from "@/features/settings/useStoreSummary";
 import { Package, Star, Trash2 } from "lucide-react";
 import { Badge, Button, LinkButton } from "@/components/ui";
 import { useT } from "@/i18n/react";
@@ -38,6 +40,7 @@ export function ShippingProfileCard({
   onDelete: (profile: ShippingProfile) => void;
 }) {
   const t = useT("settings");
+  const international = useInternationalShipping();
   return (
     <article
       className={`flex flex-col rounded-xl border bg-card p-5 transition-colors ${
@@ -67,7 +70,7 @@ export function ShippingProfileCard({
         {profile.name}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {t("shipping.wilaya_count", { count: profile.ruleCount })}, {t("shipping.product_count", { count: profile.productCount ?? 0 })}
+        {international ? <FlatHomeRate profile={profile} /> : t("shipping.wilaya_count", { count: profile.ruleCount })}, {t("shipping.product_count", { count: profile.productCount ?? 0 })}
       </p>
       <div className="mt-4 flex flex-1 items-end gap-2">
         <LinkButton

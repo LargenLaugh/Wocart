@@ -10,3 +10,8 @@ export function useStoreSummary(): StoreSummary | null {
   }, []);
   return store;
 }
+
+export function useInternationalShipping(): boolean {
+  const country = useStoreSummary()?.country;
+  return Boolean(country && country !== "DZ");
+}

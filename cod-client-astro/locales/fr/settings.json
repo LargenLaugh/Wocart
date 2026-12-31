@@ -36,7 +36,7 @@
     "domain_hint": "Le domaine personnalisé de votre vitrine. Les liens de partage des pages d'atterrissage en sont dérivés. Laissez vide pour utiliser l'URL par défaut du déploiement.",
     "delivery_pricing_title": "Tarifs de livraison",
     "delivery_pricing_subtitle": "Seuil de livraison gratuite et tarification d'un panier multi-produits",
-    "free_shipping_threshold_label": "Livraison gratuite à partir de (DZD)",
+    "free_shipping_threshold_label": "Livraison gratuite à partir de",
     "free_shipping_threshold_placeholder": "Laisser vide pour désactiver",
     "free_shipping_threshold_hint": "Toute commande dont le sous-total — après offres et coupons — atteint ce montant est livrée gratuitement, sur votre boutique et dans les commandes que vous saisissez. Laisser vide pour aucune livraison gratuite. Les offres et les coupons peuvent aussi rendre la livraison gratuite.",
     "free_shipping_threshold_invalid": "Saisissez un nombre entier supérieur ou égal à 1, ou laissez vide pour désactiver.",
@@ -75,6 +75,8 @@
     "languages_subtitle": "Les langues dans lesquelles votre boutique est proposée. Ajoutez une langue, traduisez, puis publiez-la."
   },
   "shipping": {
+    "search_profiles": "Rechercher un profil de livraison",
+    "flat_description": "Définissez un tarif de livraison à domicile pour chaque profil.",
     "flat_rate": "Tarif fixe à domicile",
     "flat_enabled": "Activer la livraison à domicile",
     "flat_invalid": "Saisissez un tarif valide dans la devise de la boutique",

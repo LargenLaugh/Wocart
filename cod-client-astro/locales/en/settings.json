@@ -36,7 +36,7 @@
     "domain_hint": "Your storefront's custom domain. Landing page share URLs are built from it. Leave empty to use the deployment's default storefront URL.",
     "delivery_pricing_title": "Delivery pricing",
     "delivery_pricing_subtitle": "Free-delivery threshold and how a multi-product basket is charged",
-    "free_shipping_threshold_label": "Free delivery above (DZD)",
+    "free_shipping_threshold_label": "Free delivery above",
     "free_shipping_threshold_placeholder": "Leave empty to turn off",
     "free_shipping_threshold_hint": "Every order whose subtotal — after offers and coupons — reaches this amount ships free, on your store and in orders you enter. Leave empty for no free delivery. Offers and coupons can also make delivery free.",
     "free_shipping_threshold_invalid": "Enter a whole number of 1 or more, or leave it empty to turn this off.",
@@ -75,6 +75,8 @@
     "languages_subtitle": "The languages your storefront is offered in. Add a language, translate, then publish it."
   },
   "shipping": {
+    "search_profiles": "Search shipping profiles",
+    "flat_description": "Set a home delivery rate for each shipping profile.",
     "flat_rate": "Flat home delivery fee",
     "flat_enabled": "Enable home delivery",
     "flat_invalid": "Enter a valid amount in the store currency",

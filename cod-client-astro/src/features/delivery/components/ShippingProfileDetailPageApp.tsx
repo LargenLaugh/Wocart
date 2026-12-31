@@ -1,3 +1,5 @@
+import { FlatHomeRate } from "./FlatHomeRate";
+import { useInternationalShipping } from "@/features/settings/useStoreSummary";
 import { useEffect, useState } from "react";
 import { DollarSign, Edit, Truck } from "lucide-react";
 import {
@@ -25,6 +27,7 @@ function Loading() {
 
 function ShippingProfileDetail({ profileId }: { profileId: string }) {
   const t = useT("settings");
+  const international = useInternationalShipping();
   const delivery = useT("delivery");
   const auth = useT("auth");
   const common = useT("common");
@@ -80,16 +83,16 @@ function ShippingProfileDetail({ profileId }: { profileId: string }) {
       <PageHeader
         title={profile.name}
         badges={profile.isDefault ? <Badge tone="success">{t("shipping.default_badge")}</Badge> : undefined}
-        subtitle={`${t("shipping.wilaya_count", { count: profile.rules.length })}, ${t("shipping.product_count", { count: profile.productCount ?? 0 })}`}
+        subtitle={international ? t("shipping.product_count", { count: profile.productCount ?? 0 }) : `${t("shipping.wilaya_count", { count: profile.rules.length })}, ${t("shipping.product_count", { count: profile.productCount ?? 0 })}`}
         backHref="/delivery/shipping-profiles"
         backLabel={common("back")}
         actions={
           canManage ? (
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="secondary" onClick={() => setCopying(true)}>
+              {!international && <Button type="button" variant="secondary" onClick={() => setCopying(true)}>
                 <Truck size={15} aria-hidden="true" />
                 {t("shipping.copy.action")}
-              </Button>
+              </Button>}
               <LinkButton href={`/delivery/shipping-profiles/${encodeURIComponent(profile.id)}/edit`}>
                 <Edit size={15} aria-hidden="true" />
                 {t("shipping.edit_action")}
@@ -98,7 +101,7 @@ function ShippingProfileDetail({ profileId }: { profileId: string }) {
           ) : undefined
         }
       />
-      {copying && (
+      {!international && copying && (
         <CarrierCopyDialog
           profile={profile}
           onClose={() => setCopying(false)}
@@ -113,32 +116,38 @@ function ShippingProfileDetail({ profileId }: { profileId: string }) {
           <p className="text-sm text-foreground">{profile.notes}</p>
         </Card>
       )}
-      <Card flush title={t("shipping.pricing_matrix")}>
-        {sortedRules.length === 0 ? (
-          <EmptyState compact icon={<DollarSign />} title={t("shipping.no_rates_configured")} />
-        ) : (
-          <div className="overflow-x-auto border-t border-border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("shipping.wilaya")}</TableHead>
-                  <TableHead numeric>{t("shipping.home_delivery")}</TableHead>
-                  <TableHead numeric>{t("shipping.stop_desk")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedRules.map((rule) => (
-                  <TableRow key={rule.id}>
-                    <TableCell className="font-medium">{locale === "ar" ? rule.wilayaNameAr : rule.wilayaName}</TableCell>
-                    <TableCell numeric>{rule.homeEnabled ? formatMoney(rule.homePrice, locale) : <CellEmpty />}</TableCell>
-                    <TableCell numeric>{rule.stopDeskEnabled ? formatMoney(rule.stopDeskPrice, locale) : <CellEmpty />}</TableCell>
+      {international ? (
+        <Card title={t("shipping.flat_rate")}>
+          <FlatHomeRate profile={profile} />
+        </Card>
+      ) : (
+        <Card flush title={t("shipping.pricing_matrix")}>
+          {sortedRules.length === 0 ? (
+            <EmptyState compact icon={<DollarSign />} title={t("shipping.no_rates_configured")} />
+          ) : (
+            <div className="overflow-x-auto border-t border-border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("shipping.wilaya")}</TableHead>
+                    <TableHead numeric>{t("shipping.home_delivery")}</TableHead>
+                    <TableHead numeric>{t("shipping.stop_desk")}</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </Card>
+                </TableHeader>
+                <TableBody>
+                  {sortedRules.map((rule) => (
+                    <TableRow key={rule.id}>
+                      <TableCell className="font-medium">{locale === "ar" ? rule.wilayaNameAr : rule.wilayaName}</TableCell>
+                      <TableCell numeric>{rule.homeEnabled ? formatMoney(rule.homePrice, locale) : <CellEmpty />}</TableCell>
+                      <TableCell numeric>{rule.stopDeskEnabled ? formatMoney(rule.stopDeskPrice, locale) : <CellEmpty />}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

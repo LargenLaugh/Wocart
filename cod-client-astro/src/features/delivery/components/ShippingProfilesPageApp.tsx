@@ -1,3 +1,4 @@
+import { useInternationalShipping } from "@/features/settings/useStoreSummary";
 import { Plus } from "lucide-react";
 import {
   canScope,
@@ -12,12 +13,13 @@ import { ShippingProfilesList } from "@/features/delivery/components/ShippingPro
 
 function Gated() {
   const t = useT("settings");
+  const international = useInternationalShipping();
   const identity = useIdentity();
   return (
     <DashboardPage>
       <PageHeader
         title={t("shipping.title")}
-        subtitle={t("shipping.subtitle")}
+        subtitle={international ? t("shipping.flat_description") : t("shipping.subtitle")}
         actions={
           canScope(identity, SCOPES.DELIVERY_MANAGE) ? (
             <LinkButton href="/delivery/shipping-profiles/new">

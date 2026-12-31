@@ -36,7 +36,7 @@
     "domain_hint": "你的网店前台自定义域名，落地页分享链接将基于此域名生成。留空则使用部署时的默认前台 URL。",
     "delivery_pricing_title": "运费定价",
     "delivery_pricing_subtitle": "免邮门槛以及包含多件商品的购物车运费计算方式",
-    "free_shipping_threshold_label": "免邮门槛 (DZD)",
+    "free_shipping_threshold_label": "免邮门槛",
     "free_shipping_threshold_placeholder": "留空以关闭免邮",
     "free_shipping_threshold_hint": "无论是网店前台还是手动录入的订单，只要折扣与优惠券后的商品小计达到此金额，即可免运费。留空则不设免邮门槛。促销活动和优惠券也可以设置免邮。",
     "free_shipping_threshold_invalid": "请输入大于或等于 1 的整数，或留空以关闭此功能。",
@@ -75,6 +75,8 @@
     "languages_subtitle": "网店前台提供的语言。添加语言并完成翻译后，即可将其发布。"
   },
   "shipping": {
+    "search_profiles": "搜索运费方案",
+    "flat_description": "为每个运费方案设置送货上门的固定运费。",
     "flat_rate": "送货上门固定运费",
     "flat_enabled": "启用送货上门",
     "flat_invalid": "请按店铺币种填写正确的运费",

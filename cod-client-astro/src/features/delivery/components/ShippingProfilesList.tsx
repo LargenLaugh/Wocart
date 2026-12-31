@@ -1,3 +1,4 @@
+import { useInternationalShipping } from "@/features/settings/useStoreSummary";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Package, Plus, X } from "lucide-react";
 import { canScope, useIdentity } from "@/features/auth/components/RequireAuth";
@@ -32,6 +33,7 @@ const PAGE_SIZE = 6;
 
 export function ShippingProfilesList() {
   const t = useT("settings");
+  const international = useInternationalShipping();
   const delivery = useT("delivery");
   const common = useT("common");
   const auth = useT("auth");
@@ -139,7 +141,7 @@ export function ShippingProfilesList() {
         </Alert>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput value={query} onChange={setQuery} placeholder={t("shipping.search_wilaya")} className="basis-full sm:basis-72" />
+        <SearchInput value={query} onChange={setQuery} placeholder={t("shipping.search_profiles")} className="basis-full sm:basis-72" />
         <span className="ms-auto shrink-0 px-1 text-xs tabular-nums text-muted-foreground">{t("shipping.rate_cards_count", { count: sorted.length })}</span>
       </div>
       {sorted.length === 0 ? (
@@ -154,7 +156,7 @@ export function ShippingProfilesList() {
             description={
               deferredQuery.trim()
                 ? undefined
-                : t("shipping.list_empty_description")
+                : international ? t("shipping.flat_description") : t("shipping.list_empty_description")
             }
             action={
               !deferredQuery.trim() && canManage ? (
