@@ -7,6 +7,10 @@ export interface Customer {
   phone: string;
   phone2: string | null;
   email: string | null;
+  countryCode?: string;
+  postalCode?: string | null;
+  city?: string | null;
+  region?: string | null;
   wilayaId: number | null;
   communeId: string | null;
   wilaya: string;

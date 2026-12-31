@@ -70,7 +70,7 @@ export const metaCapi: ConsumerKind = {
     const order = event.data.order;
 
     const attribution = await db
-      .select({ fbc: orders.fbc, fbp: orders.fbp, ipAddress: orders.ipAddress, userAgent: orders.userAgent, landingPageId: orders.landingPageId, landingPageSlug: landingPages.slug })
+      .select({ fbc: orders.fbc, fbp: orders.fbp, ipAddress: orders.ipAddress, userAgent: orders.userAgent, landingPageId: orders.landingPageId, landingPageSlug: landingPages.slug, countryCode: orders.countryCode, city: orders.city })
       .from(orders)
       .leftJoin(landingPages, eq(orders.landingPageId, landingPages.id))
       .where(eq(orders.id, order.id))
@@ -124,7 +124,8 @@ export const metaCapi: ConsumerKind = {
           firstName,
           lastName,
           externalId: order.customer.id,
-          city: order.destination.commune?.name ?? null,
+          countryCode: attribution.countryCode,
+          city: attribution.city ?? order.destination.commune?.name ?? null,
           fbc: attribution.fbc,
           fbp: attribution.fbp,
           clientIpAddress: attribution.ipAddress,

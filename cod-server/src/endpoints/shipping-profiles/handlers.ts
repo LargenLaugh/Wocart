@@ -5,6 +5,7 @@
 import { Context } from "hono";
 import type { AppContext } from "@/types";
 import { getDb } from "@/db";
+import { checkDeliveryPrice } from "@/lib/delivery-price";
 import { ACTIONS, logActivity } from "@/lib/activity";
 import * as queries from "./queries";
 import * as validation from "./validation";
@@ -53,6 +54,7 @@ export async function createProfile(c: Context<AppContext>) {
   const db = getDb(c.env.DB);
   const jsonBody: any = (c.req as any).valid?.("json");
   const body = jsonBody ?? validation.createProfileSchema.parse(await c.req.json());
+  await checkDeliveryPrice(db, body.flatHomePrice, "flatHomePrice");
   const profile = await queries.createProfile(db, body);
   await logActivity(db, c.get("user"), ACTIONS.SHIPPING_PROFILE_CREATED, { type: "shipping_profile", id: profile.id, label: profile.name });
   return c.json({ success: true, data: profile }, 201);
@@ -67,6 +69,7 @@ export async function updateProfile(c: Context<AppContext>) {
   const id = c.req.param("id")!;
   const jsonBody: any = (c.req as any).valid?.("json");
   const body = jsonBody ?? validation.updateProfileSchema.parse(await c.req.json());
+  await checkDeliveryPrice(db, body.flatHomePrice, "flatHomePrice");
   const profile = await queries.updateProfile(db, id, body);
   if (!profile) {
     throw new NotFoundError("shipping_profile", id);

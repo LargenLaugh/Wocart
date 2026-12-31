@@ -138,6 +138,11 @@ export async function commitOrder(db: AppDb, input: OrderToCommit) {
   const customer = await queries.findOrCreateCustomer(db, {
     phone: data.phone,
     name: data.customerName,
+    countryCode: data.countryCode,
+    postalCode: data.postalCode,
+    city: data.city,
+    region: data.region,
+    address: data.address,
     email: data.email,
     wilayaId: data.wilayaId,
     communeId: data.communeId,

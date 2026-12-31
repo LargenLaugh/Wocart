@@ -36,10 +36,10 @@ export const pl: MessageLanguage = {
         ? `⏱️ Zamówienie #${e.data.order.number} przekazane od ${e.data.previousAssignee.name} do ${e.data.assignee.name}: nieobsłużone na czas`
         : `👤 Zamówienie #${e.data.order.number} przypisane do: ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 Zamówienie #${e.data.order.number} nie ma już przypisanej osoby`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ Oddzwonienie dla zamówienia #${e.data.order.number} przeniesione na ${storeTime("pl", e.data.at)}`
-        : `⏰ Oddzwonić do klienta zamówienia #${e.data.order.number}: ${storeTime("pl", e.data.at)}`,
+        ? `⏰ Oddzwonienie dla zamówienia #${e.data.order.number} przeniesione na ${storeTime("pl", e.data.at, timezone)}`
+        : `⏰ Oddzwonić do klienta zamówienia #${e.data.order.number}: ${storeTime("pl", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 Anulowano zaplanowane oddzwonienie dla zamówienia #${e.data.order.number}`,
     "order.callback_due": (e) => `⏰ Czas oddzwonić do klienta zamówienia #${e.data.order.number}`,
     "shipment.handed_off": (e) => `🚚 Zamówienie #${e.data.order.number} przekazane do dostawy`,

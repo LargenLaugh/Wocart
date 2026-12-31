@@ -33,10 +33,10 @@ export const fr: MessageLanguage = {
         ? `⏱️ La commande n° ${e.data.order.number} passe de ${e.data.previousAssignee.name} à ${e.data.assignee.name} : non traitée à temps`
         : `👤 La commande n° ${e.data.order.number} est confiée à ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 La commande n° ${e.data.order.number} n'est plus confiée à personne`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ Rappel de la commande n° ${e.data.order.number} déplacé au ${storeTime("fr", e.data.at)}`
-        : `⏰ Rappeler le client de la commande n° ${e.data.order.number} : ${storeTime("fr", e.data.at)}`,
+        ? `⏰ Rappel de la commande n° ${e.data.order.number} déplacé au ${storeTime("fr", e.data.at, timezone)}`
+        : `⏰ Rappeler le client de la commande n° ${e.data.order.number} : ${storeTime("fr", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 Plus de rappel prévu pour la commande n° ${e.data.order.number}`,
     "order.callback_due": (e) => `⏰ C'est l'heure de rappeler le client de la commande n° ${e.data.order.number}`,
     "shipment.handed_off": (e) => `🚚 La commande n° ${e.data.order.number} a été remise à la livraison`,

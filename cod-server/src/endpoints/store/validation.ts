@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toLocalAlgerianMobile } from "../../../../cod-shared/lib/phone";
+import { marketAddress, checkMarketAddress, normalizeDestination } from "@/lib/market-address";
 import { LAST_WILAYA_ID } from "../../../../cod-shared/places";
 import { metaBrowserId, metaClickId } from "../../../../cod-shared/attribution/meta-ids";
 import { parseCapturedTouches } from "../../../../cod-shared/attribution/touch";
@@ -137,19 +137,7 @@ export const paymentReturnUrlField = z
 export const storeOrderSchema = z.object({
   ...orderLineFields,
   customerName: z.string().min(2).max(100),
-  // Algerian mobile only, normalized to the canonical local form "05XXXXXXXX".
-  // Accepts 05…, +2135…, 2135…, 002135… with separators; rejects landlines,
-  // foreign numbers, and short/long garbage. Canonical form keeps customer
-  // deduplication stable regardless of how the shopper typed the number.
-  phone: z.preprocess(
-    (v) => (typeof v === "string" ? toLocalAlgerianMobile(v) ?? v : v),
-    z.string().regex(
-      /^0[567]\d{8}$/,
-      "رقم الهاتف غير صحيح — أدخل رقماً جزائرياً يبدأ بـ 05 أو 06 أو 07"
-    )
-  ),
-  wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID),
-  communeId: z.string().min(1),
+  ...marketAddress,
   address: z.string().max(300).optional(),
   deliveryType: z.enum(["home", "stop_desk"]).default("home"),
   // Display-only: accepted for storefront UI continuity but NEVER trusted for
@@ -239,6 +227,7 @@ export const storeOrderSchema = z.object({
    * what was ordered, so all three are required and the request is rejected at
    * the seam rather than reaching an engine that would throw EMPTY_CART.
    */
+  .superRefine(checkMarketAddress)
   .superRefine((data, ctx) => {
     if (data.items && data.items.length > 0) return;
     for (const field of ["productId", "productName", "pricePerUnit"] as const) {
@@ -250,7 +239,7 @@ export const storeOrderSchema = z.object({
         });
       }
     }
-  });
+  }).transform(normalizeDestination);
 
 export type StoreOrderInput = z.infer<typeof storeOrderSchema>;
 
@@ -285,7 +274,8 @@ export const validateCartSchema = z
     pricePerUnit: z.number().nonnegative().optional(),
     destination: z
       .object({
-        wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID),
+        wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID).nullable().default(null),
+        countryCode: marketAddress.countryCode,
         communeId: z.string().min(1).max(200).optional(),
         deliveryType: z.enum(["home", "stop_desk"]).default("home"),
       })

@@ -669,6 +669,8 @@ export interface UpdateOrderData {
   wilayaId?: number;
   communeId?: string;
   city?: string | null;
+  region?: string | null;
+  postalCode?: string | null;
   /** null clears the address; undefined leaves it untouched. */
   address?: string | null;
   deliveryType?: "home" | "stop_desk";
@@ -692,7 +694,7 @@ export interface UpdateOrderData {
  * customerEmail is order-only — customers have no email column.
  */
 /** The delivery details a shipment carries: once an order has one, they change only through it. */
-export const DELIVERY_DETAIL_FIELDS = ["customerName", "phone", "wilayaId", "communeId", "city", "address", "deliveryType"] as const satisfies ReadonlyArray<keyof UpdateOrderData>;
+export const DELIVERY_DETAIL_FIELDS = ["customerName", "phone", "wilayaId", "communeId", "city", "region", "postalCode", "address", "deliveryType"] as const satisfies ReadonlyArray<keyof UpdateOrderData>;
 
 export type OrderEdit = { ok: true } | { ok: false; reason: "not_found" | "has_shipment" };
 
@@ -712,6 +714,8 @@ export async function updateOrder(
       wilayaId: orders.wilayaId,
       communeId: orders.communeId,
       city: orders.city,
+      region: orders.region,
+      postalCode: orders.postalCode,
       address: orders.address,
       deliveryType: orders.deliveryType,
       notes: orders.notes,
@@ -728,6 +732,8 @@ export async function updateOrder(
   if (updates.customerEmail !== undefined) patch.customerEmail = updates.customerEmail;
   if (updates.wilayaId !== undefined) patch.wilayaId = updates.wilayaId;
   if (updates.communeId !== undefined) patch.communeId = updates.communeId;
+  if (updates.postalCode !== undefined) patch.postalCode = updates.postalCode;
+  if (updates.region !== undefined) patch.region = updates.region;
   if (updates.city !== undefined) patch.city = updates.city;
   if (updates.address !== undefined) patch.address = updates.address;
   if (updates.deliveryType !== undefined) patch.deliveryType = updates.deliveryType;
@@ -743,6 +749,9 @@ export async function updateOrder(
     }
     if (updates.communeId !== undefined && updates.communeId !== current.communeId) {
       customerUpdates.communeId = updates.communeId;
+    }
+    for (const key of ["city", "region", "postalCode"] as const) {
+      if (updates[key] !== undefined && updates[key] !== current[key]) customerUpdates[key] = updates[key];
     }
     if (updates.address !== undefined && (updates.address ?? null) !== (current.address ?? null)) {
       customerUpdates.address = updates.address ?? null;
@@ -795,7 +804,7 @@ export async function updateOrder(
 
 /** The parts of the order this edit changes, as `order.updated` names them. */
 function orderFieldsChanged(
-  current: { customerName: string; phone: string; customerEmail: string | null; wilayaId: number | null; communeId: string | null; city: string | null; address: string | null; deliveryType: "home" | "stop_desk"; notes: string | null },
+  current: { customerName: string; phone: string; customerEmail: string | null; wilayaId: number | null; communeId: string | null; city: string | null; region: string | null; postalCode: string | null; address: string | null; deliveryType: "home" | "stop_desk"; notes: string | null },
   updates: UpdateOrderData,
 ): OrderField[] {
   const differs = <K extends keyof UpdateOrderData & keyof typeof current>(key: K) =>
@@ -804,7 +813,7 @@ function orderFieldsChanged(
   if (differs("customerName")) changed.push("customerName");
   if (differs("phone")) changed.push("customerPhone");
   if (differs("customerEmail")) changed.push("customerEmail");
-  if (differs("wilayaId") || differs("communeId") || differs("city") || differs("address") || differs("deliveryType")) changed.push("destination");
+  if (differs("wilayaId") || differs("communeId") || differs("city") || differs("postalCode") || differs("region") || differs("address") || differs("deliveryType")) changed.push("destination");
   if (differs("notes")) changed.push("notes");
   return changed;
 }

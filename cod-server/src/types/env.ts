@@ -9,6 +9,8 @@ import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 export interface Env {
   /** D1 database binding */
   DB: D1Database;
+  REVERSE_GEOCODER_URL?: string;
+  GOOGLE_MAPS_API_KEY?: string;
   /** The store's own R2 bucket, where its media is kept when MEDIA_HOST is `r2`; absent otherwise. */
   MEDIA_BUCKET?: R2Bucket;
   /** Where the store's media is kept: `imagekit` or `r2` (ADR 0021). Required. */

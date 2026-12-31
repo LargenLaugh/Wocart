@@ -13,6 +13,7 @@ import { useLocale, useT } from "@/i18n/react";
 import { apiFetch } from "@/lib/api";
 import { useActiveExtensions } from "../active";
 import type { ExtensionFrame } from "../slots";
+import { studioProductCatalog } from "./studio-catalog";
 import { localizeStudioManifest } from "./studio-i18n";
 
 export interface ExtensionRuntime {
@@ -50,6 +51,10 @@ export const extensionApi = (key: string, locale?: Locale) => <T,>(path: string,
   if (own === null) return Promise.reject(new TypeError(`An extension's screen calls only its own routes: "${path}" must be /api/ext/${key} or under it`));
   const method = (init?.method ?? "GET").toUpperCase();
   const result = apiFetch<T>(own, init);
+  if (key === "design" && method === "GET" && own.startsWith("/api/ext/design/catalog?")) {
+    const kind = new URL(own, STORE).searchParams.get("kind");
+    if (kind === "product") return result.then((res) => studioProductCatalog(res, locale ?? "en"));
+  }
   if (key === "design" && locale === "zh-CN" && method === "GET" && (own === "/api/ext/design" || own.startsWith("/api/ext/design?"))) {
     return result.then((res) => localizeStudioManifest(res));
   }

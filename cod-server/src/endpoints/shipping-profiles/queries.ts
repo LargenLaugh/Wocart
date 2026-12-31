@@ -79,6 +79,8 @@ export async function updateProfile(
   await db
     .update(shippingProfiles)
     .set({
+      flatHomePrice: data.flatHomePrice,
+      flatHomeEnabled: data.flatHomeEnabled,
       name: data.name ?? existing.name,
       isDefault: data.isDefault !== undefined ? data.isDefault : existing.isDefault,
       notes: data.notes !== undefined ? data.notes : existing.notes,

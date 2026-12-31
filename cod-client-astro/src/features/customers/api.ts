@@ -74,8 +74,12 @@ export async function createCustomer(body: {
   phone: string;
   phone2?: string | null;
   email?: string;
-  wilayaId: number;
-  communeId: string;
+  countryCode?: string;
+  postalCode?: string;
+  city?: string;
+  region?: string;
+  wilayaId?: number;
+  communeId?: string;
   address?: string;
 }) {
   return (await apiFetch<DataEnvelope<Customer>>("/api/customers", json({ method: "POST", body: JSON.stringify(body) }))).data;
@@ -86,6 +90,9 @@ export async function updateCustomer(id: string, body: Partial<{
   phone: string;
   phone2: string | null;
   email: string | null;
+  postalCode: string;
+  city: string;
+  region: string;
   wilayaId: number;
   communeId: string | null;
   address: string | null;

@@ -1,3 +1,5 @@
+import { hasGeocoder } from "./geo";
+import { normalizePhoneForCountry } from "../../../../cod-shared/lib/phone";
 import { Context } from "hono";
 import { assertOrderAddress } from "@/lib/order-address";
 import { storefrontClientIp } from "@/lib/storefront-client-ip";
@@ -69,6 +71,9 @@ export async function getStoreConfig(c: Context<AppContext>) {
   });
   if (!store) {
     throw new NotFoundError("Store", storeId);
+  }
+  if (store.intlCheckout && (!hasGeocoder(c.env) || !c.env.REVIEW_RATE_LIMITER || store.country === "DZ")) {
+    store.intlCheckout.geolocationEnabled = false;
   }
   c.header("Content-Language", store.locale);
   return c.json({ success: true, data: { ...store, payments: await onlineMethods(db, storeId) } }, 200);
@@ -340,9 +345,12 @@ export async function createStoreOrder(c: Context<AppContext>) {
   // Position is load-bearing: after the bot gate, so bots never pay for the
   // read, and before the delivery fee is resolved, because a delivery type the
   // merchant turned off must never reach pricing.
-  const { policy, lang, cashOnDelivery } = await queries.getCheckoutFormPolicy(db, c.get("storeId")!);
+  const { policy, lang, cashOnDelivery, country = "DZ" } = await queries.getCheckoutFormPolicy(db, c.get("storeId")!);
+  if (country !== (submitted.countryCode ?? "DZ")) {
+    throw new ValidationError("Wrong market for this store", ERROR_CODES.VALIDATION_FAILED, { field: "countryCode" });
+  }
   if (!method && !cashOnDelivery) throw unavailable(CASH_ON_DELIVERY, "online_only");
-  const applied = applyCheckoutPolicy(policy, submitted);
+  const applied = applyCheckoutPolicy(country === "DZ" ? policy : { ...policy, address: "required", deliveryOptions: { home: true, stopDesk: false } }, submitted);
   if (!applied.ok) {
     throw new ValidationError(
       // Answered in the store's own language: by this point the request has
@@ -601,26 +609,30 @@ export async function validateCart(c: Context<AppContext>) {
   // A line the shopper must fix should not inflate a promise it cannot keep.
   const orderable = resolved.filter((entry) => entry.blocker === null);
   const storeId = c.get("storeId");
+  const store = storeId
+    ? await db
+        .select({ country: stores.country, freeShippingThreshold: stores.freeShippingThreshold })
+        .from(stores)
+        .where(eq(stores.id, storeId))
+        .get()
+    : undefined;
+  const country = store?.country ?? "DZ";
+  if (data.destination?.countryCode && data.destination.countryCode !== country) {
+    throw new ValidationError("Wrong market for this store", ERROR_CODES.VALIDATION_FAILED);
+  }
   const quote = await queries.quoteCheckout(db, {
     storeId: storeId ?? undefined,
     now,
     snapshot,
     lines: orderable.map((entry) => entry.line),
-    destination: data.destination,
+    destination: country === "DZ" ? data.destination : { wilayaId: null, deliveryType: "home" },
     couponCode: data.couponCode,
-    phone: data.phone ?? null,
+    phone: data.phone ? normalizePhoneForCountry(data.phone, country) : null,
   });
   const basket = quote.basket;
   const pricedLine = new Map(basket.priced.map((entry) => [entry.line, entry]));
   const subtotal = basket.subtotal;
 
-  const store = storeId
-    ? await db
-        .select({ freeShippingThreshold: stores.freeShippingThreshold })
-        .from(stores)
-        .where(eq(stores.id, storeId))
-        .get()
-    : undefined;
   const threshold = store?.freeShippingThreshold ?? null;
   const thresholdActive = threshold != null && threshold > 0;
   // Why delivery is free for this basket, wherever it goes: one answer, so a

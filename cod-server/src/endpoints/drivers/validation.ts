@@ -1,3 +1,4 @@
+import { contactPhone } from "@/lib/market-address";
 /**
  * Drivers Validation Schemas
  */
@@ -7,11 +8,11 @@ import { LAST_WILAYA_ID } from "../../../../cod-shared/places";
 export const createDriverSchema = z.object({
   firstName: z.string().min(1, "First name is required").describe("The driver's first name"),
   lastName: z.string().min(1, "Last name is required").describe("The driver's last name"),
-  phone: z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number (0[5-7]XXXXXXXX)").describe("Primary Algerian phone number (e.g., 0555123456)"),
+  phone: contactPhone.describe("Primary phone number (e.g., 0555123456)"),
   phone2: z.preprocess(
     (v) => (v === "" || v == null ? undefined : v),
-    z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").optional()
-  ).describe("Secondary Algerian phone number (optional)"),
+    contactPhone.optional()
+  ).describe("Secondary phone number (optional)"),
   vehicleType: z.enum(["motorcycle", "car", "van"]).optional().nullable().describe("The type of vehicle used by the driver"),
   status: z.enum(["available", "busy", "inactive"]).default("available").describe("Current availability status of the driver"),
   notes: z.preprocess(
@@ -23,10 +24,10 @@ export const createDriverSchema = z.object({
 export const updateDriverSchema = z.object({
   firstName: z.string().min(1, "First name is required").optional().describe("Updated first name"),
   lastName: z.string().min(1, "Last name is required").optional().describe("Updated last name"),
-  phone: z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").optional().describe("Updated primary phone number"),
+  phone: contactPhone.optional().describe("Updated primary phone number"),
   phone2: z.preprocess(
     (v) => (v === "" ? null : v),
-    z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").nullable().optional()
+    contactPhone.nullable().optional()
   ).describe("Updated secondary phone number (can be null)"),
   vehicleType: z.enum(["motorcycle", "car", "van"]).optional().nullable().describe("Updated vehicle type"),
   notes: z.preprocess(

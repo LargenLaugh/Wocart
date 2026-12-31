@@ -5,19 +5,22 @@
  * the "free delivery above" amount, an offer's free delivery for a basket of
  * its product alone — unless the merchant typed a fee for an offline order,
  * which is then theirs. Where the store does not deliver, an online order is
- * refused and an offline one charges the merchant's fee, or nothing.
+ * refused. An international offline order needs an explicit override.
  */
 
 import type { AppDb } from "@/db";
-import { BusinessLogicError } from "@/lib/errors/classes";
+import { currencyDecimals, hasAtMostDecimals } from "../../../../cod-shared/i18n/currency";
+import { stores } from "@/db/schema";
+import { BusinessLogicError, ValidationError } from "@/lib/errors/classes";
 import { ERROR_CODES } from "../../../../cod-shared/errors/codes";
 import { quoteOrderDelivery } from "../../../../cod-shared/queries/delivery-quote";
 
 export interface OrderDeliveryRequest {
+  countryCode?: string;
   orderType: "online" | "offline";
   /** A fee the merchant typed; kept on an offline order. */
   deliveryFee?: number | null;
-  wilayaId: number;
+  wilayaId: number | null;
   communeId?: string | null;
   deliveryType: "home" | "stop_desk";
   /** The order's subtotal. */
@@ -33,7 +36,14 @@ export interface OrderDelivery {
 }
 
 export async function orderDelivery(db: AppDb, request: OrderDeliveryRequest): Promise<OrderDelivery> {
+  const market = await db.select({ country: stores.country, currency: stores.currency }).from(stores).limit(1).get();
+  if ((market?.country ?? "DZ") !== (request.countryCode ?? "DZ")) {
+    throw new ValidationError("Wrong market for this store", ERROR_CODES.VALIDATION_FAILED);
+  }
   if (request.orderType === "offline" && request.deliveryFee != null) {
+    if (!hasAtMostDecimals(request.deliveryFee, currencyDecimals(market?.currency))) {
+      throw new ValidationError("Invalid delivery fee for this currency", ERROR_CODES.VALIDATION_FAILED);
+    }
     return { deliveryFee: request.deliveryFee, deliveryOfferId: null, deliveryOfferName: null };
   }
   const quote = await quoteOrderDelivery(db, {
@@ -45,7 +55,7 @@ export async function orderDelivery(db: AppDb, request: OrderDeliveryRequest): P
     now: new Date().toISOString(),
   });
   if (!quote.available) {
-    if (request.orderType === "online") {
+    if (request.orderType === "online" || (market?.country ?? "DZ") !== "DZ") {
       throw new BusinessLogicError(
         request.deliveryType === "home" ? "Home delivery is not available there" : "Stop-desk delivery is not available there",
         ERROR_CODES.DELIVERY_NOT_AVAILABLE,

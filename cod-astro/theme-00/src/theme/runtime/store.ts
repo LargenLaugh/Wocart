@@ -20,7 +20,7 @@ import type { StoreFrontContent } from "@/theme/content";
 export const UNAVAILABLE_STORE: StoreConfig = unavailableStoreConfig({ serverUrl: storeServerUrl(), locale: "ar" });
 
 export interface StoreContext {
-  config: StoreConfig;
+  config: StoreConfig & { country?: string; timezone?: string; intlCheckout?: { geolocationEnabled: boolean } | null };
   /** The theme's pack for `locale`, with the store's overrides merged. */
   content: StoreFrontContent;
   /** The ways to pay the store offers. Without `cash`, nothing on the page may speak of paying on delivery. */
@@ -59,7 +59,8 @@ export function storeContext({ config, client, routing, locale, pathname }: Reso
   if (config.id !== UNAVAILABLE_STORE.id) keepStoreMedia(config.media);
   // Only this language's overrides: another language's map would mix languages.
   const payments = paymentChoices(config);
-  const content = resolveContent(locale, config.contentOverrides[locale], payments.cash);
+  const country = (config as StoreContext["config"]).country;
+  const content = resolveContent(locale, config.contentOverrides[locale], payments.cash, country);
   // The server describes every language it serves; a config that somehow
   // lacks this one renders left-to-right rather than failing the page.
   const isRTL = servedLanguage(config, locale)?.direction === "rtl";

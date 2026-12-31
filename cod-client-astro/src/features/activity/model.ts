@@ -1,3 +1,4 @@
+import { activeTimeZone } from "@/lib/store-time";
 import { isAppKey } from "../../../../cod-shared/apps/catalog";
 import { ACTIVITY_AREAS, type ActivityArea, type ActivityEntityType } from "../../../../cod-shared/activity/actions";
 import { addDays, nextStoreDay, storeDayOf, storeDayStart } from "../../../../cod-shared/time/store-day";
@@ -45,13 +46,13 @@ export const isNarrowed = (view: ActivityView) => activityViewSearch(view) !== "
 export function periodOf(when: Period | "", today: string): Pick<ActivityQuery, "from" | "to"> {
   switch (when) {
     case "today":
-      return { from: storeDayStart(today) };
+      return { from: storeDayStart(today, activeTimeZone()) };
     case "yesterday":
-      return { from: storeDayStart(addDays(today, -1)), to: storeDayStart(today) };
+      return { from: storeDayStart(addDays(today, -1), activeTimeZone()), to: storeDayStart(today, activeTimeZone()) };
     case "week":
-      return { from: storeDayStart(addDays(today, -6)) };
+      return { from: storeDayStart(addDays(today, -6), activeTimeZone()) };
     case "month":
-      return { from: storeDayStart(addDays(today, -29)) };
+      return { from: storeDayStart(addDays(today, -29), activeTimeZone()) };
     default:
       return {};
   }
@@ -74,7 +75,7 @@ export function activityDays(logs: readonly ActivityLog[]): ActivityDay[] {
   let atOnce = "";
   let open = new Map<string, ActivityEntry>();
   for (const log of logs) {
-    const day = storeDayOf(log.createdAt);
+    const day = storeDayOf(log.createdAt, activeTimeZone());
     if (days.at(-1)?.day !== day) days.push({ day, entries: [] });
     const moment = `${log.createdAt} ${log.actorId}`;
     if (moment !== atOnce) {

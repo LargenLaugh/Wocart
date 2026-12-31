@@ -106,8 +106,17 @@ describe("placeOrder binding (src/actions/index.ts)", () => {
     expect(action.accept).toBe("form");
   });
 
-  it("uses the SDK's whitelist object itself — a local copy is what drifts", () => {
-    expect(action.input).toBe(placeOrderInput);
+  it("inherits the SDK whitelist and forwards international address fields to the platform", async () => {
+    const schema = server.placeOrder as unknown as { input: typeof placeOrderInput };
+    expect(schema.input.shape.items).toBe(placeOrderInput.shape.items);
+    const market = { countryCode: "PL", city: "Warszawa", postalCode: "00-001", region: "Mazowieckie", address: "Test 1", phone: "+48501234567" };
+    const input = schema.input.parse({ ...parsedSingleProductOrder, ...market, wilayaId: undefined, communeId: undefined, extra: true });
+    expect(input).toMatchObject(market);
+    expect(input).not.toHaveProperty("extra");
+    expect(schema.input.safeParse({ ...input, city: "" }).success).toBe(false);
+    createOrder.mockResolvedValueOnce({ success: false, error: "refused", domainError: refusal("INSUFFICIENT_STOCK") });
+    await action.handler(input, contextOf(orderRequest()));
+    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining(market), expect.anything());
   });
 
   it("answers an order with neither a basket nor a product as failed, and never calls cod-server", async () => {

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Store } from "lucide-react";
 import { Input, Select } from "@/components/ui";
-import { useT } from "@/i18n/react";
+import { MARKET_ZONES, STORE_COUNTRIES, type StoreCountry } from "../../../../../cod-shared/i18n/markets";
+import { useT, useLocale } from "@/i18n/react";
 import { ImageUploader } from "@/features/uploads/components/ImageUploader";
 import type { MediaImage } from "@/features/uploads/api";
 import type { StoreConfig, UpdateStoreData } from "@/features/settings/types";
@@ -14,11 +15,16 @@ export function GeneralSettings({
   onSave,
 }: {
   storeConfig: StoreConfig;
-  onSave: (payload: Pick<UpdateStoreData, "name" | "logoKey" | "currency" | "currencySymbol" | "domain">) => Promise<void>;
+  onSave: (payload: Pick<UpdateStoreData, "name" | "logoKey" | "currency" | "currencySymbol" | "domain" | "country" | "timezone" | "intlCheckout">) => Promise<void>;
 }) {
   const t = useT("settings");
   const [name, setName] = useState(storeConfig.name);
   const [logo, setLogo] = useState<MediaImage | null>(storeConfig.logo);
+  const locale = useLocale();
+  const names = new Intl.DisplayNames(locale, { type: "region" });
+  const [country, setCountry] = useState<StoreCountry>(storeConfig.country ?? "DZ");
+  const [timezone, setTimezone] = useState(storeConfig.timezone ?? MARKET_ZONES[country]);
+  const [geo, setGeo] = useState(storeConfig.intlCheckout?.geolocationEnabled ?? false);
   const [currency, setCurrency] = useState(storeConfig.currency);
   const [currencySymbol, setCurrencySymbol] = useState(storeConfig.currencySymbol);
   const [domain, setDomain] = useState(storeConfig.domain ?? "");
@@ -32,6 +38,7 @@ export function GeneralSettings({
         await onSave({
           name: name.trim() || storeConfig.name,
           logoKey: logo?.key ?? null,
+          country, timezone, intlCheckout: { geolocationEnabled: geo && country !== "DZ" },
           currency,
           currencySymbol: currencySymbol.trim() || defaultCurrencySymbol(currency, storeConfig.lang),
           // Empty input clears the domain (links fall back to the deployment's
@@ -50,6 +57,23 @@ export function GeneralSettings({
       <FieldRow label={t("store.logo_label")} help={t("store.logo_hint")}>
         <ImageUploader value={logo} onChange={setLogo} alt={name} shape="logo" />
       </FieldRow>
+      <FieldRow label={t("store.country")}>
+        <Select value={country} className="max-w-64" onChange={(event) => {
+          const next = event.currentTarget.value as StoreCountry;
+          setCountry(next);
+          setTimezone(MARKET_ZONES[next]);
+        }}>
+          {STORE_COUNTRIES.map(code => <option key={code} value={code}>{names.of(code)} ({code})</option>)}
+        </Select>
+      </FieldRow>
+      <FieldRow label={t("store.timezone")}>
+        <Select value={timezone} className="max-w-64" onChange={(event) => setTimezone(event.currentTarget.value)}>
+          {Array.from(new Set([timezone, "UTC", ...Intl.supportedValuesOf("timeZone")])).map(zone => <option key={zone} value={zone}>{zone}</option>)}
+        </Select>
+      </FieldRow>
+      {country !== "DZ" && <FieldRow label={t("store.geolocation")}>
+        <input type="checkbox" aria-label={t("store.geolocation")} checked={geo} onChange={event => setGeo(event.currentTarget.checked)} />
+      </FieldRow>}
       <FieldRow label={t("store.currency_label")} help={t("store.currency_hint")}>
         <Select
           value={currency}

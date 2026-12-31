@@ -1,3 +1,4 @@
+import { storeZone } from "../time/zone";
 /**
  * How deliveries end, to compare carriers and wilayas: the parcels sent in
  * the last days, by who carries them and where they go, and what became of
@@ -42,21 +43,22 @@ const at = (stages: readonly OrderStage[]): SQL => inArray(sql`stage`, [...stage
 const outcomes = sql`sum(stage = 'delivered') as delivered, sum(${at(RETURNED_STAGES)}) as returned, sum(${at(ON_THE_WAY)}) as on_the_way, total(case when stage = 'delivered' then days end) as days`;
 
 /** One row for each parcel a carrier or a driver took on store days `from` to `to`: who took it, where to, the day, its order's stage, and the days it took. */
-const sentParcels = (from: string, to: string): SQL => sql`
-  select ${shipments.kind} as kind, coalesce(${shipments.companyId}, ${shipments.driverId}) as carrier_id, ${orders.wilayaId} as wilaya_id, ${storeDateOf("shipments.created_at")} as date, ${orderStageSql()} as stage,
+const sentParcels = (from: string, to: string, zone: string): SQL => sql`
+  select ${shipments.kind} as kind, coalesce(${shipments.companyId}, ${shipments.driverId}) as carrier_id, ${orders.wilayaId} as wilaya_id, ${storeDateOf("shipments.created_at", zone, from, to)} as date, ${orderStageSql()} as stage,
     max(julianday(${shipments.deliveredAt}) - julianday(${shipments.createdAt}), 0) as days
   from ${shipments} join ${orders} on ${orders.id} = ${shipments.orderId}
-  where ${shipments.handoffState} = 'accepted' and ${shipments.createdAt} >= ${storeDayStart(from)} and ${shipments.createdAt} < ${storeDayStart(nextStoreDay(to))}`;
+  where ${shipments.handoffState} = 'accepted' and ${shipments.createdAt} >= ${storeDayStart(from, zone)} and ${shipments.createdAt} < ${storeDayStart(nextStoreDay(to), zone)}`;
 
-const windowOf = (window: ResultWindow, now: Date) => {
-  const to = storeDayOf(now.toISOString());
+const windowOf = (window: ResultWindow, now: Date, zone: string) => {
+  const to = storeDayOf(now.toISOString(), zone);
   return { from: addDays(to, 1 - window), to };
 };
 
 export async function deliveryResults(db: AppDb, window: ResultWindow, now: Date = new Date()): Promise<DeliveryResults> {
-  const { from, to } = windowOf(window, now);
+  const zone = await storeZone(db);
+  const { from, to } = windowOf(window, now, zone);
   const results = await db.all<DeliveryResult>(sql`
-    with sent as (${sentParcels(from, to)}), counted as (select kind, carrier_id, wilaya_id, ${outcomes} from sent group by kind, carrier_id, wilaya_id)
+    with sent as (${sentParcels(from, to, zone)}), counted as (select kind, carrier_id, wilaya_id, ${outcomes} from sent group by kind, carrier_id, wilaya_id)
     select counted.kind, carrier_id as "carrierId", coalesce(c.name, trim(d.first_name || ' ' || d.last_name)) as "carrierName", wilaya_id as "wilayaId", delivered, returned, on_the_way as "onTheWay", days as "daysToDeliver"
     from counted
     left join delivery_companies c on counted.kind = 'carrier' and c.id = carrier_id
@@ -92,9 +94,10 @@ export interface DeliveryFilter {
 
 /** The same parcels as `deliveryResults`, by the day they were handed off, with the days before to compare them with. */
 export async function deliveryDays(db: AppDb, window: ResultWindow, { carrier, wilayaId }: DeliveryFilter = {}, now: Date = new Date()): Promise<DeliveryDays> {
-  const { from, to } = windowOf(window, now);
+  const zone = await storeZone(db);
+  const { from, to } = windowOf(window, now, zone);
   const rows = await db.all<DeliveryDay>(sql`
-    with sent as (${sentParcels(addDays(from, -window), to)}), counted as (
+    with sent as (${sentParcels(addDays(from, -window), to, zone)}), counted as (
       select date, ${outcomes} from sent
       where ${carrier ? sql`kind = ${carrier.kind} and carrier_id = ${carrier.carrierId}` : sql`true`} and ${wilayaId === undefined ? sql`true` : sql`wilaya_id is ${wilayaId}`}
       group by date

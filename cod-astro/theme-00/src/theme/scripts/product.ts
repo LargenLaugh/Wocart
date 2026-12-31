@@ -885,7 +885,8 @@ export function initProductPage(): () => void {
   function couponAsk(): { couponCode?: string; phone?: string } {
     const code = coupon?.code();
     if (!code) return {};
-    const phone = toLocalAlgerianMobile((document.getElementById("f-phone") as HTMLInputElement | null)?.value ?? "");
+    const field = document.getElementById("f-phone") as HTMLInputElement | null;
+    const phone = field?.dataset.country && field.dataset.country !== "DZ" ? field.value.trim() : toLocalAlgerianMobile(field?.value ?? "");
     return { couponCode: code, ...(phone ? { phone } : {}) };
   }
 
@@ -1043,7 +1044,7 @@ export function initProductPage(): () => void {
 
   if (phoneInput) {
     phoneInput.addEventListener("blur", () => {
-      if (!phoneInput.value.trim()) {
+      if (!phoneInput.value.trim() || (phoneInput.dataset.country && phoneInput.dataset.country !== "DZ")) {
         phoneInput.setCustomValidity("");
         return;
       }

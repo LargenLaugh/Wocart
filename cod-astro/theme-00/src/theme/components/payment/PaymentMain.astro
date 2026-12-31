@@ -23,7 +23,7 @@ const { content, payment, refused } = Astro.props;
 const { config, locale, href, payments } = Astro.locals.store;
 const prefixCurrency = isPrefixCurrency(config.currency, config.currencySymbol);
 const open = payment.status === "waiting" || payment.status === "not-paid" ? payment.payment : null;
-const time = open ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" }).format(new Date(open.endsAt)) : "";
+const time = open ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: config.timezone ?? "Africa/Algiers" }).format(new Date(open.endsAt)) : "";
 const words = {
   waiting: { title: content.payWaitingTitle, text: message(content, "payWaitingText", { time }, locale) },
   "not-paid": { title: content.payFailedTitle, text: message(content, "payFailedText", { time }, locale) },

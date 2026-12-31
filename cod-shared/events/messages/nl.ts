@@ -33,10 +33,10 @@ export const nl: MessageLanguage = {
         ? `⏱️ Bestelling #${e.data.order.number} verplaatst van ${e.data.previousAssignee.name} naar ${e.data.assignee.name}: niet op tijd afgehandeld`
         : `👤 Bestelling #${e.data.order.number} is toegewezen aan ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 Bestelling #${e.data.order.number} is niet meer aan iemand toegewezen`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ Terugbelafspraak voor bestelling #${e.data.order.number} verplaatst naar ${storeTime("nl", e.data.at)}`
-        : `⏰ Bel de klant van bestelling #${e.data.order.number} terug: ${storeTime("nl", e.data.at)}`,
+        ? `⏰ Terugbelafspraak voor bestelling #${e.data.order.number} verplaatst naar ${storeTime("nl", e.data.at, timezone)}`
+        : `⏰ Bel de klant van bestelling #${e.data.order.number} terug: ${storeTime("nl", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 Geen terugbelafspraak meer ingesteld voor bestelling #${e.data.order.number}`,
     "order.callback_due": (e) => `⏰ Tijd om de klant van bestelling #${e.data.order.number} terug te bellen`,
     "shipment.handed_off": (e) => `🚚 Bestelling #${e.data.order.number} overgedragen aan bezorging`,

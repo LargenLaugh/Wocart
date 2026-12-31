@@ -92,6 +92,7 @@ async function loadOrder(db: AppDb, orderId: string) {
         deliveryFee: orders.deliveryFee,
         deliveryOfferId: orders.deliveryOfferId,
         deliveryOfferName: orders.deliveryOfferName,
+        countryCode: orders.countryCode,
         wilayaId: orders.wilayaId,
         communeId: orders.communeId,
         deliveryType: orders.deliveryType,
@@ -149,7 +150,7 @@ export async function quoteOrderLines(db: AppDb, orderId: string, input: LinesEd
   const deliveryFee = input.deliveryFee ?? order.deliveryFee;
   const paid = result.lines.filter((line): line is typeof line & { productId: string } => !line.reward && line.productId !== null);
   const deliveryQuote =
-    order.wilayaId === null || paid.length === 0
+    (order.wilayaId === null && (order.countryCode ?? "DZ") === "DZ") || paid.length === 0
       ? null
       : await quoteOrderDelivery(db, {
           lines: paid.map((line) => ({ productId: line.productId, variantId: line.variantId, quantity: line.quantity })),

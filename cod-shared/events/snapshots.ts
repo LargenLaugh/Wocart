@@ -182,7 +182,7 @@ export class SqlJson<T> {
 }
 
 /** The store's active currency code as SQL, defaulting to 'DZD'. */
-export const storeCurrencySql = sql`coalesce((select s.currency from stores s limit 1), 'DZD')`;
+export const storeCurrencySql = sql`coalesce((select s.currency from stores s order by s.id limit 1), 'DZD')`;
 /** Money as the snapshots carry it. */
 export const moneySql = (column: SQL) => sql`json_object('amount', printf('%.2f', ${column}), 'currency', ${storeCurrencySql})`;
 /** A moment as the snapshots carry it. */

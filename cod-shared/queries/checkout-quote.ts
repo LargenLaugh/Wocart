@@ -18,7 +18,7 @@ import { resolveDeliveryFee } from "./shipping-resolution";
 import { normalizeCouponCode } from "../coupons/model";
 
 export interface CheckoutDestination {
-  wilayaId: number;
+  wilayaId: number | null;
   communeId?: string | null;
   deliveryType: "home" | "stop_desk";
 }

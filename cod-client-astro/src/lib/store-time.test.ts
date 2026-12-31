@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { dayText, formatMonth, formatStoreDay, intlLocale, monthDays, monthText, shiftMonth, storeDay, storeMonth } from "./store-time";
 
 describe("store days, in Algeria's time", () => {
@@ -31,4 +31,15 @@ it("names a store day without moving it, wherever the browser is", () => {
   expect(dayText("2026-12-01", "en", "short")).toBe("Dec 1");
   expect(dayText("2026-12-01", "fr", "weekday")).toBe("mar.");
   expect([monthText("2026-12", "en"), monthText("2026-12", "fr")]).toEqual(["Dec", "déc."]);
+});
+
+it("computes days in the selected store time zone across daylight saving changes", () => {
+  vi.stubGlobal("sessionStorage", { getItem: () => JSON.stringify({ timezone: "America/New_York" }) });
+  try {
+    expect(storeDay(new Date("2026-07-01T03:59:59Z"))).toBe("2026-06-30");
+    expect(storeDay(new Date("2026-07-01T04:00:00Z"))).toBe("2026-07-01");
+    expect(storeDay(new Date("2026-01-01T04:59:59Z"))).toBe("2025-12-31");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

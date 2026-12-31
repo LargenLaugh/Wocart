@@ -1,3 +1,4 @@
+import { MarketFields, type Destination } from "./MarketFields";
 import { Check, UserRound, X } from "lucide-react";
 import { Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { useT } from "@/i18n/react";
@@ -5,6 +6,9 @@ import type { Commune, Customer, Wilaya } from "@/features/orders/types";
 import type { Locale } from "@/i18n/config";
 
 interface NewOrderCustomerCardProps {
+  country: string;
+  destination: Destination;
+  setDestination: (value: Destination) => void;
   customerSearch: string;
   setCustomerSearch: (val: string) => void;
   customerId: string;
@@ -32,6 +36,7 @@ interface NewOrderCustomerCardProps {
 }
 
 export function NewOrderCustomerCard({
+  country, destination, setDestination,
   customerSearch,
   setCustomerSearch,
   customerId,
@@ -133,7 +138,7 @@ export function NewOrderCustomerCard({
             <Input
               value={phone}
               onChange={(event) => setPhone(event.currentTarget.value)}
-              placeholder={t("form.phone_placeholder")}
+              placeholder={country === "DZ" ? t("form.phone_placeholder") : undefined}
               inputMode="tel"
               dir="ltr"
             />
@@ -153,6 +158,7 @@ export function NewOrderCustomerCard({
               dir="ltr"
             />
           </Field>
+          {country !== "DZ" ? <MarketFields country={country} value={destination} onChange={setDestination} error={errors.destination} /> : <>
           <Field label={t("form.wilaya_label")} error={errors.wilayaId}>
             <Select
               value={wilayaId}
@@ -183,6 +189,7 @@ export function NewOrderCustomerCard({
               ))}
             </Select>
           </Field>
+          </>}
         </div>
         <Field
           label={t("form.address_label")}
@@ -191,7 +198,7 @@ export function NewOrderCustomerCard({
           <Textarea
             value={address}
             onChange={(event) => setAddress(event.currentTarget.value)}
-            placeholder={t("form.address_placeholder")}
+            placeholder={country === "DZ" ? t("form.address_placeholder") : undefined}
           />
         </Field>
       </div>

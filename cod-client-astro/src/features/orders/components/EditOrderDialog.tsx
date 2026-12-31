@@ -6,7 +6,8 @@ import { listWilayas, listCommunes } from "@/features/geography/api";
 import type { Commune, OrderDetail, Wilaya } from "@/features/orders/types";
 import { Button, Dialog, Field, Input, Select, Textarea } from "@/components/ui";
 
-const PHONE_PATTERN = /^0[5-7]\d{8}$/;
+import { MarketFields } from "./MarketFields";
+import { normalizePhoneForCountry } from "../../../../../cod-shared/lib/phone";
 
 /**
  * Edit the customer/destination fields of a pre-dispatch order — how a
@@ -33,6 +34,10 @@ export function EditOrderDialog({
   const locale = useLocale();
 
   const [customerName, setCustomerName] = useState(order.customerName);
+  const country = order.countryCode ?? "DZ";
+  const [destination, setDestination] = useState({
+    postalCode: order.postalCode ?? "", city: order.city ?? "", region: order.region ?? "",
+  });
   const [phone, setPhone] = useState(order.phone);
   const [customerEmail, setCustomerEmail] = useState(order.customerEmail ?? "");
   const [wilayaId, setWilayaId] = useState(
@@ -90,8 +95,10 @@ export function EditOrderDialog({
     const nextErrors: Record<string, string> = {};
     if (!customerName.trim()) nextErrors.customerName = t("form.error_customer_name");
     if (!phone.trim()) nextErrors.phone = t("form.error_phone");
-    else if (!PHONE_PATTERN.test(phone.trim()))
-      nextErrors.phone = t("form.error_invalid_phone");
+    else if (!normalizePhoneForCountry(phone, country))
+      nextErrors.phone = t(country !== "DZ" ? "form.international_phone" : "form.error_invalid_phone");
+    if (country !== "DZ" && (!destination.city.trim() || !destination.postalCode.trim()))
+      nextErrors.destination = t("form.international_required");
     if (wilayaChanged && !communeId)
       nextErrors.communeId = t("form.error_commune");
     if (deliveryType === "home" && !address.trim())
@@ -105,7 +112,7 @@ export function EditOrderDialog({
     const patch: Record<string, unknown> = {};
     const trimmedName = customerName.trim();
     if (trimmedName !== order.customerName) patch.customerName = trimmedName;
-    const trimmedPhone = phone.trim();
+    const trimmedPhone = normalizePhoneForCountry(phone, country)!;
     if (trimmedPhone !== order.phone) patch.phone = trimmedPhone;
     const trimmedEmail = customerEmail.trim().toLowerCase();
     if (trimmedEmail !== (order.customerEmail ?? ""))
@@ -113,6 +120,10 @@ export function EditOrderDialog({
     const nextWilayaId = wilayaId === "" ? null : Number(wilayaId);
     if (nextWilayaId !== (order.wilayaId ?? null)) patch.wilayaId = nextWilayaId;
     if (communeId !== (order.communeId ?? "")) patch.communeId = communeId;
+    if (country !== "DZ") {
+      for (const key of ["city", "postalCode", "region"] as const)
+        if (destination[key].trim() !== (order[key] ?? "")) patch[key] = destination[key].trim();
+    }
     const trimmedAddress = address.trim();
     if (trimmedAddress !== (order.address ?? ""))
       patch.address = trimmedAddress === "" ? null : trimmedAddress;
@@ -164,7 +175,7 @@ export function EditOrderDialog({
             <Input
               value={phone}
               onChange={(event) => setPhone(event.currentTarget.value)}
-              placeholder={t("form.phone_placeholder")}
+              placeholder={country === "DZ" ? t("form.phone_placeholder") : undefined}
               inputMode="tel"
               dir="ltr"
             />
@@ -181,6 +192,7 @@ export function EditOrderDialog({
               dir="ltr"
             />
           </Field>
+          {country !== "DZ" ? <MarketFields country={country} value={destination} onChange={setDestination} error={errors.destination} /> : <>
           <Field label={t("form.delivery_type_label")}>
             <Select
               value={deliveryType}
@@ -228,12 +240,13 @@ export function EditOrderDialog({
               ))}
             </Select>
           </Field>
+          </>}
         </div>
         <Field label={t("form.address_label")} error={errors.address}>
           <Textarea
             value={address}
             onChange={(event) => setAddress(event.currentTarget.value)}
-            placeholder={t("form.address_placeholder")}
+            placeholder={country === "DZ" ? t("form.address_placeholder") : undefined}
           />
         </Field>
         <Field label={t("form.notes_label")}>

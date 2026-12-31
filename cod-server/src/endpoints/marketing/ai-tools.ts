@@ -1,3 +1,4 @@
+import { storeZone } from "../../../../cod-shared/time/zone";
 import { tool } from "ai";
 import { z } from "zod";
 import type { AppDb } from "@/db";
@@ -66,7 +67,7 @@ export const getMarketingTools = (db: AppDb) => ({
     execute: async (args) => {
       const parsed = getAdsReportToolSchema.safeParse(args ?? {});
       if (!parsed.success) return { success: false, error: parsed.error.issues.map((i) => i.message).join("; ") };
-      const to = parsed.data.to ?? storeDayOf(new Date().toISOString());
+      const to = parsed.data.to ?? storeDayOf(new Date().toISOString(), await storeZone(db));
       const from = parsed.data.from ?? addDays(to, -29);
       if (from > to) return { success: false, error: "`from` must not be after `to`" };
       if ((Date.parse(to) - Date.parse(from)) / 86_400_000 > 400) return { success: false, error: "At most 400 days at once" };

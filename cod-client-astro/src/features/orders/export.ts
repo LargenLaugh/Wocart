@@ -32,6 +32,12 @@ export function orderSheets(rows: readonly ExportedOrder[], { locale, file, orde
         column("phone", (order) => order.phone),
         column("wilaya", (order) => wilayaLabel(order.wilayaId, order.wilaya, locale)),
         column("commune", (order) => communeLabel(order.communeId, order.commune, locale)),
+        ...(rows.some(row => row.countryCode && row.countryCode !== "DZ") ? [
+          { title: orders("form.country"), value: (row: ExportedOrder) => row.countryCode ?? null },
+          { title: orders("form.postal_code"), value: (row: ExportedOrder) => row.postalCode ?? null },
+          { title: orders("form.city"), value: (row: ExportedOrder) => row.city },
+          { title: orders("form.region"), value: (row: ExportedOrder) => row.region ?? null },
+        ] : []),
         column("address", (order) => order.address),
         column("products", (order) => joined(order.lines.map(productOf), " + ")),
         column("units", (order) => order.lines.reduce((units, line) => units + line.quantity, 0)),

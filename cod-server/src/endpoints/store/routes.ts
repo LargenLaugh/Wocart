@@ -11,6 +11,7 @@ import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppContext } from "@/types";
 import { defineRoute } from "@/lib/route-builder";
 import * as h from "./handlers";
+import { reverseLocation, reverseAddress, reverseInput } from "./geo";
 import { COUPON_REFUSAL_REASONS } from "../../../../cod-shared/queries/checkout-coupon";
 import { STOREFRONT_PRODUCT_SORTS } from "../../../../cod-shared/queries/store";
 import { THEME_KEY_RE } from "../../../../cod-shared/i18n/content-overrides";
@@ -639,6 +640,24 @@ const shopperOrderStatusRoute = defineRoute({
   handler: h.getShopperOrderStatus,
 });
 
+const reverseRoute = defineRoute({
+  method: "post",
+  path: "/geo/reverse",
+  auth: "store",
+  tags: ["Store API"],
+  summary: "Fill the checkout address from a shopper-authorized location",
+  operationId: "reverseCheckoutLocation",
+  body: reverseInput,
+  responses: {
+    200: { description: "Address for this store country", content: jsonContent(SuccessResponseSchema(reverseAddress)) },
+    403: { description: "Disabled for this store" },
+    422: { description: "No address in the store country" },
+    429: { description: "Too many requests" },
+    503: { description: "Location service unavailable" },
+  },
+  handler: reverseLocation,
+});
+
 const validateCartRoute = defineRoute({
   method: "post",
   path: "/cart/validate",
@@ -767,6 +786,7 @@ router.openapi(createStoreOrderRoute.route, createStoreOrderRoute.handler);
 router.openapi(getStorePaymentRoute.route, getStorePaymentRoute.handler);
 router.openapi(retryStorePaymentRoute.route, retryStorePaymentRoute.handler);
 router.openapi(payStoreOrderInCashRoute.route, payStoreOrderInCashRoute.handler);
+router.openapi(reverseRoute.route, reverseRoute.handler);
 router.openapi(validateCartRoute.route, validateCartRoute.handler);
 router.route("/reviews", reviewsRouter);
 

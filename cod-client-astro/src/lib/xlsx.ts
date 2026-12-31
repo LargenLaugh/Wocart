@@ -4,7 +4,8 @@
  * amount can be summed (it is a number) and a date can be sorted (it is a
  * date, in the store's time). The first row stays in view and filters.
  */
-import { STORE_UTC_OFFSET_HOURS } from "../../../cod-shared/time/store-day";
+import { activeTimeZone } from "./store-time";
+import { offsetMinutes } from "../../../cod-shared/time/store-day";
 
 export type Cell = string | number | Date | null;
 
@@ -50,7 +51,7 @@ export function columnName(index: number): string {
 
 function cellXml(value: Cell, at: string, title: boolean): string {
   if (value instanceof Date) {
-    const day = (value.getTime() + STORE_UTC_OFFSET_HOURS * 3_600_000) / DAY_MS + EPOCH_DAYS;
+    const day = (value.getTime() + offsetMinutes(value.getTime(), activeTimeZone()) * 60_000) / DAY_MS + EPOCH_DAYS;
     return Number.isFinite(day) ? `<c r="${at}" s="${STYLE.date}"><v>${day}</v></c>` : "";
   }
   if (typeof value === "number") return Number.isFinite(value) ? `<c r="${at}" s="${Number.isInteger(value) ? STYLE.whole : STYLE.decimals}"><v>${value}</v></c>` : "";

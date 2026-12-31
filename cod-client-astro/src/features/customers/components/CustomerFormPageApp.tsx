@@ -1,3 +1,6 @@
+import { MarketFields } from "@/features/orders/components/MarketFields";
+import { useStoreSummary } from "@/features/settings/useStoreSummary";
+import { normalizePhoneForCountry } from "../../../../../cod-shared/lib/phone";
 import { useEffect, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { canScope, RequireAuth, useIdentity } from "@/features/auth/components/RequireAuth";
@@ -19,6 +22,12 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function CustomerForm({ customerId }: { customerId?: string }) {
   const t = useT("customers");
+  const orderWords = useT("orders");
+  const [savedCountry, setSavedCountry] = useState<string>();
+  const [destination, setDestination] = useState({ postalCode: "", city: "", region: "" });
+  const store = useStoreSummary();
+  const country = savedCountry ?? store?.country ?? "DZ";
+  const international = country !== "DZ";
   const auth = useT("auth");
   const locale = useLocale();
   const identity = useIdentity();
@@ -42,6 +51,10 @@ function CustomerForm({ customerId }: { customerId?: string }) {
       .then(([nextWilayas, customer]) => {
         if (!alive) return;
         setWilayas(nextWilayas);
+        if (customer) {
+          setSavedCountry(customer.countryCode ?? "DZ");
+          setDestination({ postalCode: customer.postalCode ?? "", city: customer.city ?? "", region: customer.region ?? "" });
+        }
         if (customer) setForm({ name: customer.name, phone: customer.phone, phone2: customer.phone2 ?? "", email: customer.email ?? "", wilayaId: customer.wilayaId ? String(customer.wilayaId) : "", communeId: customer.communeId ?? "", address: customer.address ?? "" });
       })
       .catch((cause) => { if (alive) setMessage(customerErrorMessage(cause, t)); })
@@ -64,11 +77,13 @@ function CustomerForm({ customerId }: { customerId?: string }) {
   function validate() {
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = t("form.error_name_required");
-    if (!/^0[5-7]\d{8}$/.test(form.phone.trim())) next.phone = t("form.error_phone_required");
-    if (form.phone2.trim() && !/^0[5-7]\d{8}$/.test(form.phone2.trim())) next.phone2 = t("form.error_phone2_invalid");
+    if (!normalizePhoneForCountry(form.phone, country)) next.phone = country !== "DZ" ? orderWords("form.international_phone") : t("form.error_phone_required");
+    if (form.phone2.trim() && !normalizePhoneForCountry(form.phone2, country)) next.phone2 = country !== "DZ" ? orderWords("form.international_phone") : t("form.error_phone2_invalid");
     if (form.email.trim() && !EMAIL_SHAPE.test(form.email.trim())) next.email = t("form.error_email_invalid");
-    if (!form.wilayaId) next.wilayaId = t("form.error_wilaya_required");
-    if (!form.communeId) next.communeId = t("form.error_commune_required");
+    if (international && (!destination.postalCode.trim() || !destination.city.trim() || !form.address.trim()))
+      next.destination = orderWords("form.international_required");
+    if (!international && !form.wilayaId) next.wilayaId = t("form.error_wilaya_required");
+    if (!international && !form.communeId) next.communeId = t("form.error_commune_required");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -76,7 +91,8 @@ function CustomerForm({ customerId }: { customerId?: string }) {
     if (!validate()) return;
     setBusy(true);
     setMessage(null);
-    const body = { name: form.name.trim(), phone: form.phone.trim(), phone2: form.phone2.trim() || null, wilayaId: Number(form.wilayaId), communeId: form.communeId, address: form.address.trim() };
+    const body = { name: form.name.trim(), phone: normalizePhoneForCountry(form.phone, country)!, phone2: normalizePhoneForCountry(form.phone2, country), address: form.address.trim(),
+      ...(international ? { ...destination, ...(!editing && { countryCode: country }) } : { wilayaId: Number(form.wilayaId), communeId: form.communeId }) };
     try {
       const customer = customerId
         ? await updateCustomer(customerId, { ...body, email: form.email.trim() || null, address: body.address || null })
@@ -97,7 +113,7 @@ function CustomerForm({ customerId }: { customerId?: string }) {
   const phoneInput = (key: "phone" | "phone2", placeholder: string) => (
     <div className="relative">
       <Phone size={15} aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-      <Input value={form[key]} onChange={(event) => update(key, event.currentTarget.value)} placeholder={placeholder} inputMode="tel" dir="ltr" className="ps-9" disabled={busy} />
+      <Input value={form[key]} onChange={(event) => update(key, event.currentTarget.value)} placeholder={country === "DZ" ? placeholder : undefined} inputMode="tel" dir="ltr" className="ps-9" disabled={busy} />
     </div>
   );
   return (
@@ -129,6 +145,7 @@ function CustomerForm({ customerId }: { customerId?: string }) {
       </Card>
       <Card title={t("form.address_section")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {international ? <MarketFields country={country} value={destination} onChange={setDestination} error={errors.destination} /> : <>
           <Field label={t("form.wilaya_label")} error={errors.wilayaId}>
             <Select value={form.wilayaId} onChange={(event) => { update("wilayaId", event.currentTarget.value); update("communeId", ""); }} disabled={busy}>
               <option value="">{t("form.wilaya_placeholder")}</option>
@@ -141,8 +158,9 @@ function CustomerForm({ customerId }: { customerId?: string }) {
               {communes.map((commune) => <option key={commune.id} value={commune.id}>{locale === "ar" ? commune.nameAr : commune.name}</option>)}
             </Select>
           </Field>
-          <Field label={t("form.address_label")} className="sm:col-span-2">
-            <Textarea value={form.address} onChange={(event) => update("address", event.currentTarget.value)} placeholder={t("form.address_placeholder")} disabled={busy} rows={3} />
+          </>}
+          <Field error={!form.address.trim() ? errors.destination : undefined} label={t("form.address_label")} className="sm:col-span-2">
+            <Textarea value={form.address} onChange={(event) => update("address", event.currentTarget.value)} placeholder={international ? undefined : t("form.address_placeholder")} disabled={busy} rows={3} />
           </Field>
         </div>
       </Card>

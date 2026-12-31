@@ -1,3 +1,7 @@
+import type { Locale } from "@/i18n/config";
+import type { StoreLocale } from "../../../cod-shared/i18n/locales";
+import { apart } from "./apart";
+import { activeStoreCurrency } from "./store-currency";
 import { intlLocale } from "./store-time";
 
 const SIGNS: Record<string, string> = { DZD: "DA", HUF: "Ft", PLN: "zł", EUR: "€", DKK: "kr.", USD: "$" };
@@ -8,4 +12,29 @@ export const signOf = (currency: string) => SIGNS[currency] ?? currency;
 export function formatIn(amount: number, currency: string, locale: string, digits = 2): string {
   const cents = digits === 2 && !Number.isInteger(amount) ? 2 : 0;
   return `⁨${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: cents, maximumFractionDigits: digits }).format(amount)} ${signOf(currency)}⁩`;
+}
+
+export function formatMoney(
+  amount: number | null | undefined,
+  locale: Locale | StoreLocale,
+  currency?: string,
+  digits: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {},
+): string {
+  if (amount == null) return "-";
+  const active = activeStoreCurrency();
+  const useActive = currency === undefined;
+  const symbol = useActive ? active.symbol : currency;
+  const hasDigits = digits.minimumFractionDigits !== undefined || digits.maximumFractionDigits !== undefined;
+  const formatOptions = hasDigits
+    ? digits
+    : useActive && active.decimals === 2
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : {};
+  const isPrefix = useActive && active.symbolPosition === "prefix";
+  if (isPrefix) {
+    const abs = new Intl.NumberFormat(intlLocale(locale), formatOptions).format(Math.abs(amount));
+    return amount < 0 ? apart(`-${symbol}${abs}`) : `${symbol}${abs}`;
+  }
+  const number = new Intl.NumberFormat(intlLocale(locale), formatOptions).format(amount);
+  return amount < 0 ? `${apart(number)} ${symbol}` : `${number} ${symbol}`;
 }

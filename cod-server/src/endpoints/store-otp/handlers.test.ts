@@ -70,6 +70,20 @@ describe("POST /store/otp/send", () => {
     expect(body.code).toBe(ERROR_CODES.OTP_NOT_ENABLED);
   });
 
+  it("sends a Polish national number to the provider with its own calling code", async () => {
+    vi.mocked(otpConfigQueries.getOtpConfigRaw).mockResolvedValue({ ...enabledConfig, country: "PL" } as any);
+    const client = dzClient({});
+    const spy = vi.spyOn(dzverifyModule, "createDzverifyClient").mockReturnValue(client as any);
+    const res = await makeApp().request("/store/otp/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "501 234 567" }),
+    });
+    expect(res.status).toBe(200);
+    expect(client.sendOtp).toHaveBeenCalledWith("+48501234567", { language: "ar" });
+    spy.mockRestore();
+  });
+
   it("normalizes the phone to E.164 before calling dzverify", async () => {
     vi.mocked(otpConfigQueries.getOtpConfigRaw).mockResolvedValue(enabledConfig as any);
     const client = dzClient({});

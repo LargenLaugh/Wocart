@@ -33,10 +33,10 @@ export const da: MessageLanguage = {
         ? `⏱️ Ordre #${e.data.order.number} flyttet fra ${e.data.previousAssignee.name} til ${e.data.assignee.name}: ikke håndteret i tide`
         : `👤 Ordre #${e.data.order.number} er tildelt ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 Ordre #${e.data.order.number} er ikke tildelt nogen nu`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ Tilbagekald for ordre #${e.data.order.number} flyttet til ${storeTime("da", e.data.at)}`
-        : `⏰ Ring tilbage til kunden på ordre #${e.data.order.number}: ${storeTime("da", e.data.at)}`,
+        ? `⏰ Tilbagekald for ordre #${e.data.order.number} flyttet til ${storeTime("da", e.data.at, timezone)}`
+        : `⏰ Ring tilbage til kunden på ordre #${e.data.order.number}: ${storeTime("da", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 Intet tilbagekald sat længere for ordre #${e.data.order.number}`,
     "order.callback_due": (e) => `⏰ Tid til at ringe tilbage til kunden på ordre #${e.data.order.number}`,
     "shipment.handed_off": (e) => `🚚 Ordre #${e.data.order.number} overdraget til levering`,

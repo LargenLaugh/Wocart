@@ -60,3 +60,8 @@
 # REVIEW_UPLOAD_SECRET=
 
 # In production all values are set with `wrangler secret put`, never in code.
+
+# Optional checkout location lookup, only after the merchant and buyer opt in.
+# Set one Worker binding. Keep the Google key in a secret. Both require REVIEW_RATE_LIMITER.
+# REVERSE_GEOCODER_URL=https://your-private-nominatim.example/reverse
+# GOOGLE_MAPS_API_KEY=

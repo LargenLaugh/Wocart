@@ -10,7 +10,7 @@ import { collectionProducts, couponCollections, couponCustomerGroups, couponCust
 import type { AppDb } from "../db/client";
 import type { EngineCoupon } from "../coupons/engine";
 import { couponState, normalizeCouponCode } from "../coupons/model";
-import { toLocalAlgerianMobile } from "../lib/phone";
+import { canonicalPhone } from "../lib/phone";
 
 export interface CheckoutCoupon extends EngineCoupon {
   id: string;
@@ -116,7 +116,7 @@ export async function findCheckoutCoupon(db: AppDb, input: { code: string; phone
   if (state === "scheduled") return refuse({ reason: "not_started", startsAt: row.startsAt! });
   if (state !== "live") return refuse({ reason: state });
 
-  const phone = input.phone === null ? null : toLocalAlgerianMobile(input.phone);
+  const phone = input.phone === null ? null : canonicalPhone(input.phone);
   if (row.audience === "selected" && phone === null) return refuse({ reason: "identify_first" });
   const customer = phone ? await db.select({ id: customers.id, phone: customers.phone }).from(customers).where(eq(customers.phone, phone)).get() : undefined;
   if (row.audience === "selected" && !(customer && (await admits(db, row.id, customer.id)))) return refuse({ reason: "not_eligible" });

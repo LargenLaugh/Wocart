@@ -20,6 +20,8 @@ import { loadOrderDetail } from "./detail";
 import { mediaDeliveryOf } from "@/lib/media";
 import { orderDelivery } from "./delivery";
 import { quoteOrderDelivery } from "../../../../cod-shared/queries/delivery-quote";
+import { checkDeliveryPrice } from "@/lib/delivery-price";
+import { normalizePhoneForCountry } from "../../../../cod-shared/lib/phone";
 import { orderCustomerId } from "../../../../cod-shared/queries/customers";
 import { CheckoutRecoveredError, checkoutRecovery, startRecovery } from "../../../../cod-shared/queries/checkout-recovery";
 import { logActivity, ACTIONS } from "@/lib/activity";
@@ -127,6 +129,10 @@ export async function createOrder(c: Context<AppContext>) {
       name: validated.customerName,
       phone: validated.phone,
       email: validated.customerEmail,
+      city: validated.city,
+      countryCode: validated.countryCode,
+      postalCode: validated.postalCode,
+      region: validated.region,
       wilayaId: validated.wilayaId,
       communeId: validated.communeId,
       address: validated.address,
@@ -140,6 +146,9 @@ export async function createOrder(c: Context<AppContext>) {
       customerId,
       customerName: validated.customerName,
       phone: validated.phone,
+      countryCode: validated.countryCode,
+      postalCode: validated.postalCode,
+      region: validated.region,
       wilayaId: validated.wilayaId,
       communeId: validated.communeId ?? null,
       city: validated.city || null,
@@ -242,6 +251,18 @@ export async function updateOrder(c: Context<AppContext>) {
   const validated: validation.UpdateOrderInput =
     bodyData ?? validation.updateOrderSchema.parse(await c.req.json());
 
+  if (validated.phone !== undefined) {
+    const phone = normalizePhoneForCountry(validated.phone, order.countryCode ?? "DZ");
+    if (!phone) throw new ValidationError("Invalid phone number for this market", ERROR_CODES.VALIDATION_FAILED);
+    validated.phone = phone;
+  }
+  if (order.countryCode && order.countryCode !== "DZ") {
+    if (validated.wilayaId != null || validated.communeId != null || validated.deliveryType === "stop_desk"
+      || (validated.city !== undefined && !validated.city?.trim()) || (validated.address !== undefined && !validated.address?.trim())) {
+      throw new ValidationError("Invalid international destination", ERROR_CODES.VALIDATION_FAILED);
+    }
+  }
+
   // Reference-table checks: dispatch re-validates, but an edit should fail
   // with an actionable 400 instead of a per-parcel carrier rejection later.
   await assertOrderAddress(db, { wilayaId: validated.wilayaId, communeId: validated.communeId }, { orderId });
@@ -268,6 +289,8 @@ export async function updateOrder(c: Context<AppContext>) {
     wilayaId: validated.wilayaId,
     communeId: validated.communeId,
     city: validated.city,
+    region: validated.region,
+    postalCode: validated.postalCode,
     address: validated.address,
     deliveryType: validated.deliveryType,
     notes: validated.notes,
@@ -376,6 +399,7 @@ export async function quoteLines(c: Context<AppContext>) {
   const db = getDb(c.env.DB);
   const orderId = c.req.param("id")!;
   const body = (c.req as any).valid("json") as validation.OrderLinesInput;
+  await checkDeliveryPrice(db, body.deliveryFee, "deliveryFee");
   const outcome = await quoteOrderLines(db, orderId, body);
   if (!outcome.ok) throw linesEditRefusal(outcome, orderId);
   return c.json({ success: true, data: outcome.quote }, 200);
@@ -390,6 +414,7 @@ export async function editLines(c: Context<AppContext>) {
   const db = getDb(c.env.DB);
   const orderId = c.req.param("id")!;
   const { seen, ...body } = (c.req as any).valid("json") as validation.EditOrderLinesInput;
+  await checkDeliveryPrice(db, body.deliveryFee, "deliveryFee");
   const outcome = await editOrderLines(db, orderId, body, c.get("author"), seen);
   if (!outcome.ok) throw linesEditRefusal(outcome, orderId);
 

@@ -10,12 +10,16 @@ import { CARRIER_PRICING_MAX_ADD } from "../../../../cod-shared/carriers/profile
 export const createProfileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   isDefault: z.boolean().optional().default(false),
+  flatHomePrice: moneyNumber({ max: 10_000_000 }).nullable().optional(),
+  flatHomeEnabled: z.boolean().optional(),
   notes: z.string().optional().nullable(),
 });
 
 export const updateProfileSchema = z.object({
   name: z.string().min(1, "Name is required").optional(),
   isDefault: z.boolean().optional(),
+  flatHomePrice: moneyNumber({ max: 10_000_000 }).nullable().optional(),
+  flatHomeEnabled: z.boolean().optional(),
   notes: z.string().optional().nullable(),
 });
 

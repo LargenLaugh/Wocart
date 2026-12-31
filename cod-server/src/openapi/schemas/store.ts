@@ -58,6 +58,9 @@ export const StoreSchema = z
       example: "ar",
     }),
     currency: z.string().openapi({ example: "DZD" }),
+    country: z.string().length(2),
+    timezone: z.string(),
+    intlCheckout: z.object({ geolocationEnabled: z.boolean() }).nullable(),
     currencySymbol: z.string().openapi({ example: "دج" }),
     metaTitle: z.string().nullable().openapi({ example: "My Shop — Best Products" }),
     metaDescription: z.string().nullable().openapi({ example: "Find the best products at My Shop." }),
@@ -106,8 +109,8 @@ export const PaymentChoiceSchema = z
   })
   .openapi("PaymentChoice");
 
-export const StoreSummarySchema = StoreSchema.pick({ name: true, domain: true, logo: true, lang: true, currency: true, currencySymbol: true }).openapi("StoreSummary", {
-  description: "The store as the dashboard frame shows it to every signed-in member: its name, storefront domain, logo, primary language, and currency.",
+export const StoreSummarySchema = StoreSchema.pick({ name: true, domain: true, logo: true, lang: true, country: true, timezone: true, currency: true, currencySymbol: true }).openapi("StoreSummary", {
+  description: "The store as the dashboard frame shows it to every signed-in member: its name, storefront domain, logo, primary language, country, time zone and currency.",
 });
 
 export const StorePixelConfigSchema = z
@@ -531,6 +534,9 @@ export const StoreConfigSchema = z
       example: { font: "Tajawal", headerMenu: "main-menu" },
     }),
     currency: z.string().openapi({ example: "DZD" }),
+    country: z.string().length(2),
+    timezone: z.string(),
+    intlCheckout: z.object({ geolocationEnabled: z.boolean() }).nullable(),
     currencySymbol: z.string().openapi({ example: "دج" }),
     metaTitle: z.string().nullable(),
     metaDescription: z.string().nullable(),

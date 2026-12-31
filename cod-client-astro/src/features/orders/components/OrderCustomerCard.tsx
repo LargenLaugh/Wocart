@@ -12,7 +12,7 @@ interface OrderCustomerCardProps {
     OrderDetail,
     "customerName" | "phone" | "wilaya" | "commune" | "address" | "customerEmail" | "deliveryType" | "stationCode"
   > &
-    Partial<Pick<OrderDetail, "wilayaId" | "communeId" | "customerId" | "customerRecord" | "communeRecord">
+    Partial<Pick<OrderDetail, "countryCode" | "region" | "postalCode" | "city" | "wilayaId" | "communeId" | "customerId" | "customerRecord" | "communeRecord">
   >;
   /** Opens a chat with the customer; none when their number is on no WhatsApp. */
   chat?: string | null;
@@ -161,6 +161,12 @@ export function OrderCustomerCard({ order, chat = null, canOpenCustomer = false 
           </p>
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          {order.countryCode && order.countryCode !== "DZ" ? <>
+            <Row label={t("form.country")}>{order.countryCode}</Row>
+            <Row label={t("form.postal_code")}>{order.postalCode}</Row>
+            <Row label={t("form.city")}>{order.city}</Row>
+            {order.region && <Row label={t("form.region")}>{order.region}</Row>}
+          </> : <>
           <Row label={t("form.wilaya_label")} muted={!wilaya}>
             {wilaya ? (
               <>
@@ -175,6 +181,7 @@ export function OrderCustomerCard({ order, chat = null, canOpenCustomer = false 
             {commune ? <bdi>{commune}</bdi> : t("detail.not_given")}
             {commune && order.communeRecord && <CommuneRecord record={order.communeRecord} />}
           </Row>
+          </>}
           {(!desk || address) && (
             <Row label={t("form.address_label")} muted={!address} wide>
               {address ? <bdi>{address}</bdi> : t("detail.not_given")}

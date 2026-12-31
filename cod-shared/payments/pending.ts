@@ -223,7 +223,18 @@ async function placementStatements(db: AppDb, pending: PendingOrder, paid: PaidW
   const plan = JSON.parse(pending.submissionJson) as StoreOrderPlan;
   const { row } = plan;
   const payer = paid?.payer ?? null;
-  const customer = await findOrCreateCustomer(db, { phone: row.phone, name: row.customerName, email: row.customerEmail ?? customerEmailFrom(payer, row.phone) ?? undefined, wilayaId: row.wilayaId!, communeId: row.communeId ?? undefined });
+  const customer = await findOrCreateCustomer(db, {
+    phone: row.phone,
+    name: row.customerName,
+    email: row.customerEmail ?? customerEmailFrom(payer, row.phone) ?? undefined,
+    wilayaId: row.wilayaId ?? null,
+    communeId: row.communeId ?? undefined,
+    countryCode: row.countryCode ?? undefined,
+    postalCode: row.postalCode ?? undefined,
+    city: row.city ?? null,
+    region: row.region ?? undefined,
+    address: row.address ?? undefined,
+  });
   const confirmed = paid !== null && ((await db.select({ on: stores.confirmPaidOrders }).from(stores).limit(1).get())?.on ?? true);
   const revision = crypto.randomUUID();
   const free = row.checkoutKey ? sql`(select ${row.checkoutKey} where not exists (select 1 from ${orders} where ${orders.checkoutKey} = ${row.checkoutKey}))` : null;

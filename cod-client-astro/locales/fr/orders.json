@@ -124,6 +124,12 @@
     "whatsapp": "WhatsApp"
   },
   "form": {
+    "country": "Pays",
+    "postal_code": "Code postal",
+    "city": "Ville",
+    "region": "État / région",
+    "international_required": "Indiquez la ville et le code postal",
+    "international_phone": "Saisissez un numéro valide pour ce pays",
     "title_add": "Nouvelle commande",
     "search_customer": "Rechercher un client",
     "customer_name_label": "Nom du client",

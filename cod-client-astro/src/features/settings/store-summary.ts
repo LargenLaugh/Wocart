@@ -12,6 +12,8 @@ export interface StoreSummary {
   logo: MediaImage | null;
   /** The language its customers are written to in. */
   lang: StoreLocale;
+  country?: string;
+  timezone?: string;
   currency?: StoreCurrency | string;
   currencySymbol?: string;
 }
@@ -20,12 +22,14 @@ const CACHE = "codflow:store-summary";
 let read: Promise<StoreSummary> | null = null;
 const watchers = new Set<(store: StoreSummary) => void>();
 
-function remember({ name, domain, logo, lang, currency, currencySymbol }: StoreSummary): StoreSummary {
+function remember({ name, domain, logo, lang, country, timezone, currency, currencySymbol }: StoreSummary): StoreSummary {
   const summary: StoreSummary = {
     name,
     domain,
     logo,
     lang,
+    ...(country && { country }),
+    ...(timezone && { timezone }),
     ...(currency !== undefined ? { currency } : {}),
     ...(currencySymbol !== undefined ? { currencySymbol } : {}),
   };

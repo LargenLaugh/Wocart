@@ -4,16 +4,39 @@
 // basket-or-product rule, attribution forwarding, the wire body and what each
 // answer means — lives in @wocart/storefront/astro. A refused order is an
 // answer the page words (theme/pages/order-outcome.ts), not a failure.
+import { z } from "zod";
+import { INTERNATIONAL_MARKETS } from "@/theme/market";
 import { defineAction } from "astro:actions";
 import { storefrontPath } from "@wocart/storefront";
 import { continuePayment, continuePaymentInput, lookupOrder, orderLookupInput, placeOrder, placeOrderInput } from "@wocart/storefront/astro";
 import { getStoreClient } from "@/theme/sdk";
 
+const marketInput = placeOrderInput.extend({
+  countryCode: z.enum(INTERNATIONAL_MARKETS).optional(),
+  postalCode: z.string().trim().min(1).max(20).optional(),
+  city: z.string().trim().min(1).max(120).optional(),
+  region: z.string().trim().max(120).optional(),
+  phone: z.string().trim().min(6).max(32),
+  wilayaId: placeOrderInput.shape.wilayaId.optional(),
+  communeId: placeOrderInput.shape.communeId.optional(),
+}).superRefine((data, ctx) => {
+  if (!data.countryCode) {
+    for (const key of ["phone", "wilayaId", "communeId"] as const) {
+      if (!placeOrderInput.shape[key].safeParse(data[key]).success)
+        ctx.addIssue({ code: "custom", path: [key], message: "Invalid field" });
+    }
+    return;
+  }
+  for (const key of ["postalCode", "city", "address"] as const) {
+    if (!data[key]?.trim()) ctx.addIssue({ code: "custom", path: [key], message: "Required" });
+  }
+});
+
 export const server = {
   placeOrder: defineAction({
     accept: "form",
-    input: placeOrderInput,
-    handler: (input, context) => placeOrder(input, context.request, context.locals.store.client, { paymentPage: context.locals.store.href(storefrontPath("payment")) }),
+    input: marketInput,
+    handler: (input, context) => placeOrder(input as Parameters<typeof placeOrder>[0], context.request, context.locals.store.client, { paymentPage: context.locals.store.href(storefrontPath("payment")) }),
   }),
 
   // The payment page's buttons: pay again, or on delivery after all.

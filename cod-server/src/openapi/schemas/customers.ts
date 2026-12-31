@@ -26,7 +26,7 @@ export const CustomerSchema = z
     name: z.string().openapi({ example: "Ahmed Benali" }),
     phone: z.string().openapi({
       example: "0551234567",
-      description: "Algerian mobile number starting with 05, 06, or 07",
+      description: "E.164 phone number or local DZ mobile number",
     }),
     phone2: z.string().nullable().openapi({ description: "Secondary phone number", example: null }),
     email: z.string().nullable().openapi({
@@ -49,6 +49,10 @@ export const CustomerSchema = z
       description: "Commune Arabic name — denormalized display value, derived from communeId",
       example: "بئر مراد رايس",
     }),
+    countryCode: z.string().nullable(),
+    city: z.string().nullable(),
+    postalCode: z.string().nullable(),
+    region: z.string().nullable(),
     address: z.string().nullable(),
     totalOrders: z.number().int().openapi({ example: 5, description: "Every order the customer placed that still exists, in any status — read from the orders" }),
     totalSpent: z.number().openapi({ example: 25000, description: "The goods of their delivered orders, net of units refused at the door, in DZD — read from the orders" }),

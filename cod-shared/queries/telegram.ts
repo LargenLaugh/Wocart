@@ -42,6 +42,7 @@ export interface TelegramView {
 
 /** What the server needs to call Telegram for this store: secrets included. */
 export interface TelegramBotRow {
+  timezone?: string;
   consumerId: string;
   enabled: boolean;
   botToken: string;
@@ -105,7 +106,7 @@ export async function readTelegram(db: AppDb, now: Date): Promise<TelegramView |
 /** The bot behind a Telegram Consumer, secrets included, or null when it has none. */
 export async function readTelegramBot(db: AppDb, consumerId: string): Promise<TelegramBotRow | null> {
   const row = await db
-    .select({ enabled: eventConsumers.enabled, settings: eventConsumers.settings, config: storeTelegramConfig, primary: primaryLanguage })
+    .select({ enabled: eventConsumers.enabled, settings: eventConsumers.settings, config: storeTelegramConfig, primary: primaryLanguage, timezone: sql<string | null>`(select ${stores.timezone} from ${stores} limit 1)` })
     .from(storeTelegramConfig)
     .innerJoin(eventConsumers, eq(eventConsumers.id, storeTelegramConfig.consumerId))
     .where(and(eq(storeTelegramConfig.consumerId, consumerId), isTelegram))
@@ -114,6 +115,7 @@ export async function readTelegramBot(db: AppDb, consumerId: string): Promise<Te
   const { config } = row;
   return {
     consumerId: config.consumerId,
+    timezone: row.timezone ?? undefined,
     enabled: row.enabled,
     botToken: config.botToken,
     botId: config.botId,

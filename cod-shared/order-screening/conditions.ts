@@ -55,7 +55,7 @@ export interface Facts {
   ipKey?: string;
   name: string;
   address?: string;
-  wilayaId: number;
+  wilayaId: number | null;
   productIds: readonly string[];
   pieces: number;
   deliveryType: "home" | "stop_desk";

@@ -36,10 +36,12 @@ afterAll(async () => d1?.dispose());
 
 describe("migration 0105", () => {
   it("keeps every row and value, and reads what was there as cash on delivery", async () => {
+    // applyRemaining also runs 0107. Validate its exact defaults while
+    // comparing every pre-existing field, including the payment columns.
     const added = {
-      orders: { payment_method: "cod", paid_online: 0, refunded_online: 0, payment_test: 0 },
+      orders: { payment_method: "cod", paid_online: 0, refunded_online: 0, payment_test: 0, country_code: null, postal_code: null, region: null },
       abandoned_orders: { payment_method: null },
-      stores: { confirm_paid_orders: 1, cash_on_delivery: 1 },
+      stores: { confirm_paid_orders: 1, cash_on_delivery: 1, country: "DZ", timezone: "Africa/Algiers", intl_checkout_json: null },
       coupons: {},
     };
     for (const table of TABLES) expect(await all(`SELECT * FROM ${table} ORDER BY id`)).toEqual(before[table]!.map((row) => ({ ...row, ...added[table] })));

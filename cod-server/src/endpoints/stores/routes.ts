@@ -60,13 +60,13 @@ const getStoreSummaryRoute = defineRoute({
   path: "/me/summary",
   auth: "api-key",
   tags: ["Store Settings"],
-  summary: "Get the store's name and logo",
+  summary: "Get the store's identity and market settings",
   description:
-    "The store's name, storefront domain, logo and primary language, for anyone signed in, whatever their permissions: what the dashboard frame shows every member.",
+    "Every signed-in member can read the store's name, domain, logo, language, country, time zone and currency.",
   operationId: "getStoreSummary",
   responses: {
     200: {
-      description: "The store's name, domain, logo and language",
+      description: "The store's identity and market settings",
       content: jsonContent(SuccessResponseSchema(StoreSummarySchema)),
     },
   },

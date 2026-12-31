@@ -66,29 +66,30 @@ const parcelsOf = (rows: EndedRow[]): EndedParcels => ({
   returned: rows.reduce((sum, row) => sum + row.returned, 0),
 });
 
-const endedIn = (day: SQLiteColumn, from: string, to: string) => sql`${shipments.handoffState} = 'accepted' and ${day} >= ${storeDayStart(from)} and ${day} < ${storeDayStart(nextStoreDay(to))}`;
+const endedIn = (day: SQLiteColumn, from: string, to: string, zone: string) => sql`${shipments.handoffState} = 'accepted' and ${day} >= ${storeDayStart(from, zone)} and ${day} < ${storeDayStart(nextStoreDay(to), zone)}`;
 
 /** A parcel ends once: delivered, or brought back (the table's own check). */
-const endedParcels = (leg: "delivered" | "returned", from: string, to: string) => {
+const endedParcels = (leg: "delivered" | "returned", from: string, to: string, zone: string) => {
   const day = leg === "delivered" ? shipments.deliveredAt : shipments.returnedAt;
   const [arrived, cash] = leg === "delivered" ? [sql`1`, sql`${shipments.codAmount} + ${onlineMoneySql}`] : [sql`0`, sql`0`];
-  return sql`select ${day} as at, ${arrived} as arrived, ${cash} as cash, ${deliveryCostSql(leg)} as cost from ${shipments} join ${orders} on ${orders.id} = ${shipments.orderId} where ${endedIn(day, from, to)}`;
+  return sql`select ${day} as at, ${arrived} as arrived, ${cash} as cash, ${deliveryCostSql(leg)} as cost from ${shipments} join ${orders} on ${orders.id} = ${shipments.orderId} where ${endedIn(day, from, to, zone)}`;
 };
 
 export async function storeMoney(db: AppDb, window: ActivityWindow, now: Date = new Date()): Promise<StoreMoney> {
-  const to = storeDayOf(now.toISOString());
+  const storeRow = await db.select({ currency: stores.currency, timezone: stores.timezone }).from(stores).limit(1).get();
+  const zone = storeRow?.timezone ?? "Africa/Algiers";
+  const to = storeDayOf(now.toISOString(), zone);
   const from = addDays(to, 1 - window);
   const before = addDays(from, -window);
-  const [storeRow, ended, [goods], spend, own] = await Promise.all([
-    db.select({ currency: stores.currency }).from(stores).limit(1).get(),
+  const [ended, [goods], spend, own] = await Promise.all([
     db.all<EndedRow>(sql`
-      with ended as (${endedParcels("delivered", before, to)} union all ${endedParcels("returned", before, to)})
-      select ${storeDateOf("at")} as date, total(cash) as collected, sum(arrived) as delivered, sum(1 - arrived) as returned, total(cost) as delivery_cost, sum(cost is null) as unpriced
+      with ended as (${endedParcels("delivered", before, to, zone)} union all ${endedParcels("returned", before, to, zone)})
+      select ${storeDateOf("at", zone, before, to)} as date, total(cash) as collected, sum(arrived) as delivered, sum(1 - arrived) as returned, total(cost) as delivery_cost, sum(cost is null) as unpriced
       from ended group by date order by date`),
     db.all<{ cost: number; unknown: number }>(sql`
       select total(line.unit_cost * (line.quantity - line.returned_quantity)) as cost, total(case when line.unit_cost is null then line.quantity - line.returned_quantity end) as unknown
       from ${shipments} join order_products line on line.order_id = ${shipments.orderId}
-      where ${endedIn(shipments.deliveredAt, from, to)}`),
+      where ${endedIn(shipments.deliveredAt, from, to, zone)}`),
     adSpendIn(db, { from, to }),
     costsSummary(db, from, to),
   ]);

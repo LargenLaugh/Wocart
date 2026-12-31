@@ -120,6 +120,12 @@
     "whatsapp": "WhatsApp"
   },
   "form": {
+    "country": "国家",
+    "postal_code": "邮编",
+    "city": "城市",
+    "region": "州 / 省",
+    "international_required": "请填写城市和邮编",
+    "international_phone": "请输入该国家的有效电话号码",
     "title_add": "新建订单",
     "search_customer": "搜索客户",
     "customer_name_label": "客户姓名",

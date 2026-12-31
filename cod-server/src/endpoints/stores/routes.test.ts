@@ -57,7 +57,7 @@ function storeRow(overrides: Record<string, any> = {}) {
     logoKey: null,
     ogImageKey: null,
     clarityJson: null,
-    posthogJson: null, confirmPaidOrders: true, cashOnDelivery: true,
+    posthogJson: null, confirmPaidOrders: true, cashOnDelivery: true, country: "DZ", timezone: "Africa/Algiers", intlCheckout: null,
     ...overrides,
   };
 }
@@ -130,6 +130,19 @@ describe("Stores routes (OpenAPIHono)", () => {
       expect(res.status).toBe(200);
       const body: any = await res.json();
       expect(body.data.name).toBe("Updated Shop");
+    });
+
+    it("saves destination and opt-in, defaulting the time zone and currency symbol independently", async () => {
+      const fields = { country: "PL", currency: "PLN", intlCheckout: { geolocationEnabled: true } };
+      const saved = { ...fields, timezone: "Europe/Warsaw", currencySymbol: "zł" };
+      vi.mocked(queries.getStore).mockResolvedValue(storeRow());
+      vi.mocked(queries.updateStore).mockResolvedValue(storeRow(saved));
+      const res = await app.request("/api/stores/me", {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields),
+      });
+      expect(res.status).toBe(200);
+      expect(queries.updateStore).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining(saved), null);
+      expect(await res.json()).toMatchObject({ data: saved });
     });
 
     it("passes cartEnabled through the route's own validation into the query layer", async () => {

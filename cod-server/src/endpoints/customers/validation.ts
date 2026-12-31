@@ -1,3 +1,4 @@
+import { checkMarketAddress, contactPhone, marketAddress } from "@/lib/market-address";
 /**
  * Customers Validation Schemas
  * 
@@ -13,24 +14,26 @@ import { RISKY_RETURNED_PARCELS, RISKY_RETURNED_RATE } from "../../../../cod-sha
 
 export const createCustomerSchema = z.object({
   name: z.string().min(1, "Name is required").describe("The full name of the customer"),
-  phone: z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").describe("Primary Algerian phone number (e.g., 0555123456)"),
+  ...marketAddress,
+  phone: contactPhone,
   phone2: z.preprocess(
     (v) => (v === "" || v == null ? undefined : v),
-    z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").optional()
-  ).describe("Secondary Algerian phone number (optional)"),
+    contactPhone.optional()
+  ).describe("Secondary phone number (optional)"),
   email: newEmailField().describe("Email address (optional); stored lower-cased"),
-  wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID).describe(`The numeric ID of the Algerian wilaya (1–${LAST_WILAYA_ID})`),
-  communeId: z.string().min(1, "Commune is required").describe("The commune's text ID in \"c-XX-YYY\" format (e.g. \"c-16-001\")"),
   address: z.string().optional().describe("Full residential or business address (optional)"),
-});
+}).superRefine(checkMarketAddress);
 
 export const updateCustomerSchema = z.object({
+  postalCode: marketAddress.postalCode,
+  city: z.string().trim().min(1).max(120).optional(),
+  region: marketAddress.region,
   name: z.string().min(1, "Name is required").optional().describe("Updated full name of the customer"),
-  phone: z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").optional().describe("Updated primary Algerian phone number"),
+  phone: contactPhone.optional().describe("Updated primary phone number"),
   phone2: z.preprocess(
     (v) => (v === "" ? null : v),
-    z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").nullable().optional()
-  ).describe("Updated secondary Algerian phone number (can be null)"),
+    contactPhone.nullable().optional()
+  ).describe("Updated secondary phone number (can be null)"),
   email: editedEmailField().describe("Updated email address (null or empty clears it)"),
   wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID).optional().describe(`Updated numeric ID of the wilaya (1–${LAST_WILAYA_ID})`),
   communeId: z.string().min(1, "Commune is required").nullable().optional().describe("Updated ID of the commune (can be null to clear)"),

@@ -1,6 +1,9 @@
 {
   "page_title": "Paramètres",
   "store": {
+    "country": "Pays de la boutique",
+    "timezone": "Fuseau horaire",
+    "geolocation": "Permettre la saisie de l’adresse par géolocalisation",
     "title": "Paramètres",
     "general_title": "Général",
     "general_subtitle": "Le nom, le logo et la devise de votre boutique, partout où ils apparaissent.",
@@ -72,6 +75,9 @@
     "languages_subtitle": "Les langues dans lesquelles votre boutique est proposée. Ajoutez une langue, traduisez, puis publiez-la."
   },
   "shipping": {
+    "flat_rate": "Tarif fixe à domicile",
+    "flat_enabled": "Activer la livraison à domicile",
+    "flat_invalid": "Saisissez un tarif valide dans la devise de la boutique",
     "title": "Tarifs de livraison",
     "subtitle": "Définissez les frais de livraison par wilaya pour la livraison à domicile et le retrait en point relais (Stop Desk)",
     "no_profile": "Aucun profil d'expédition configuré",

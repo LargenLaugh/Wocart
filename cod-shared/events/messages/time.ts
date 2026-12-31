@@ -1,7 +1,7 @@
 /** An instant as Algeria's clock shows it, with its day, in a language's numbers. */
-export function storeTime(numbers: string, at: string): string {
+export function storeTime(numbers: string, at: string, timezone = "Africa/Algiers"): string {
   return new Intl.DateTimeFormat(numbers, {
-    timeZone: "Africa/Algiers",
+    timeZone: timezone,
     weekday: "short",
     day: "numeric",
     month: "short",

@@ -7,6 +7,7 @@
  * a product's form as its product, never the drawer's basket.
  */
 
+import { bindLocation } from "./location";
 import { bindCheckoutForm } from "@wocart/storefront";
 import { onEachPage } from "@wocart/theme/lifecycle";
 import { cartSubtotal, getCart, subscribe } from "./cart";
@@ -14,9 +15,11 @@ import { cartSubtotal, getCart, subscribe } from "./cart";
 const basket = { getLines: () => getCart(), getSubtotal: () => cartSubtotal(), subscribe };
 
 export function bindCheckoutForms(root: ParentNode = document): () => void {
-  const unbinds = Array.from(root.querySelectorAll<HTMLFormElement>("form[data-checkout]"), (form) =>
-    bindCheckoutForm(form, form.dataset.checkout === "basket" ? { basket } : {}),
-  );
+  const unbinds = Array.from(root.querySelectorAll<HTMLFormElement>("form[data-checkout]"), (form) => {
+    const unbind = bindCheckoutForm(form, form.dataset.checkout === "basket" ? { basket } : {});
+    const stopLocation = bindLocation(form);
+    return () => { stopLocation(); unbind(); };
+  });
   return () => unbinds.forEach((unbind) => unbind());
 }
 

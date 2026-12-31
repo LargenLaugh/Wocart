@@ -46,6 +46,19 @@ function storeRow(overrides: Record<string, any> = {}) {
     // The widget config sits after it, again last in schema order. NULL is
     // "no widget", which is what every store reads until it configures one.
     whatsappWidgetJson: null,
+    reviewMaxPhotos: 3,
+    reviewVoiceMaxSeconds: null,
+    reviewAutoPublish: "text_only",
+    shippingLabelJson: null,
+    logoKey: null,
+    ogImageKey: null,
+    clarityJson: null,
+    posthogJson: null,
+    confirmPaidOrders: true,
+    cashOnDelivery: true,
+    country: "DZ",
+    timezone: "Africa/Algiers",
+    intlCheckout: null,
     ...overrides,
   };
 }
@@ -66,6 +79,7 @@ describe("getStore", () => {
     expect(result?.id).toBe("store_1");
     expect(result?.name).toBe("My Shop");
     expect(result?.lang).toBe("ar");
+    expect(result).toMatchObject({ country: "DZ", timezone: "Africa/Algiers", intlCheckout: null });
   });
 });
 

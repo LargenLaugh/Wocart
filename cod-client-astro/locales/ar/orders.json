@@ -130,6 +130,12 @@
     "whatsapp": "واتساب"
   },
   "form": {
+    "country": "البلد",
+    "postal_code": "الرمز البريدي",
+    "city": "المدينة",
+    "region": "الولاية / المنطقة",
+    "international_required": "أدخل المدينة والرمز البريدي",
+    "international_phone": "أدخل رقم هاتف صالحًا لهذا البلد",
     "title_add": "طلب جديد",
     "search_customer": "البحث عن عميل",
     "customer_name_label": "اسم العميل",

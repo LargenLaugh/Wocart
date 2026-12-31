@@ -92,3 +92,20 @@ export const revalidateRoute = revalidateEndpoint({ publicKey: () => WOCART_PREV
 
 /** The platform deployed this store on Wocart Cloud's Free plan: its pages carry the "Built by Wocart" link. */
 export const builtByWocart = (): boolean => WOCART_BUILT_BY === "1";
+
+export async function reverseAddress(point: { lat: number; lng: number; locale?: string }, headers?: Record<string, string>) {
+  const response = await fetch(new URL("/store/geo/reverse", storeServerUrl()), {
+    method: "POST",
+    redirect: "error",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Store-API-Key": STORE_API_KEY as string,
+      "X-Forwarded-For": headers?.["X-Forwarded-For"] ?? "",
+    },
+    body: JSON.stringify(point),
+    signal: AbortSignal.timeout(6500),
+  });
+  if (!response.ok) return { success: false as const, error: "Address unavailable" };
+  const { data } = await response.json() as { data: unknown };
+  return { success: true as const, data };
+}

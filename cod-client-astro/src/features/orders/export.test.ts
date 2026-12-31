@@ -72,3 +72,16 @@ describe("the orders' file", () => {
     expect(orders!.cells[1]!.slice(5, 7)).toEqual(["الجزائر", "الجزائر الوسطى"]);
   });
 });
+
+it("keeps the international phone and leading zero in a mixed order export", () => {
+  const international = order({
+    countryCode: "PL", city: "Warszawa", postalCode: "00-001", region: "Mazowieckie",
+    phone: "+48501234567", wilayaId: null, communeId: null, wilaya: null, commune: null,
+    deliveryFee: 4.75,
+  });
+  const [sheet] = orderSheets([order(), international], EN);
+  expect(read(sheet!, 2)).toMatchObject({
+    Country: "PL", City: "Warszawa", "Postal code": "00-001", "State / region": "Mazowieckie",
+    Phone: "+48501234567", "Delivery fee": 4.75,
+  });
+});

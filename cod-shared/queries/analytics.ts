@@ -1,3 +1,4 @@
+import { storeZone } from "../time/zone";
 /**
  * Analytics Queries
  *
@@ -11,7 +12,7 @@ import { orders, shipments } from "../db/schema";
 import type { OrderStage } from "../orders/stage";
 import { inCallList } from "../orders/calls";
 import { orderNeedsAttentionSql, orderStageSql } from "../orders/stage-sql";
-import { STORE_UTC_OFFSET_HOURS } from "../time/store-day";
+import { addDays, storeDayOf, storeDayStart, sqlOffset } from "../time/store-day";
 
 export interface OrderStageStats {
   /** Orders per stage — archived ones too, unless left out; only stages with at least one order. */
@@ -132,23 +133,20 @@ export interface OrderActivity {
   previous: { orders: number; orderValue: number };
 }
 
-function storeDay(instant: Date, shiftDays = 0): string {
-  const shifted = new Date(instant.getTime() + STORE_UTC_OFFSET_HOURS * 3_600_000 + shiftDays * 86_400_000);
-  return shifted.toISOString().slice(0, 10);
-}
-
 /**
  * Orders placed per store day over the last `window` days (today included),
  * when in the week they came, and the totals of the window before it. Cancelled orders are left out: they
  * are worth nothing to the store.
  */
 export async function getOrderActivity(db: AppDb, window: ActivityWindow, now: Date = new Date()): Promise<OrderActivity> {
-  const to = storeDay(now);
-  const from = storeDay(now, -(window - 1));
-  const previousFrom = storeDay(now, -(2 * window - 1));
-  const since = new Date(Date.parse(`${previousFrom}T00:00:00.000Z`) - STORE_UTC_OFFSET_HOURS * 3_600_000).toISOString();
-  const day = sql<string>`date(${orders.createdAt}, ${`+${STORE_UTC_OFFSET_HOURS} hours`})`;
-  const span = sql<number>`cast(strftime('%H', ${orders.createdAt}, ${`+${STORE_UTC_OFFSET_HOURS} hours`}) as integer) / ${sql.raw(String(ACTIVITY_SPAN_HOURS))}`;
+  const zone = await storeZone(db);
+  const to = storeDayOf(now.toISOString(), zone);
+  const from = addDays(to, 1 - window);
+  const previousFrom = addDays(to, 1 - 2 * window);
+  const since = storeDayStart(previousFrom, zone);
+  const offset = sqlOffset("orders.created_at", zone, previousFrom, to);
+  const day = sql<string>`date(${orders.createdAt}, ${offset})`;
+  const span = sql<number>`cast(strftime('%H', ${orders.createdAt}, ${offset}) as integer) / ${sql.raw(String(ACTIVITY_SPAN_HOURS))}`;
   const rows = await db
     .select({ day, span, orders: count(), orderValue: sql<number>`coalesce(sum(${orders.price} + ${orders.deliveryFee}), 0)` })
     .from(orders)

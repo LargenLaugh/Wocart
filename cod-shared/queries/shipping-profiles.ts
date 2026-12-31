@@ -20,7 +20,12 @@ import {
 } from "../db/schema";
 import type { AppDb } from "../db/client";
 
-export interface CreateProfileData {
+interface FlatRate {
+  flatHomePrice?: number | null;
+  flatHomeEnabled?: boolean;
+}
+
+export interface CreateProfileData extends FlatRate {
   name: string;
   isDefault?: boolean;
   notes?: string | null;
@@ -46,7 +51,7 @@ export interface ShippingRule {
   createdAt: string;
 }
 
-export interface ShippingProfile {
+export interface ShippingProfile extends FlatRate {
   id: string;
   name: string;
   isDefault: boolean;
@@ -104,6 +109,8 @@ export async function getAllProfiles(db: AppDb): Promise<ShippingProfile[]> {
         id: p.id,
         name: p.name,
         isDefault: Boolean(p.isDefault),
+        flatHomeEnabled: p.flatHomeEnabled,
+        flatHomePrice: p.flatHomePrice,
         notes: p.notes,
         ruleCount: rules.length,
         productCount: productRows.length,
@@ -156,6 +163,8 @@ export async function getProfileById(
     id: profile.id,
     name: profile.name,
     isDefault: Boolean(profile.isDefault),
+    flatHomeEnabled: profile.flatHomeEnabled,
+    flatHomePrice: profile.flatHomePrice,
     notes: profile.notes,
     productCount: productRows.length,
     createdAt: profile.createdAt,
@@ -233,6 +242,8 @@ export async function createProfile(
       id,
       name: data.name,
       isDefault: data.isDefault ?? false,
+      flatHomeEnabled: data.flatHomeEnabled ?? true,
+      flatHomePrice: data.flatHomePrice ?? null,
       notes: data.notes ?? null,
       createdAt: ts,
       updatedAt: ts,
@@ -243,6 +254,8 @@ export async function createProfile(
     id,
     name: data.name,
     isDefault: data.isDefault ?? false,
+    flatHomeEnabled: data.flatHomeEnabled ?? true,
+    flatHomePrice: data.flatHomePrice ?? null,
     notes: data.notes ?? null,
     productCount: 0,
     rules: [],

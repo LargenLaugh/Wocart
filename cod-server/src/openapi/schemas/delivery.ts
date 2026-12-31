@@ -159,6 +159,8 @@ export const ShippingProfileWithRulesSchema = z
   .object({
     id: z.string().openapi({ example: "profile_123" }),
     name: z.string().openapi({ example: "Standard Rates" }),
+    flatHomePrice: z.number().nullable(),
+    flatHomeEnabled: z.boolean(),
     isDefault: z.boolean().openapi({
       description:
         "Exactly one profile is always the default; its rates auto-apply on order creation",

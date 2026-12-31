@@ -27,7 +27,8 @@ const on = vi.hoisted(() => ({ keys: null as ReadonlySet<string> | null }));
 vi.mock("../active", () => ({ useActiveExtensions: () => on.keys }));
 
 import { ApiError, useExtension, type ExtensionRuntime } from "./index";
-import { ExtensionRoot } from "./runtime";
+import { extensionApi, ExtensionRoot } from "./runtime";
+import { storeSummaryChanged } from "@/features/settings/store-summary";
 import { useConfirmDialog } from "./ui";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -216,5 +217,38 @@ describe("the screen's API", () => {
     await open(member("admin", []));
     await expect(seen!.api(path)).rejects.toThrow(`"${path}" must be /api/ext/sales-reports or under it`);
     expect(seam.apiFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("Studio preview prices", () => {
+  it("shows the store currency for the current product and the picker without changing the source", async () => {
+    const lamp = { handle: "lamp", title: "Lamp", price: 3600, visible: true };
+    const empty = { handle: "other", title: "Other", price: null };
+    const data = { items: [lamp, empty], next: null };
+    const api = extensionApi("design", "zh-CN");
+    const summary = { name: "Store", domain: null, logo: null, lang: "en" as const };
+    storeSummaryChanged({ ...summary, currency: "HUF", currencySymbol: "Ft" });
+    for (const query of ["kind=product&handles=lamp", "q=lamp&kind=product&offset=20"]) {
+      seam.apiFetch.mockResolvedValueOnce({ success: true, data });
+      const res = await api<{ data: typeof data }>("/api/ext/design/catalog?" + query);
+      const [item, other] = res.data.items;
+      expect(item).toMatchObject({ handle: "lamp", visible: true, price: null });
+      expect(other).toBe(empty);
+      await act(async () => root.render(<p>{item!.title}</p>));
+      expect(host.querySelector("bdi")?.textContent).toBe("3,600 Ft");
+      expect(host.textContent).toContain("Lamp");
+      expect(lamp).toMatchObject({ price: 3600, title: "Lamp" });
+    }
+    act(() => storeSummaryChanged({ ...summary, currency: "EUR", currencySymbol: "€" }));
+    expect(host.querySelector("bdi")?.textContent).toBe("€3,600.00");
+  });
+
+  it("leaves other resources, extensions and writes alone", async () => {
+    const response = { data: { items: [{ title: "Lamp", price: 19.95 }] } };
+    seam.apiFetch.mockResolvedValue(response);
+    const api = extensionApi("design", "en");
+    await expect(api("/api/ext/design/catalog?kind=collection")).resolves.toBe(response);
+    await expect(api("/api/ext/design/catalog?kind=product", { method: "POST" })).resolves.toBe(response);
+    await expect(extensionApi("shop")("/api/ext/shop/catalog?kind=product")).resolves.toBe(response);
   });
 });

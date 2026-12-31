@@ -284,17 +284,17 @@ const EVENTS: Record<PerOrderCharge, { table: string; at: string; order: string;
 };
 
 /** How many orders an event touched each store day of a period, for the whole store or the orders holding one product. */
-function countStatement(db: AppDb, charge: PerOrderCharge, productId: string | null, from: string, to: string) {
+function countStatement(db: AppDb, charge: PerOrderCharge, productId: string | null, from: string, to: string, zone?: string) {
   const event = EVENTS[charge];
   const at = sql.raw(event.at);
-  const day = storeDateOf(event.at);
+  const day = storeDateOf(event.at, zone ?? "Africa/Algiers", from, to);
   return db
     .select({ day: sql<string>`${day}`, orders: sql<number>`count(*)` })
     .from(sql.raw(event.table))
     .where(
       and(
-        sql`${at} >= ${storeDayStart(from)}`,
-        sql`${at} < ${storeDayStart(addDays(to, 1))}`,
+        sql`${at} >= ${storeDayStart(from, zone)}`,
+        sql`${at} < ${storeDayStart(addDays(to, 1), zone)}`,
         event.only ? sql.raw(event.only) : undefined,
         productId === null
           ? undefined
@@ -319,7 +319,7 @@ const versionOf = (row: CostRow): CostVersion => ({
 /** What valuing store days `from` to `to` takes: the versions that touch them, the rates, and how many orders each per-order cost met. One trip to the database for the rates and every count. */
 async function costsTouching(db: AppDb, from: string, to: string): Promise<{ versions: CostVersion[]; rates: ExchangeRate[]; counts: Map<string, DailyCounts>; baseCurrency: Currency }> {
   const [storeRow, rows] = await Promise.all([
-    db.select({ currency: stores.currency }).from(stores).limit(1).get(),
+    db.select({ currency: stores.currency, zone: stores.timezone }).from(stores).limit(1).get(),
     db
       .select()
       .from(costs)
@@ -336,7 +336,7 @@ async function costsTouching(db: AppDb, from: string, to: string): Promise<{ ver
   const foreign = versions.some((version) => version.currency !== baseCurrency);
   const statements: BatchStatement[] = [
     ...(foreign ? [db.select({ currency: exchangeRates.currency, centimesPerUnit: exchangeRates.centimesPerUnit, validFrom: exchangeRates.validFrom }).from(exchangeRates)] : []),
-    ...[...pairs.values()].map(({ charge, productId }) => countStatement(db, charge, productId, from, to)),
+    ...[...pairs.values()].map(({ charge, productId }) => countStatement(db, charge, productId, from, to, storeRow?.zone)),
   ];
   const results = statements.length > 0 ? ((await db.batch(statements as [BatchStatement, ...BatchStatement[]])) as unknown[]) : [];
   const rates = (foreign ? results.shift() : []) as ExchangeRate[];

@@ -3,7 +3,9 @@ import {
   canScope,
   useIdentity,
 } from "@/features/auth/components/RequireAuth";
-import { Alert, FormPage } from "@/components/ui";
+import { useStoreSummary } from "@/features/settings/useStoreSummary";
+import { currencyDecimals, hasAtMostDecimals } from "../../../../../cod-shared/i18n/currency";
+import { Alert, FormPage, Card, Field, Input } from "@/components/ui";
 import { useT } from "@/i18n/react";
 import { SCOPES } from "../../../../../cod-shared/rbac/scopes";
 import {
@@ -29,6 +31,11 @@ export function ShippingProfileForm({ profileId }: { profileId?: string }) {
   const delivery = useT("delivery");
   const auth = useT("auth");
   const identity = useIdentity();
+  const store = useStoreSummary();
+  const international = Boolean(store?.country && store.country !== "DZ");
+  const decimals = currencyDecimals(store?.currency);
+  const [price, setPrice] = useState("");
+  const [enabled, setFlatEnabled] = useState(true);
   const editing = Boolean(profileId);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
@@ -73,6 +80,8 @@ export function ShippingProfileForm({ profileId }: { profileId?: string }) {
       setWilayas(nextWilayas);
       if (profile) {
         setName(profile.name);
+        setPrice(profile.flatHomePrice == null ? "" : String(profile.flatHomePrice));
+        setFlatEnabled(profile.flatHomeEnabled ?? true);
         setNotes(profile.notes ?? "");
         setIsDefault(profile.isDefault);
         setRates(buildRateMap(profile.rules));
@@ -135,6 +144,12 @@ export function ShippingProfileForm({ profileId }: { profileId?: string }) {
       setErrors({ name: t("shipping.profile_name_label") });
       return;
     }
+    const amount = price.trim() === "" ? null : Number(price);
+    if (international && ((enabled && amount === null) || (amount !== null &&
+      (!Number.isFinite(amount) || amount < 0 || amount > 10_000_000 || !hasAtMostDecimals(amount, decimals))))) {
+      setMessage(t("shipping.flat_invalid"));
+      return;
+    }
     const rules = Object.entries(rates)
       .map(([wilayaId, rate]) => ({
         wilayaId: Number(wilayaId),
@@ -151,12 +166,13 @@ export function ShippingProfileForm({ profileId }: { profileId?: string }) {
       const body = {
         name: name.trim(),
         isDefault,
+        ...(international && { flatHomeEnabled: enabled, flatHomePrice: amount }),
         notes: notes.trim() || null,
       };
       const profile = profileId
         ? (await updateShippingProfile(profileId, body)).data
         : (await createShippingProfile(body)).data;
-      await setShippingRules(profile.id, rules);
+      if (!international) await setShippingRules(profile.id, rules);
       notify.flashSuccess(
         profileId ? t("shipping.success_saved") : t("shipping.success_created"),
       );
@@ -224,7 +240,19 @@ export function ShippingProfileForm({ profileId }: { profileId?: string }) {
         />
       }
     >
-      <ShippingProfileWilayaRatesCard
+      {international ? (
+        <Card title={t("shipping.flat_rate")}>
+          <div className="space-y-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={enabled} onChange={event => setFlatEnabled(event.currentTarget.checked)} />
+              {t("shipping.flat_enabled")}
+            </label>
+            <Field label={t("shipping.flat_rate") + " (" + store?.currency + ")"}>
+              <Input type="number" min={0} step={decimals ? 0.01 : 1} disabled={!enabled} value={price} onChange={event => setPrice(event.currentTarget.value)} />
+            </Field>
+          </div>
+        </Card>
+      ) : <ShippingProfileWilayaRatesCard
         rates={rates}
         wilayas={filteredWilayas}
         savedWilayaIds={savedWilayaIds}
@@ -241,7 +269,7 @@ export function ShippingProfileForm({ profileId }: { profileId?: string }) {
         onSetEnabled={setEnabled}
         onOpenCommuneDrawer={setCommuneDrawer}
         editing={editing}
-      />
+      />}
     </FormPage>
 
       {communeDrawer && profileId && (

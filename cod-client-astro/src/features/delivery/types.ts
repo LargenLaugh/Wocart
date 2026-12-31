@@ -252,6 +252,8 @@ export interface ShippingRule {
  * driver_compensations and is no longer linked to profiles.
  */
 export interface ShippingProfile {
+  flatHomeEnabled?: boolean;
+  flatHomePrice?: number | null;
   id: string;
   name: string;
   isDefault: boolean;

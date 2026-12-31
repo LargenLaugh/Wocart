@@ -1,3 +1,5 @@
+import { defaultCurrencySymbol } from "../../../../cod-shared/i18n/currency";
+import { MARKET_ZONES } from "../../../../cod-shared/i18n/markets";
 import { Context } from "hono";
 import type { AppContext } from "@/types";
 import { getDb } from "@/db";
@@ -38,6 +40,8 @@ export async function getStoreSummary(c: Context<AppContext>) {
         domain: store.domain,
         logo: imageOf(store.logoKey, mediaDeliveryOf(c.env)),
         lang: store.lang,
+        country: store.country,
+        timezone: store.timezone,
         currency: store.currency,
         currencySymbol: store.currencySymbol,
       },
@@ -54,6 +58,10 @@ export async function getStoreSummary(c: Context<AppContext>) {
  */
 export async function saveStoreSettings(env: AppContext["Bindings"], db: ReturnType<typeof getDb>, store: NonNullable<Awaited<ReturnType<typeof queries.getStore>>>, input: z.infer<typeof updateStoreSchema>) {
   const { languages, ...columns } = input;
+  if (columns.currency && columns.currency !== store.currency) {
+    columns.currencySymbol ??= defaultCurrencySymbol(columns.currency, columns.lang ?? store.lang);
+  }
+  if (columns.country && columns.country !== store.country) columns.timezone ??= MARKET_ZONES[columns.country];
   const current = await queries.listStoreLocales(db, store.id);
   const plan = planStoreLanguages(
     { lang: columns.lang, languages },

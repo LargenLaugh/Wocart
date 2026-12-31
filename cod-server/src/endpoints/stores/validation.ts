@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STORE_COUNTRIES, isStoreTimezone } from "../../../../cod-shared/i18n/markets";
 import { STORE_CURRENCIES } from "../../../../cod-shared/i18n/currency";
 import { STORE_LOCALES } from "../../../../cod-shared/i18n/locales";
 import { moneyNumber } from "@/lib/money-schema";
@@ -43,6 +44,9 @@ export const updateStoreSchema = z.object({
   lang: storeLocale.optional(),
   /** Replaces the store's languages; must publish the primary. */
   languages: storeLanguages.optional(),
+  country: z.enum(STORE_COUNTRIES).optional(),
+  timezone: z.string().trim().min(1).max(64).refine(isStoreTimezone).optional(),
+  intlCheckout: z.object({ geolocationEnabled: z.boolean() }).optional(),
   currency: z.enum(STORE_CURRENCIES).optional(),
   currencySymbol: z.string().min(1).max(10).optional(),
   metaTitle: z.string().max(200).nullable().optional(),

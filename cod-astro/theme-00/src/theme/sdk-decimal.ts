@@ -31,6 +31,9 @@ const ProductDetailDecimalSchema = ProductSchema.extend({
 });
 
 const StoreConfigDecimalSchema = StoreConfigSchema.extend({
+  country: z.string().length(2).optional(),
+  timezone: z.string().optional(),
+  intlCheckout: z.object({ geolocationEnabled: z.boolean() }).nullish(),
   freeShippingThreshold: z.number().nullable(),
 });
 

@@ -65,6 +65,18 @@ const quote = (body: unknown) => call("POST", "/lines/quote", body);
 const twoRobesAndASac = { lines: [{ id: "l1", quantity: 2 }, { productId: "sac", quantity: 1 }] };
 
 describe("PUT /orders/{id}/lines", () => {
+  it("accepts fractional delivery in PLN for both the quote and the saved order", async () => {
+    await d1.db.insert(schema.stores).values({ id: "pl", name: "Shop", country: "PL", currency: "PLN", createdAt: T, updatedAt: T });
+    try {
+      const body = { lines: [{ id: "l1", quantity: 1 }], deliveryFee: 4.75 };
+      expect((await quote(body)).status).toBe(200);
+      expect((await edit(body)).status).toBe(200);
+      expect(await d1.db.select().from(schema.orders).get()).toMatchObject({ deliveryFee: 4.75, codAmount: 2004.75 });
+    } finally {
+      await d1.db.delete(schema.stores);
+    }
+  });
+
   it("edits the lines and answers the refreshed order; the activity log names what changed", async () => {
     const { status, json } = await edit({ ...twoRobesAndASac, deliveryFee: 500, seen: { updatedAt: T, total: 5400 } });
     expect(status).toBe(200);

@@ -1,6 +1,9 @@
 {
   "page_title": "Settings",
   "store": {
+    "country": "Store country",
+    "timezone": "Time zone",
+    "geolocation": "Let shoppers fill their address using their location",
     "title": "Settings",
     "general_title": "General",
     "general_subtitle": "Your store's name, logo and currency, wherever they show.",
@@ -72,6 +75,9 @@
     "languages_subtitle": "The languages your storefront is offered in. Add a language, translate, then publish it."
   },
   "shipping": {
+    "flat_rate": "Flat home delivery fee",
+    "flat_enabled": "Enable home delivery",
+    "flat_invalid": "Enter a valid amount in the store currency",
     "title": "Shipping rates",
     "subtitle": "Set delivery fees per wilaya for home delivery and stop-desk pickup",
     "no_profile": "No shipping profile configured",

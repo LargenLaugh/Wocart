@@ -1,3 +1,4 @@
+import { storeZone } from "../time/zone";
 /**
  * The ads report: each ad's spend beside the orders it brought and what
  * became of them, in dinars.
@@ -708,8 +709,9 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
 
 /** Reads the facts of a period in one batch. Orders by their store day of placement; spend by its account day. */
 export async function loadReportFacts(db: AppDb, period: Period): Promise<ReportFacts> {
-  const start = storeDayStart(period.from);
-  const end = storeDayStart(nextStoreDay(period.to));
+  const zone = await storeZone(db);
+  const start = storeDayStart(period.from, zone);
+  const end = storeDayStart(nextStoreDay(period.to), zone);
   // Only the period's orders' lines: never a scan of every line the store ever sold.
   const goods = db
     .select({

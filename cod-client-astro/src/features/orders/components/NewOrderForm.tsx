@@ -23,6 +23,8 @@ import type {
   Customer,
   Wilaya,
 } from "@/features/orders/types";
+import { useStoreSummary } from "@/features/settings/useStoreSummary";
+import { normalizePhoneForCountry } from "../../../../../cod-shared/lib/phone";
 import { Alert, FormPage } from "@/components/ui";
 import { NewOrderCustomerCard } from "@/features/orders/components/NewOrderCustomerCard";
 import { NewOrderDeliveryCard } from "@/features/orders/components/NewOrderDeliveryCard";
@@ -65,6 +67,9 @@ export function NewOrderForm() {
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerId, setCustomerId] = useState("");
   const [customerName, setCustomerName] = useState("");
+  const country = useStoreSummary()?.country ?? "DZ";
+  const international = country !== "DZ";
+  const [destination, setDestination] = useState({ postalCode: "", city: "", region: "" });
   const [phone, setPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [wilayaId, setWilayaId] = useState("");
@@ -157,7 +162,7 @@ export function NewOrderForm() {
   // checkout decides it; a fee the merchant typed is never overwritten.
   useEffect(() => {
     const ticket = ++quoteRequest.current;
-    if (!wilayaId || lines.length === 0) {
+    if ((!international && !wilayaId) || lines.length === 0) {
       setQuote(null);
       return;
     }
@@ -165,8 +170,8 @@ export function NewOrderForm() {
       quoteDelivery({
         lines: lines.map((line) => ({ productId: line.productId, variantId: line.variantId ?? null, quantity: line.quantity })),
         subtotal,
-        wilayaId: Number(wilayaId),
-        communeId: communeId || null,
+        wilayaId: international ? null : Number(wilayaId),
+        communeId: international ? null : communeId || null,
         deliveryType,
       })
         .then((next) => {
@@ -177,7 +182,7 @@ export function NewOrderForm() {
         .catch(() => ticket === quoteRequest.current && setQuote(null));
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [lines, wilayaId, communeId, deliveryType]);
+  }, [lines, wilayaId, communeId, deliveryType, international]);
 
   function typeFee(fee: number) {
     setFeeTyped(true);
@@ -199,7 +204,7 @@ export function NewOrderForm() {
     setCustomerName(checkout.customerName);
     setPhone(checkout.phone);
     setLines(read.lines);
-    if (checkout.deliveryType) setDeliveryType(checkout.deliveryType);
+    if (checkout.deliveryType) setDeliveryType(international ? "home" : checkout.deliveryType);
     pendingCommuneId.current = checkout.communeId;
     setWilayaId(checkout.wilayaId ? String(checkout.wilayaId) : "");
   }
@@ -207,6 +212,7 @@ export function NewOrderForm() {
   function selectCustomer(customer: Customer) {
     setCustomerId(customer.id);
     setCustomerName(customer.name);
+    setDestination({ postalCode: customer.postalCode ?? "", city: customer.city ?? "", region: customer.region ?? "" });
     setPhone(customer.phone);
     setAddress(customer.address ?? "");
     setCommuneId(customer.communeId ?? "");
@@ -238,6 +244,7 @@ export function NewOrderForm() {
     setWilayaId("");
     setCommuneId("");
     setCommunes([]);
+    setDestination({ postalCode: "", city: "", region: "" });
     setAddress("");
     pendingCommuneId.current = null;
   }
@@ -246,10 +253,11 @@ export function NewOrderForm() {
     const nextErrors: Record<string, string> = {};
     if (!customerName.trim())
       nextErrors.customerName = t("form.error_customer_name");
-    if (!/^0[5-7]\d{8}$/.test(phone.trim()))
-      nextErrors.phone = t("form.error_invalid_phone");
-    if (!wilayaId) nextErrors.wilayaId = t("form.error_wilaya");
-    if (!communeId) nextErrors.communeId = t("form.error_commune");
+    if (!normalizePhoneForCountry(phone, country))
+      nextErrors.phone = t(international ? "form.international_phone" : "form.error_invalid_phone");
+    if (international && (!destination.postalCode.trim() || !destination.city.trim())) nextErrors.destination = t("form.international_required");
+    if (!international && !wilayaId) nextErrors.wilayaId = t("form.error_wilaya");
+    if (!international && !communeId) nextErrors.communeId = t("form.error_commune");
     if (deliveryType === "home" && !address.trim())
       nextErrors.address = t("form.error_address");
     if (lines.length === 0) nextErrors.products = t("form.error_no_products");
@@ -268,8 +276,9 @@ export function NewOrderForm() {
         phone: phone.trim(),
         // Empty box means "no email", never an empty string in the column.
         customerEmail: customerEmail.trim() || undefined,
-        wilayaId: Number(wilayaId),
-        communeId,
+        wilayaId: international ? null : Number(wilayaId),
+        communeId: international ? null : communeId,
+        ...(international && { countryCode: country, ...destination }),
         address: address.trim() || undefined,
         price: subtotal,
         notes: notes.trim() || undefined,
@@ -359,6 +368,7 @@ export function NewOrderForm() {
           )}
           <NewOrderProductsCard lines={lines} setLines={setLines} error={errors.products} locale={locale} />
           <NewOrderCustomerCard
+            country={country} destination={destination} setDestination={setDestination}
             customerSearch={customerSearch}
             setCustomerSearch={setCustomerSearch}
             customerId={customerId}
@@ -385,6 +395,7 @@ export function NewOrderForm() {
             pendingCommuneIdRef={pendingCommuneId}
           />
           <NewOrderDeliveryCard
+            international={international}
             deliveryType={deliveryType}
             setDeliveryType={setDeliveryType}
             deliveryFee={deliveryFee}

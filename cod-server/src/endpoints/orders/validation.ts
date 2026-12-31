@@ -18,13 +18,12 @@ import type { CallList } from "../../../../cod-shared/orders/calls";
 import { LAST_WILAYA_ID } from "../../../../cod-shared/places";
 import { MAX_LINE_UNITS, MAX_ORDER_LINES } from "../../../../cod-shared/orders/line-edit";
 
+import { contactPhone, marketAddress, checkMarketAddress, normalizeDestination } from "@/lib/market-address";
+
 const newOrderFields = z.object({
   customerId: z.string().min(1),
   customerName: z.string().min(1),
-  phone: z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number"),
-  wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID),
-  communeId: z.string().min(1, "Commune is required"),
-  city: z.string().nullish(),
+  ...marketAddress,
   /**
    * Optional on this path, whatever the storefront's Checkout Form Policy says.
    *
@@ -71,10 +70,10 @@ export const createOrderSchema = newOrderFields
       .optional()
       .describe("The abandoned checkout this order wins back: it is closed with this order, which keeps the ad or visit that brought the shopper. One checkout makes one order (409 CHECKOUT_ALREADY_ORDERED). Needs `abandoned_orders:manage`"),
   })
-  .superRefine(addressForHome);
+  .superRefine(addressForHome).superRefine(checkMarketAddress).transform(normalizeDestination);
 
 /** An order an AI tool creates: a checkout is won back by a member, never by a tool. */
-export const createOrderByToolSchema = newOrderFields.superRefine(addressForHome);
+export const createOrderByToolSchema = newOrderFields.superRefine(addressForHome).superRefine(checkMarketAddress).transform(normalizeDestination);
 
 export { ORDER_STATUSES, type OrderStatus } from "../../../../cod-shared/orders/lifecycle";
 
@@ -102,10 +101,9 @@ export const updateOrderStatusSchema = z.object({
  */
 export const updateOrderSchema = z.object({
   customerName: z.string().min(1, "Name is required").optional(),
-  phone: z
-    .string()
-    .regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number")
-    .optional(),
+  phone: contactPhone.optional(),
+  postalCode: marketAddress.postalCode,
+  region: marketAddress.region,
   customerEmail: editedEmailField(),
   wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID).optional(),
   communeId: z.string().min(1, "Commune is required").optional(),
@@ -287,7 +285,7 @@ export const deliveryQuoteSchema = z.object({
     .min(1)
     .max(100),
   subtotal: z.number().min(0),
-  wilayaId: z.number().int().min(1).max(LAST_WILAYA_ID),
+  wilayaId: marketAddress.wilayaId,
   communeId: z.string().min(1).nullish(),
   deliveryType: z.enum(["home", "stop_desk"]),
 });

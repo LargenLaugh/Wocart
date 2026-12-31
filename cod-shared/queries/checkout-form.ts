@@ -35,6 +35,7 @@ export interface StoreCheckoutForm {
   /** `stores.lang` — the language a policy rejection must be written in. */
   lang: StoreLocale;
   /** Off, the order must be paid online. */
+  country: string;
   cashOnDelivery: boolean;
 }
 
@@ -49,7 +50,7 @@ export async function getCheckoutFormPolicy(
   storeId: string,
 ): Promise<StoreCheckoutForm> {
   const row = await db
-    .select({ checkoutFormJson: stores.checkoutFormJson, lang: stores.lang, cashOnDelivery: stores.cashOnDelivery })
+    .select({ checkoutFormJson: stores.checkoutFormJson, lang: stores.lang, country: stores.country, cashOnDelivery: stores.cashOnDelivery })
     .from(stores)
     .where(eq(stores.id, storeId))
     .get();
@@ -57,6 +58,7 @@ export async function getCheckoutFormPolicy(
   return {
     policy: parseCheckoutFormPolicy(row?.checkoutFormJson ?? null),
     lang: row?.lang ?? DEFAULT_STORE_LOCALE,
+    country: row?.country ?? "DZ",
     cashOnDelivery: row?.cashOnDelivery ?? true,
   };
 }

@@ -8,8 +8,23 @@
  * own client, in the language of the page that asked (`locals.store`).
  */
 import type { APIContext } from "astro";
-import { createStorefrontRoutes } from "@wocart/storefront/astro";
+import { z } from "zod";
+import { createProxyEndpoint, createStorefrontRoutes } from "@wocart/storefront/astro";
 
-export const routes = createStorefrontRoutes<APIContext>({
+const sdkRoutes = createStorefrontRoutes<APIContext>({
   client: (context) => context.locals.store.client,
 });
+
+export const routes = {
+  ...sdkRoutes,
+  geoReverse: createProxyEndpoint({
+    method: "POST",
+    inputSchema: z.object({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+      locale: z.string().max(8).optional(),
+    }),
+    forwardAttribution: true,
+    client: async (point, headers) => (await import("./sdk")).reverseAddress(point, headers),
+  }),
+};

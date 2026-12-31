@@ -68,6 +68,10 @@ export const customers = sqliteTable("customers", {
   createdAt: text("created_at").notNull(),
   /** Lower-cased. Typed by the merchant, or taken from the first order that brings one; never overwritten by a later order. Not unique (migration 0069). */
   email: text("email"),
+  countryCode: text("country_code"),
+  postalCode: text("postal_code"),
+  city: text("city"),
+  region: text("region"),
 }, (t) => ({
   createdIdx: index("customers_created").on(desc(t.createdAt), desc(t.id)),
 }));
@@ -216,6 +220,10 @@ export const shippingProfiles = sqliteTable("shipping_profiles", {
   notes: text("notes"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
+  flatHomePrice: real("flat_home_price"),
+  flatHomeEnabled: integer("flat_home_enabled", { mode: "boolean" }).notNull().default(true),
+  flatPickupPrice: real("flat_pickup_price"),
+  flatPickupEnabled: integer("flat_pickup_enabled", { mode: "boolean" }).notNull().default(false),
 });
 
 /**
@@ -570,6 +578,9 @@ export const orders = sqliteTable("orders", {
   refundedOnline: integer("refunded_online").notNull().default(0),
   /** Paid with a provider's test key: no money arrived. */
   paymentTest: integer("payment_test", { mode: "boolean" }).notNull().default(false),
+  countryCode: text("country_code"),
+  postalCode: text("postal_code"),
+  region: text("region"),
 }, (t) => ({
   paidOnlineIdx: index("orders_paid_online").on(t.createdAt).where(sql`payment_method <> 'cod'`),
   checkoutKeyUnique: uniqueIndex("orders_checkout_key").on(t.checkoutKey).where(sql`checkout_key IS NOT NULL`),
@@ -1097,6 +1108,9 @@ export const stores = sqliteTable("stores", {
   confirmPaidOrders: integer("confirm_paid_orders", { mode: "boolean" }).notNull().default(true),
   /** Off, shoppers pay online only (cod-shared/queries/cash-on-delivery.ts). */
   cashOnDelivery: integer("cash_on_delivery", { mode: "boolean" }).notNull().default(true),
+  country: text("country").notNull().default("DZ"),
+  timezone: text("timezone").notNull().default("Africa/Algiers"),
+  intlCheckout: text("intl_checkout_json", { mode: "json" }).$type<{ geolocationEnabled: boolean }>(),
 });
 
 /**

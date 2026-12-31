@@ -1,3 +1,4 @@
+import { contactPhone } from "@/lib/market-address";
 import { tool } from "ai";
 import { z } from "zod";
 import * as queries from "./queries";
@@ -23,7 +24,7 @@ export const getCustomerDetailsSchema = z.object({
   customerId: toolId().describe("The ID of the customer to retrieve"),
 });
 export const findCustomerByPhoneSchema = z.object({
-  phone: z.string().regex(/^0[5-7]\d{8}$/, "Invalid Algerian phone number").describe("Algerian phone number starting with 05, 06, or 07"),
+  phone: contactPhone.describe("E.164 phone, or a local DZ mobile number"),
 });
 export const getCustomerOrderHistorySchema = z.object({
   customerId: toolId().describe("The ID of the customer"),
@@ -54,10 +55,10 @@ export const CUSTOMER_TOOL_SCHEMAS: Record<string, z.ZodRawShape> = {
 const customerRowSchema = z.looseObject({
   id: z.string().describe("Customer ID"),
   name: z.string(),
-  phone: z.string().describe("Primary Algerian mobile (05/06/07) — the customer's identity anchor"),
+  phone: z.string().describe("Primary phone — the customer's identity anchor"),
   wilaya: z.string().optional().describe("Wilaya display-name snapshot"),
-  commune: z.string().optional().describe("Commune display-name snapshot"),
-  totalSpent: z.number().optional().describe("The goods of their delivered orders, net of units refused at the door, in DZD"),
+  commune: z.string().nullish().describe("Commune display-name snapshot"),
+  totalSpent: z.number().optional().describe("The goods of their delivered orders, net of units refused at the door, in store currency"),
   totalOrders: z.number().optional().describe("Every order they placed that still exists, in any status"),
   lastOrderAt: timestampSchema.nullable().optional().describe("When they placed their newest order, or null"),
   deliveryRecord: z
@@ -94,9 +95,9 @@ export const CUSTOMER_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
           id: z.string().describe("Order ID"),
           orderNumber: z.string().describe("Human-readable order number (ORD-YYYYMMDD-NNNN)"),
           status: z.string().describe("Order lifecycle status"),
-          totalPrice: z.number().describe("Product subtotal excluding delivery fee (DZD)"),
+          totalPrice: z.number().describe("Product subtotal excluding delivery fee (store currency)"),
           createdAt: timestampSchema,
-          wilaya: z.string(),
+          wilaya: z.string().nullable(),
           commune: z.string(),
         }),
       )
@@ -208,7 +209,7 @@ export const getCustomerTools = (db: ReturnType<typeof getDb>) => ({
   }),
 
   findCustomerByPhone: tool({
-    description: "Quick lookup for a customer using their Algerian phone number (e.g., 0555123456). Returns the customer profile if found.",
+    description: "Quick lookup for a customer using their E.164 phone or local DZ mobile number. Returns the customer profile if found.",
     inputSchema: z.object({}).passthrough(), // Layer 1: Permissive input
     execute: async (args) => {
       // Layer 2: Strict validation
@@ -220,7 +221,7 @@ export const getCustomerTools = (db: ReturnType<typeof getDb>) => ({
           .join('; ');
         return {
           success: false,
-          error: `Invalid arguments: ${errorDetails}. Expected: phone (Algerian format: 0[5-7]XXXXXXXX)`,
+          error: `Invalid arguments: ${errorDetails}. Expected: phone (E.164 or local DZ mobile)`,
         };
       }
 
@@ -243,7 +244,7 @@ export const getCustomerTools = (db: ReturnType<typeof getDb>) => ({
   }),
 
   createNewCustomer: tool({
-    description: `Registers a new customer in the CRM. Required: name (string), phone (Algerian format: 0[5-7]XXXXXXXX), wilayaId (number 1–${LAST_WILAYA_ID}). Optional: phone2, email, communeId (ID), address (string). Note: wilayaId must be a number between 1 and ${LAST_WILAYA_ID}.`,
+    description: `Registers a new customer in the CRM. Required: name (string), phone (E.164 or local DZ mobile), and either wilayaId and communeId for DZ or countryCode, city, postalCode and address. Optional fields include region, phone2 and email.`,
     inputSchema: z.object({}).passthrough(), // Layer 1: Permissive input
     execute: async (args) => {
       // Layer 2: Strict validation
@@ -255,7 +256,7 @@ export const getCustomerTools = (db: ReturnType<typeof getDb>) => ({
           .join('; ');
         return {
           success: false,
-          error: `Invalid customer data: ${errorDetails}. Required: name (string), phone (Algerian format: 0[5-7]XXXXXXXX), wilayaId (number 1–${LAST_WILAYA_ID}). Optional: phone2, email, communeId (ID), address (string)`,
+          error: `Invalid customer data: ${errorDetails}. Required: name (string), phone (E.164 or local DZ mobile), and either wilayaId and communeId for DZ or countryCode, city, postalCode and address. Optional fields include region, phone2 and email.`,
         };
       }
 
@@ -283,7 +284,7 @@ export const getCustomerTools = (db: ReturnType<typeof getDb>) => ({
   }),
 
   updateCustomerProfile: tool({
-    description: `Updates an existing customer's information. Only provided fields will be modified. Required: customerId (ID), updates object with optional fields: name, phone (0[5-7]XXXXXXXX), phone2, email (string, or null to clear), wilayaId (1–${LAST_WILAYA_ID}), communeId (ID or null), address (string or null).`,
+    description: `Updates an existing customer's information. Only provided fields will be modified. Required: customerId (ID), updates object with optional fields: name, phone (E.164 or local DZ mobile), phone2, email (string, or null to clear), wilayaId (1–${LAST_WILAYA_ID}), communeId (ID or null), address (string or null).`,
     inputSchema: z.object({}).passthrough(), // Layer 1: Permissive input
     execute: async (args) => {
       // Layer 2: Strict validation
@@ -295,7 +296,7 @@ export const getCustomerTools = (db: ReturnType<typeof getDb>) => ({
           .join('; ');
         return {
           success: false,
-          error: `Invalid update arguments: ${errorDetails}. Expected: customerId (ID), updates object with optional fields: name, phone (0[5-7]XXXXXXXX), phone2, email (string, or null to clear), wilayaId (1–${LAST_WILAYA_ID}), communeId (ID or null), address (string or null)`,
+          error: `Invalid update arguments: ${errorDetails}. Expected: customerId (ID), updates object with optional fields: name, phone (E.164 or local DZ mobile), phone2, email (string, or null to clear), wilayaId (1–${LAST_WILAYA_ID}), communeId (ID or null), address (string or null)`,
         };
       }
 

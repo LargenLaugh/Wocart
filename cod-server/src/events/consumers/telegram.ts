@@ -41,7 +41,7 @@ export const telegram: ConsumerKind = {
     const bot = await readTelegramBot(db, consumer.id);
     if (!bot) return { kind: "skipped", reason: "No Telegram bot is saved: it was disconnected" };
     if (bot.chatId === null) return { kind: "skipped", reason: "No Telegram chat is connected yet" };
-    const sent = await telegramClient(bot.botToken, fetch).sendMessage({ chatId: bot.chatId, text: renderTeamMessage(event, bot.writesIn) });
+    const sent = await telegramClient(bot.botToken, fetch).sendMessage({ chatId: bot.chatId, text: renderTeamMessage(event, bot.writesIn, bot.timezone) });
     return telegramAttemptOutcome(sent);
   },
 };

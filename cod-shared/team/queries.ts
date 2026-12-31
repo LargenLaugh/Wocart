@@ -1,3 +1,4 @@
+import { storeZone } from "../time/zone";
 /**
  * The confirmation team as the dashboard reads and sets it: its members, how
  * the store shares orders out, each member's pay from a date, their results
@@ -217,6 +218,7 @@ const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part /
  * both included): the orders with them now, and what became of them.
  */
 export async function teamResults(db: AppDb, from: string, to: string): Promise<MemberResults[]> {
+  const zone = await storeZone(db);
   const rows = await db
     .select({
       userId: sql<string>`${orders.assigneeId}`,
@@ -232,7 +234,7 @@ export async function teamResults(db: AppDb, from: string, to: string): Promise<
       noAnswerCallsBeforeCancel: sql<number>`sum(case when ${orders.status} = 'cancelled' and ${orders.confirmedAt} is null then ${orders.unansweredCalls} else 0 end)`,
     })
     .from(orders)
-    .where(and(sql`${orders.assigneeId} is not null`, sql`${orders.createdAt} >= ${storeDayStart(from)}`, sql`${orders.createdAt} < ${storeDayStart(nextStoreDay(to))}`))
+    .where(and(sql`${orders.assigneeId} is not null`, sql`${orders.createdAt} >= ${storeDayStart(from, zone)}`, sql`${orders.createdAt} < ${storeDayStart(nextStoreDay(to), zone)}`))
     .groupBy(orders.assigneeId)
     .all();
   return rows.map((row) => {
@@ -293,8 +295,9 @@ export interface PayrollLine {
 export async function payroll(db: AppDb, month: string): Promise<PayrollLine[]> {
   const first = `${month}-01`;
   const nextMonth = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1)).toISOString().slice(0, 10);
-  const start = storeDayStart(first);
-  const end = storeDayStart(nextMonth);
+  const zone = await storeZone(db);
+  const start = storeDayStart(first, zone);
+  const end = storeDayStart(nextMonth, zone);
   const rate = (kind: PayKind, member: string, day: SQLChunk) =>
     sql`(select p.amount from team_pay p where p.user_id = ${sql.raw(member)} and p.kind = ${kind} and p.valid_from <= ${day} order by p.valid_from desc limit 1)`;
 
@@ -303,8 +306,8 @@ export async function payroll(db: AppDb, month: string): Promise<PayrollLine[]> 
       .select({
         userId: sql<string>`o.confirmed_by`,
         orders: sql<number>`count(*)`,
-        amount: sql<number>`coalesce(sum(${rate("per_confirmed", "o.confirmed_by", storeDateOf("o.confirmed_at"))}), 0)`,
-        unpriced: sql<number>`sum(${rate("per_confirmed", "o.confirmed_by", storeDateOf("o.confirmed_at"))} is null)`,
+        amount: sql<number>`coalesce(sum(${rate("per_confirmed", "o.confirmed_by", storeDateOf("o.confirmed_at", zone, first, nextMonth))}), 0)`,
+        unpriced: sql<number>`sum(${rate("per_confirmed", "o.confirmed_by", storeDateOf("o.confirmed_at", zone, first, nextMonth))} is null)`,
       })
       .from(sql`orders o`)
       .where(sql`o.confirmed_at >= ${start} and o.confirmed_at < ${end} and o.confirmed_by is not null`)
@@ -313,8 +316,8 @@ export async function payroll(db: AppDb, month: string): Promise<PayrollLine[]> 
       .select({
         userId: sql<string>`o.confirmed_by`,
         orders: sql<number>`count(*)`,
-        amount: sql<number>`coalesce(sum(${rate("per_delivered", "o.confirmed_by", storeDateOf("s.delivered_at"))}), 0)`,
-        unpriced: sql<number>`sum(${rate("per_delivered", "o.confirmed_by", storeDateOf("s.delivered_at"))} is null)`,
+        amount: sql<number>`coalesce(sum(${rate("per_delivered", "o.confirmed_by", storeDateOf("s.delivered_at", zone, first, nextMonth))}), 0)`,
+        unpriced: sql<number>`sum(${rate("per_delivered", "o.confirmed_by", storeDateOf("s.delivered_at", zone, first, nextMonth))} is null)`,
       })
       .from(sql`shipments s join orders o on o.id = s.order_id`)
       .where(sql`s.delivered_at >= ${start} and s.delivered_at < ${end} and o.confirmed_by is not null`)
@@ -354,8 +357,8 @@ export async function payroll(db: AppDb, month: string): Promise<PayrollLine[]> 
   return ids
     .map((userId): PayrollLine => {
       const stint = stintOf.get(userId);
-      const joinedOn = stint && stint.joinedAt >= start ? storeDayOf(stint.joinedAt) : null;
-      const leftOn = stint?.leftAt && stint.leftAt < end ? storeDayOf(stint.leftAt) : null;
+      const joinedOn = stint && stint.joinedAt >= start ? storeDayOf(stint.joinedAt, zone) : null;
+      const leftOn = stint?.leftAt && stint.leftAt < end ? storeDayOf(stint.leftAt, zone) : null;
       const paySet = PAY_KINDS.some((kind) => paidBy.has(`${userId}:${kind}`));
       const salary = stint ? salaryOf(userId) : null;
       const confirmed = part(userId, "per_confirmed", confirmedOf.get(userId));

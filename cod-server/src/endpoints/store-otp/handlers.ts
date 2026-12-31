@@ -14,7 +14,7 @@ import { getOtpConfigRaw } from "../../../../cod-shared/queries/otp-config";
 import { BusinessLogicError, ValidationError, ExternalApiError } from "@/lib/errors/classes";
 import { ERROR_CODES } from "../../../../cod-shared/errors/codes";
 import { createDzverifyClient, DzverifyError, DZVERIFY_ERRORS } from "./dzverify";
-import { normalizeAlgerianPhone } from "../../../../cod-shared/lib/phone";
+import { normalizeAlgerianPhone, normalizePhoneForCountry } from "../../../../cod-shared/lib/phone";
 import { signOtpToken } from "./token";
 import { createOtpSendGuards, recordOtpSend } from "./guards";
 
@@ -36,11 +36,11 @@ async function loadEnabledConfig(c: Context<AppContext>) {
   return { db, storeId, config };
 }
 
-function requireNormalizedPhone(raw: string): string {
-  const phone = normalizeAlgerianPhone(raw);
+function requireNormalizedPhone(raw: string, country = "DZ"): string {
+  const phone = country === "DZ" ? normalizeAlgerianPhone(raw) : normalizePhoneForCountry(raw, country);
   if (!phone) {
     throw new ValidationError(
-      "Enter a valid Algerian mobile phone number (e.g. 0551234567)",
+      "Enter a valid phone number for this store",
       ERROR_CODES.INVALID_PHONE_FORMAT
     );
   }
@@ -51,7 +51,7 @@ export async function sendOtp(c: Context<AppContext>) {
   const { storeId, config } = await loadEnabledConfig(c);
 
   const body = (c.req as any).valid?.("json") ?? (await c.req.json());
-  const phone = requireNormalizedPhone(String(body.phone ?? ""));
+  const phone = requireNormalizedPhone(String(body.phone ?? ""), config.country);
 
   const guards = createOtpSendGuards();
   const tripped = await guards.check(c.env.RATE_LIMIT, storeId, phone, clientIp(c));
@@ -115,7 +115,7 @@ export async function verifyOtp(c: Context<AppContext>) {
   const { config } = await loadEnabledConfig(c);
 
   const body = (c.req as any).valid?.("json") ?? (await c.req.json());
-  const phone = requireNormalizedPhone(String(body.phone ?? ""));
+  const phone = requireNormalizedPhone(String(body.phone ?? ""), config.country);
   const requestId = String(body.requestId ?? "");
   const code = String(body.code ?? "");
 

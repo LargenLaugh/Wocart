@@ -79,7 +79,15 @@ export function initOtpStep(): () => void {
   // literal in a store that may be running Arabic or French (Theme Zero S6).
   const t = (key: string): string => strings[key] ?? "";
 
-  const machine = createOtpMachine({ transport, initialPhone: phoneInput.value });
+  // The SDK can mistake a Polish domestic number for a DZ mobile and prefix
+  // it with 0. Let the store normalize the original input in both OTP calls.
+  const marketTransport = phoneInput.dataset.country && phoneInput.dataset.country !== "DZ"
+    ? createOtpTransport({
+        send: () => transport.send(phoneInput.value.trim()),
+        verify: (_phone, id, code) => transport.verify(phoneInput.value.trim(), id, code),
+      })
+    : transport;
+  const machine = createOtpMachine({ transport: marketTransport, initialPhone: phoneInput.value });
 
   /** One native POST per page: the resolved state must not submit twice. */
   let submitted = false;

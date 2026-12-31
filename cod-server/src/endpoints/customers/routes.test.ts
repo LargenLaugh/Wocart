@@ -51,7 +51,7 @@ function customerRow(overrides: Record<string, any> = {}) {
     id: "cust_123",
     name: "Ahmed Benali",
     phone: "0551234567",
-    phone2: null,
+    phone2: null, countryCode: null, postalCode: null, city: null, region: null,
     wilayaId: 16,
     communeId: null,
     wilaya: "الجزائر",

@@ -55,6 +55,9 @@ export interface OrderProduct {
 }
 
 export interface OrderBase {
+  countryCode?: string | null;
+  postalCode?: string | null;
+  region?: string | null;
   id: string;
   orderNumber: string;
   customerId: string;
@@ -390,6 +393,10 @@ export interface StopDesk {
 }
 
 export interface Customer {
+  countryCode?: string | null;
+  postalCode?: string | null;
+  region?: string | null;
+  city?: string | null;
   id: string;
   name: string;
   phone: string;

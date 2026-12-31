@@ -328,7 +328,7 @@ export type DeliveryQuote = { available: false } | { available: true; rate: numb
 export async function quoteDelivery(body: {
   lines: Array<{ productId: string; variantId?: string | null; quantity: number }>;
   subtotal: number;
-  wilayaId: number;
+  wilayaId: number | null;
   communeId?: string | null;
   deliveryType: "home" | "stop_desk";
 }): Promise<DeliveryQuote> {

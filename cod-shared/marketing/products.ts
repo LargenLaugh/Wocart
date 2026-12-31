@@ -1,3 +1,4 @@
+import { storeZone } from "../time/zone";
 /**
  * The ads report by product: what each product earns per order it gets, and
  * so the most an ad can pay for an order of it and still not lose money.
@@ -178,8 +179,9 @@ export function buildProductRows(lines: LineFact[], spendByProduct: ReadonlyMap<
 
 /** The period's order lines, with their order's outcome; null when there are more than MAX_PRODUCT_LINES. */
 export async function loadLineFacts(db: AppDb, period: Period, maxLines = MAX_PRODUCT_LINES): Promise<LineFact[] | null> {
-  const start = storeDayStart(period.from);
-  const end = storeDayStart(nextStoreDay(period.to));
+  const zone = await storeZone(db);
+  const start = storeDayStart(period.from, zone);
+  const end = storeDayStart(nextStoreDay(period.to), zone);
   const rows = await db
     .select({
       orderId: orderProducts.orderId,

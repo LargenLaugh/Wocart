@@ -1,3 +1,4 @@
+import { storeZone } from "../../../../cod-shared/time/zone";
 /**
  * The store's own costs and exchange rates (cod-shared/finance). Amounts go
  * out and come in as major units (12.5 dollars, 30000 dinars); the database
@@ -56,7 +57,7 @@ export async function updateCost(c: Context<AppContext>) {
   const { amount, ...body } = valid<z.infer<typeof v.costUpdateSchema>>(c, "json");
   const before = await finance.getCost(db, id);
   if (!before) throw refusal("not_found", id);
-  const updated = await finance.updateCost(db, id, { ...body, amountMinor: toMinor(amount) }, c.get("user").id, storeDayOf(new Date().toISOString()));
+  const updated = await finance.updateCost(db, id, { ...body, amountMinor: toMinor(amount) }, c.get("user").id, storeDayOf(new Date().toISOString(), await storeZone(db)));
   if (!updated.ok) throw refusal(updated.reason, id, body.productId);
   await logActivity(db, c.get("user"), ACTIONS.FINANCE_COST_CHANGED, { type: "cost", id, label: updated.cost.name }, { before: costView(before), after: costView(updated.cost), changeFrom: body.changeFrom ?? null });
   return c.json({ success: true, data: costView(updated.cost) }, 200);

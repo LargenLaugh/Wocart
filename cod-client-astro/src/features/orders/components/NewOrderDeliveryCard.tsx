@@ -6,6 +6,7 @@ import type { DeliveryQuote } from "@/features/orders/api";
 import { deliveryFeeHint } from "@/features/orders/model";
 
 interface NewOrderDeliveryCardProps {
+  international?: boolean;
   deliveryType: "home" | "stop_desk";
   setDeliveryType: (type: "home" | "stop_desk") => void;
   deliveryFee: number;
@@ -22,6 +23,7 @@ interface NewOrderDeliveryCardProps {
 }
 
 export function NewOrderDeliveryCard({
+  international,
   deliveryType,
   setDeliveryType,
   deliveryFee,
@@ -42,7 +44,7 @@ export function NewOrderDeliveryCard({
     <Card title={t("form.delivery_section")}>
       <div className="space-y-4">
         <div role="radiogroup" aria-label={t("form.delivery_section")} className="grid grid-cols-2 gap-2">
-          {(["home", "stop_desk"] as const).map((type) => (
+          {(["home", "stop_desk"] as const).filter(type => !international || type === "home").map((type) => (
             <label
               key={type}
               className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${

@@ -10,7 +10,7 @@ export interface MessageLanguage {
   /** The locale numbers are written in. */
   numbers: string;
   currency: string;
-  headline: { [T in EventType]: (event: EventOf<T>) => string };
+  headline: { [T in EventType]: (event: EventOf<T>, timezone?: string) => string };
   words: {
     total: string;
     /** Before the provider an order was paid with online. */

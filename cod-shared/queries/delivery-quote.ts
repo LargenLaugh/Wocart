@@ -26,7 +26,7 @@ export interface OrderDeliveryInput {
   lines: Array<{ productId: string; variantId?: string | null; quantity: number }>;
   /** The order's subtotal, as the merchant priced its lines. */
   subtotal: number;
-  wilayaId: number;
+  wilayaId: number | null;
   communeId?: string | null;
   deliveryType: "home" | "stop_desk";
   now: string;

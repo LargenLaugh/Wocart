@@ -33,10 +33,10 @@ export const hu: MessageLanguage = {
         ? `⏱️ A(z) #${e.data.order.number} rendelés átkerült ${e.data.previousAssignee.name} munkatárstól ${e.data.assignee.name} munkatárshoz: nem dolgozták fel időben`
         : `👤 A(z) #${e.data.order.number} rendelés felelőse: ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 A(z) #${e.data.order.number} rendelésnek jelenleg nincs felelőse`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ A(z) #${e.data.order.number} rendelés visszahívása áthelyezve: ${storeTime("hu", e.data.at)}`
-        : `⏰ Vásárló visszahívása (#${e.data.order.number} rendelés): ${storeTime("hu", e.data.at)}`,
+        ? `⏰ A(z) #${e.data.order.number} rendelés visszahívása áthelyezve: ${storeTime("hu", e.data.at, timezone)}`
+        : `⏰ Vásárló visszahívása (#${e.data.order.number} rendelés): ${storeTime("hu", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 Nincs többé visszahívás beállítva a(z) #${e.data.order.number} rendeléshez`,
     "order.callback_due": (e) => `⏰ Ideje visszahívni a(z) #${e.data.order.number} rendelés vásárlóját`,
     "shipment.handed_off": (e) => `🚚 A(z) #${e.data.order.number} rendelés átadva a kézbesítésnek`,

@@ -33,10 +33,10 @@ export const en: MessageLanguage = {
         ? `⏱️ Order #${e.data.order.number} moved from ${e.data.previousAssignee.name} to ${e.data.assignee.name}: not handled in time`
         : `👤 Order #${e.data.order.number} is with ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 Order #${e.data.order.number} is with nobody now`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ Call back for order #${e.data.order.number} moved to ${storeTime("en", e.data.at)}`
-        : `⏰ Call back the customer of order #${e.data.order.number}: ${storeTime("en", e.data.at)}`,
+        ? `⏰ Call back for order #${e.data.order.number} moved to ${storeTime("en", e.data.at, timezone)}`
+        : `⏰ Call back the customer of order #${e.data.order.number}: ${storeTime("en", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 No call back set any more for order #${e.data.order.number}`,
     "order.callback_due": (e) => `⏰ Time to call back the customer of order #${e.data.order.number}`,
     "shipment.handed_off": (e) => `🚚 Order #${e.data.order.number} handed to delivery`,

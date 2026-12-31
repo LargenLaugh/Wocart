@@ -272,11 +272,11 @@ export async function getShippingProfile(id: string) {
   return (await apiFetch<DataEnvelope<ShippingProfileWithRules>>(`/api/shipping-profiles/${encodeURIComponent(id)}`)).data;
 }
 
-export function createShippingProfile(body: { name: string; isDefault?: boolean; notes?: string | null }) {
+export function createShippingProfile(body: { name: string; isDefault?: boolean; flatHomePrice?: number | null; flatHomeEnabled?: boolean; notes?: string | null }) {
   return apiFetch<DataEnvelope<ShippingProfileWithRules>>("/api/shipping-profiles", json({ method: "POST", body: JSON.stringify(body) }));
 }
 
-export function updateShippingProfile(id: string, body: { name?: string; isDefault?: boolean; notes?: string | null }) {
+export function updateShippingProfile(id: string, body: { name?: string; isDefault?: boolean; flatHomePrice?: number | null; flatHomeEnabled?: boolean; notes?: string | null }) {
   return apiFetch<DataEnvelope<ShippingProfileWithRules>>(`/api/shipping-profiles/${encodeURIComponent(id)}`, json({ method: "PATCH", body: JSON.stringify(body) }));
 }
 

@@ -98,8 +98,12 @@ import {
 export interface StoreOrderData {
   customerName: string;
   phone: string;
-  wilayaId: number;
-  communeId: string;
+  wilayaId: number | null;
+  communeId: string | null;
+  countryCode?: string;
+  postalCode?: string;
+  city?: string | null;
+  region?: string;
   address?: string;
   deliveryType: "home" | "stop_desk";
   /**
@@ -196,6 +200,9 @@ export async function getStoreConfig(
         domain: stores.domain,
         logoKey: stores.logoKey,
         lang: stores.lang,
+        country: stores.country,
+        timezone: stores.timezone,
+        intlCheckout: stores.intlCheckout,
         currency: stores.currency,
         currencySymbol: stores.currencySymbol,
         metaTitle: stores.metaTitle,
@@ -261,6 +268,9 @@ export async function getStoreConfig(
     // render each, and only their edits — an unpublished language's drafts
     // never reach a shopper.
     locales: servedLanguageInfo(languages),
+    country: store.country,
+    timezone: store.timezone,
+    intlCheckout: { geolocationEnabled: store.intlCheckout?.geolocationEnabled === true },
     currency: store.currency,
     currencySymbol: servedCurrencySymbol({ currency: store.currency, symbol: store.currencySymbol, translated: translated!.currencySymbol, primary: store.lang, locale: served.locale }),
     metaTitle: translated!.metaTitle,
@@ -856,10 +866,10 @@ export async function getStoreCommunes(db: AppDb, wilayaId: number) {
  */
 export async function findOrCreateCustomer(
   db: AppDb,
-  data: { phone: string; name: string; email?: string; wilayaId: number; communeId?: string },
+  data: { phone: string; name: string; email?: string; wilayaId: number | null; communeId?: string | null; countryCode?: string; city?: string | null; region?: string; postalCode?: string; address?: string },
 ) {
   const [wilayaRecord, communeRecord] = await Promise.all([
-    db
+    data.wilayaId == null ? null : db
       .select({ nameAr: wilayas.nameAr })
       .from(wilayas)
       .where(eq(wilayas.id, data.wilayaId))
@@ -875,8 +885,12 @@ export async function findOrCreateCustomer(
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  const wilayaName = wilayaRecord?.nameAr ?? `ولاية ${data.wilayaId}`;
+  const wilayaName = wilayaRecord?.nameAr ?? (data.region || data.city || `ولاية ${data.wilayaId}`);
   const communeName = communeRecord?.nameAr ?? null;
+  const international = data.countryCode && data.countryCode !== "DZ" ? {
+    countryCode: data.countryCode, postalCode: data.postalCode, city: data.city,
+    region: data.region ?? null, address: data.address,
+  } : {};
 
   const [row] = await db
     .insert(customers)
@@ -886,6 +900,7 @@ export async function findOrCreateCustomer(
       phone: data.phone,
       wilayaId: data.wilayaId,
       communeId: data.communeId ?? null,
+      ...international,
       wilaya: wilayaName,
       commune: communeName,
       email: data.email ?? null,
@@ -897,6 +912,7 @@ export async function findOrCreateCustomer(
         name: data.name,
         wilayaId: data.wilayaId,
         communeId: data.communeId ?? null,
+        ...international,
         wilaya: wilayaName,
         commune: communeName,
         email: sql`coalesce(${customers.email}, excluded.email)`,
@@ -1177,6 +1193,10 @@ export function planStoreOrder(data: StoreOrderToPlan, snapshot: CatalogSnapshot
       phone: data.phone,
       wilayaId: data.wilayaId,
       communeId: data.communeId,
+      countryCode: data.countryCode,
+      city: data.city,
+      region: data.region,
+      postalCode: data.postalCode,
       address: data.address ?? null,
       price,
       notes: data.notes ?? null,

@@ -18,6 +18,9 @@ export interface StoreConfig {
   lang: StoreLang;
   /** Every language the store has added, primary first, published or not. */
   languages: StoreLanguage[];
+  country?: import("../../../../cod-shared/i18n/markets").StoreCountry;
+  timezone?: string;
+  intlCheckout?: { geolocationEnabled: boolean } | null;
   currency: string;
   currencySymbol: string;
   metaTitle: string | null;
@@ -38,6 +41,9 @@ export type UpdateStoreData = Partial<
     | "name"
     | "domain"
     | "lang"
+    | "country"
+    | "timezone"
+    | "intlCheckout"
     | "currency"
     | "currencySymbol"
     | "metaTitle"

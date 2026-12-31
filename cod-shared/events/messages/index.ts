@@ -108,7 +108,7 @@ function checkout(language: MessageLanguage, { checkout: left }: CheckoutEvent["
   ];
 }
 
-function facts(language: MessageLanguage, event: BusinessEvent): string[] {
+function facts(language: MessageLanguage, event: BusinessEvent, timezone?: string): string[] {
   if (event.type === "checkout.abandoned") return checkout(language, event.data);
   const { words } = language;
   const order = event.data.order;
@@ -137,7 +137,7 @@ function facts(language: MessageLanguage, event: BusinessEvent): string[] {
     case "order.callback_due":
       return [customer(order), ...assignee(language, order)];
     case "order.callback_cleared":
-      return [customer(order), ...assignee(language, order), `${words.callbackWas} ${storeTime(language.numbers, event.data.previousAt)}`];
+      return [customer(order), ...assignee(language, order), `${words.callbackWas} ${storeTime(language.numbers, event.data.previousAt, timezone)}`];
     case "review.submitted":
       return [customer(order), ...review(language, event)];
     case "stock.low":
@@ -168,13 +168,13 @@ function facts(language: MessageLanguage, event: BusinessEvent): string[] {
   }
 }
 
-function headline<T extends EventType>(language: MessageLanguage, event: Extract<BusinessEvent, { type: T }>): string {
-  return (language.headline[event.type as T] as (e: typeof event) => string)(event);
+function headline<T extends EventType>(language: MessageLanguage, event: Extract<BusinessEvent, { type: T }>, timezone?: string): string {
+  return (language.headline[event.type as T] as (e: typeof event, zone?: string) => string)(event, timezone);
 }
 
 /** What `event` tells the team, in `locale`: plain text, at most `MESSAGE_TEXT_MAX` long. */
-export function renderTeamMessage(event: BusinessEvent, locale: StoreLocale): string {
+export function renderTeamMessage(event: BusinessEvent, locale: StoreLocale, timezone?: string): string {
   const language = MESSAGE_LANGUAGES[locale];
   const by = event.actor.kind === "staff" || event.actor.kind === "agent" ? [`${language.words.by}: ${fact(event.actor.name)}`] : [];
-  return clip([headline(language, event), ...facts(language, event), ...by].join("\n"), MESSAGE_TEXT_MAX);
+  return clip([headline(language, event, timezone), ...facts(language, event, timezone), ...by].join("\n"), MESSAGE_TEXT_MAX);
 }

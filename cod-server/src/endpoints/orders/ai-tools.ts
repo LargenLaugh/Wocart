@@ -59,7 +59,7 @@ export const unarchiveOrderSchema = z.object({
 export const ORDER_TOOL_SCHEMAS: Record<string, z.ZodRawShape> = {
   listOrders: listOrdersSchema.shape,
   getOrderDetails: getOrderDetailsSchema.shape,
-  createOrder: createOrderToolSchema.shape,
+  createOrder: createOrderToolSchema.in.shape,
   updateOrderStatus: updateOrderStatusToolSchema.shape,
   recordOrderProductReturn: recordOrderProductReturnToolSchema.shape,
   deleteOrder: deleteOrderSchema.shape,
@@ -73,9 +73,9 @@ const orderRowSchema = z.looseObject({
   status: z.string().optional().describe("Processing status; cancelled is terminal"),
   customerName: z.string().optional(),
   phone: z.string().optional(),
-  price: z.number().optional().describe("Product subtotal excluding delivery fee (DZD)"),
-  deliveryFee: z.number().optional().describe("Delivery charge to the customer (DZD)"),
-  codAmount: z.number().optional().describe("Cash the courier collects = price + deliveryFee, less what was paid online (DZD)"),
+  price: z.number().optional().describe("Product subtotal excluding delivery fee (store currency)"),
+  deliveryFee: z.number().optional().describe("Delivery charge to the customer (store currency)"),
+  codAmount: z.number().optional().describe("Cash the courier collects = price + deliveryFee, less what was paid online (store currency)"),
   deliveryType: z.string().optional().describe("home | stop_desk"),
   stage: z.string().nullable().optional().describe("Where the order stands overall, its delivery included"),
   shipment: z.looseObject({}).nullable().optional().describe("The order's delivery (carrier or driver), with its history; null before handoff"),
@@ -91,11 +91,11 @@ export const ORDER_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
         status: z.string().describe("Processing status"),
         customerName: z.string(),
         phone: z.string(),
-        wilaya: z.string(),
-        commune: z.string(),
-        price: z.number().describe("Product subtotal excluding delivery fee (DZD)"),
-        deliveryFee: z.number().describe("Delivery charge (DZD)"),
-        codAmount: z.number().describe("Cash the courier collects at the door (DZD)"),
+        wilaya: z.string().nullable(),
+        commune: z.string().nullable(),
+        price: z.number().describe("Product subtotal excluding delivery fee (store currency)"),
+        deliveryFee: z.number().describe("Delivery charge (store currency)"),
+        codAmount: z.number().describe("Cash the courier collects at the door (store currency)"),
         deliveryType: z.string().describe("home | stop_desk"),
         orderType: z.string().describe("online | offline"),
         driverName: z.string().nullable().describe("The store's driver delivering it, or null"),
@@ -119,13 +119,13 @@ export const ORDER_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
       id: z.string().describe("Order ID"),
       orderNumber: z.string(),
       status: z.literal("new").describe("Newly created — not yet confirmed"),
-      deliveryFee: z.number().describe("Delivery charge (DZD)"),
-      price: z.number().describe("Product subtotal (DZD)"),
-      codAmount: z.number().describe("Cash the courier collects = price + deliveryFee, less what was paid online (DZD)"),
+      deliveryFee: z.number().describe("Delivery charge (store currency)"),
+      price: z.number().describe("Product subtotal (store currency)"),
+      codAmount: z.number().describe("Cash the courier collects = price + deliveryFee, less what was paid online (store currency)"),
       customerId: z.string(),
       customerName: z.string(),
       phone: z.string(),
-      wilayaId: z.number().int().describe(`Wilaya number 1–${LAST_WILAYA_ID}`),
+      wilayaId: z.number().int().nullable().describe(`Wilaya number 1–${LAST_WILAYA_ID}`),
       communeId: z.string().nullable().describe("Commune ID (c-XX-YYY), or null"),
       deliveryType: z.enum(["home", "stop_desk"]),
       orderType: z.enum(["online", "offline"]),
@@ -233,6 +233,10 @@ const orderTools = (db: AppDb, env: Env, props: McpProps) => ({
             status: o.status,
             customerName: o.customerName,
             phone: o.phone,
+            countryCode: o.countryCode,
+            city: o.city,
+            postalCode: o.postalCode,
+            region: o.region,
             wilaya: o.wilaya,
             commune: o.commune,
             price: o.price,
@@ -294,11 +298,11 @@ const orderTools = (db: AppDb, env: Env, props: McpProps) => ({
   createOrder: tool({
     description:
       "Creates a new COD order. " +
-      "Required: customerId (ID), customerName (string), phone (Algerian 0[5-7]XXXXXXXX), " +
-      `wilayaId (int 1–${LAST_WILAYA_ID}), communeId (c-XX-YYY, from listWilayaCommunes), price (positive number, product total in DZD), ` +
+      "Required fields include customerId, customerName, phone, price (product subtotal in store currency), " +
+      "wilayaId and communeId in DZ or countryCode, city, postalCode and address for HU, PL, NL, DK and US (home only, optional region), " +
       "products (array, min 1 item — each needs productId, productName, quantity, pricePerUnit, lineTotal), " +
       "and address for a home delivery. " +
-      "Optional: city, notes, " +
+      "Optional: region, notes, " +
       "orderType ('online'|'offline', default 'online'), " +
       "deliveryType ('home'|'stop_desk', default 'home'), " +
       "deliveryFee (number >= 0 — kept as given on an offline order; otherwise the store decides it as its checkout does: shipping profiles, free above the store's free-delivery amount, free by an offer for a basket of its product alone). " +
@@ -316,10 +320,9 @@ const orderTools = (db: AppDb, env: Env, props: McpProps) => ({
           success: false,
           error:
             `Invalid order data: ${errorDetails}. ` +
-            `Required: customerId (ID), customerName (string), phone (0[5-7]XXXXXXXX), ` +
-            `wilayaId (int 1–${LAST_WILAYA_ID}), communeId (c-XX-YYY), price (positive number DZD), ` +
+            "Include customerId, customerName, phone, price and the store destination (DZ wilayaId and communeId or countryCode, city, postalCode and address), " +
             `products (array min 1: [{productId, productName, quantity (int > 0), pricePerUnit (positive), lineTotal (positive), variantId?, variantLabel?}]), ` +
-            `address (home delivery). Optional: city, notes, ` +
+            `address (home delivery). Optional: region, notes, ` +
             `orderType (online|offline, default online), deliveryType (home|stop_desk, default home), ` +
             `deliveryFee (number >= 0, offline only).`,
         };
@@ -346,6 +349,10 @@ const orderTools = (db: AppDb, env: Env, props: McpProps) => ({
           name: parsed.data.customerName,
           phone: parsed.data.phone,
           email: parsed.data.customerEmail,
+          city: parsed.data.city,
+          countryCode: parsed.data.countryCode,
+          postalCode: parsed.data.postalCode,
+          region: parsed.data.region,
           wilayaId: parsed.data.wilayaId,
           communeId: parsed.data.communeId,
           address: parsed.data.address,
@@ -358,6 +365,9 @@ const orderTools = (db: AppDb, env: Env, props: McpProps) => ({
           customerId,
           customerName: parsed.data.customerName,
           phone: parsed.data.phone,
+          countryCode: parsed.data.countryCode,
+          postalCode: parsed.data.postalCode,
+          region: parsed.data.region,
           wilayaId: parsed.data.wilayaId,
           communeId: parsed.data.communeId ?? null,
           city: parsed.data.city || null,
@@ -402,6 +412,10 @@ const orderTools = (db: AppDb, env: Env, props: McpProps) => ({
             customerId,
             customerName: parsed.data.customerName,
             phone: parsed.data.phone,
+            countryCode: parsed.data.countryCode ?? null,
+            postalCode: parsed.data.postalCode ?? null,
+            region: parsed.data.region ?? null,
+            city: parsed.data.city ?? null,
             wilayaId: parsed.data.wilayaId,
             communeId: parsed.data.communeId ?? null,
             deliveryType: parsed.data.deliveryType,

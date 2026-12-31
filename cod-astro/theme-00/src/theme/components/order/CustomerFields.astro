@@ -23,6 +23,9 @@ interface Props {
 
 const { content, fieldErrors, isRTL, formPolicy } = Astro.props;
 
+const config = Astro.locals.store?.config;
+const country = config?.country ?? "DZ";
+const international = country !== "DZ";
 const policy: CheckoutFormPolicy = {
   address: "optional",
   notes: "optional",
@@ -30,6 +33,7 @@ const policy: CheckoutFormPolicy = {
   deliveryOptions: { home: true, stopDesk: true },
   customFields: [],
   ...(formPolicy ?? {}),
+  ...(international && { address: "required" as const, deliveryOptions: { home: true, stopDesk: false } }),
 };
 
 // A hidden field ships no markup at all — the same choice the cart makes when a
@@ -94,7 +98,7 @@ const wilayaOptions = WILAYAS.map((w) => ({
            the row. Digits are laid out left-to-right by the bidi algorithm on
            their own, so the number still reads correctly as it is typed. -->
       <input
-        id="f-phone" type="tel" name="phone"
+        id="f-phone" type="tel" name="phone" data-country={country} maxlength="32"
         required autocomplete="tel" inputmode="tel"
         placeholder={`${content.formPhoneLabel} *`}
         class:list={["form-input", fieldErrors.phone && "error"]}
@@ -132,11 +136,34 @@ const wilayaOptions = WILAYAS.map((w) => ({
     </div>
   )}
 
-  <!-- Wilaya + Commune — paired only from `sm` up. Each opens a searchable list
-       whose panel is as wide as its trigger, and half a phone is not enough for
-       a wilaya name beside its code and the selected-check: the longer names
-       wrapped onto a second line. Name and phone above stay paired on phones
-       because their answers are short. -->
+  {international ? (
+    <>
+      <input type="hidden" name="countryCode" value={country} />
+      {config?.intlCheckout?.geolocationEnabled && (
+        <div>
+          <button type="button" class="btn-secondary" data-use-location data-locale={Astro.locals.store.locale}
+            data-wait={content.formLocating} data-error={content.formLocationError}
+            data-denied={content.formLocationDenied} data-timeout={content.formLocationTimeout}
+            data-ready={content.formLocationReady}>{content.formLocate}</button>
+          <p role="status" aria-live="polite" data-location-status></p>
+        </div>
+      )}
+      <div class="field-pair">
+        <label>
+          <span class="form-label">{content.formPostalCode}</span>
+          <input class="form-input" type="text" name="postalCode" required maxlength="20" autocomplete="postal-code" />
+        </label>
+        <label>
+          <span class="form-label">{content.formCity}</span>
+          <input class="form-input" type="text" name="city" required maxlength="120" autocomplete="address-level2" />
+        </label>
+      </div>
+      <label>
+        <span class="form-label">{content.formRegion}</span>
+        <input class="form-input" type="text" name="region" maxlength="120" autocomplete="address-level1" />
+      </label>
+    </>
+  ) : (
   <div class="field-pair">
     <div>
       <Select
@@ -179,6 +206,8 @@ const wilayaOptions = WILAYAS.map((w) => ({
       )}
     </div>
   </div>
+
+  )}
 
   <!-- Delivery type — the one group that keeps a visible label, because the two
        options are a choice the shopper has to notice, not a field to fill. -->

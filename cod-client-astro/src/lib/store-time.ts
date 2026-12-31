@@ -1,15 +1,19 @@
-/**
- * Store time as the dashboard shows it: days and months in Algeria's time
- * (UTC+1 all year, whatever the browser's clock says), written YYYY-MM-DD
- * and YYYY-MM, and named the way the merchant reads them.
- */
+import { DEFAULT_ZONE, storeDayOf } from "../../../cod-shared/time/store-day";
 
-const ALGERIA_OFFSET_MS = 3_600_000;
+export function activeTimeZone(): string {
+  try {
+    const zone = JSON.parse(sessionStorage.getItem("codflow:store-summary") ?? "{}").timezone;
+    return zone || DEFAULT_ZONE;
+  } catch {
+    return DEFAULT_ZONE;
+  }
+}
+
 const DAY_MS = 86_400_000;
 
 /** The store's calendar day (YYYY-MM-DD) at `now`. */
 export function storeDay(now: Date = new Date()): string {
-  return new Date(now.getTime() + ALGERIA_OFFSET_MS).toISOString().slice(0, 10);
+  return storeDayOf(now.toISOString(), activeTimeZone());
 }
 
 export function shiftDay(day: string, days: number): string {

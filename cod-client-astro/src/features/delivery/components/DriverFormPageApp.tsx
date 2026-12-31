@@ -1,3 +1,5 @@
+import { useStoreSummary } from "@/features/settings/useStoreSummary";
+import { normalizePhoneForCountry } from "../../../../../cod-shared/lib/phone";
 import { useEffect, useState } from "react";
 import { canScope, RequireAuth, useIdentity } from "@/features/auth/components/RequireAuth";
 import { DashboardPage } from "@/components/layout/page";
@@ -14,6 +16,8 @@ const VEHICLE_TYPES = ["motorcycle", "car", "van"] as const;
 
 function DriverForm({ driverId }: { driverId?: string }) {
   const t = useT("delivery");
+  const orderWords = useT("orders");
+  const country = useStoreSummary()?.country ?? "DZ";
   const auth = useT("auth");
   const identity = useIdentity();
   const editing = Boolean(driverId);
@@ -41,8 +45,8 @@ function DriverForm({ driverId }: { driverId?: string }) {
     const next: Record<string, string> = {};
     if (!form.firstName.trim()) next.firstName = t("driver_form.error_required");
     if (!form.lastName.trim()) next.lastName = t("driver_form.error_required");
-    if (!/^0[5-7]\d{8}$/.test(form.phone.trim())) next.phone = t("driver_form.error_required");
-    if (form.phone2.trim() && !/^0[5-7]\d{8}$/.test(form.phone2.trim())) next.phone2 = t("driver_form.error_required");
+    if (!normalizePhoneForCountry(form.phone, country)) next.phone = country !== "DZ" ? orderWords("form.international_phone") : t("driver_form.error_required");
+    if (form.phone2.trim() && !normalizePhoneForCountry(form.phone2, country)) next.phone2 = country !== "DZ" ? orderWords("form.international_phone") : t("driver_form.error_required");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -50,7 +54,7 @@ function DriverForm({ driverId }: { driverId?: string }) {
     if (!validate()) return;
     setBusy(true);
     setMessage(null);
-    const body = { firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim(), phone2: form.phone2.trim() || null, vehicleType: (form.vehicleType as "motorcycle" | "car" | "van") || null, notes: form.notes.trim() || null };
+    const body = { firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: normalizePhoneForCountry(form.phone, country)!, phone2: normalizePhoneForCountry(form.phone2, country), vehicleType: (form.vehicleType as "motorcycle" | "car" | "van") || null, notes: form.notes.trim() || null };
     try {
       if (driverId) {
         await updateDriver(driverId, body);
@@ -73,7 +77,7 @@ function DriverForm({ driverId }: { driverId?: string }) {
 
   const backHref = driverId ? `/delivery/drivers/${encodeURIComponent(driverId)}` : "/delivery/drivers";
   const phone = (key: "phone" | "phone2", placeholder: string) => (
-    <Input value={form[key]} onChange={(event) => update(key, event.currentTarget.value)} placeholder={placeholder} inputMode="tel" dir="ltr" className="tabular-nums" disabled={busy} />
+    <Input value={form[key]} onChange={(event) => update(key, event.currentTarget.value)} placeholder={country === "DZ" ? placeholder : undefined} inputMode="tel" dir="ltr" className="tabular-nums" disabled={busy} />
   );
   return (
     <FormPage

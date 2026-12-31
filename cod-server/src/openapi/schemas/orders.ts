@@ -129,6 +129,9 @@ const OrderBaseSchema = z.object({
     description: "Commune Arabic name, joined from reference table",
     example: "بئر مراد رايس",
   }),
+  countryCode: z.string().nullable(),
+  postalCode: z.string().nullable(),
+  region: z.string().nullable(),
   city: z.string().nullable(),
   address: z.string().nullable(),
 

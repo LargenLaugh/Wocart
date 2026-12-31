@@ -74,12 +74,19 @@ export interface CreateCustomerData {
   phone: string;
   phone2?: string;
   email?: string;
-  wilayaId: number;
-  communeId?: string;
+  countryCode?: string;
+  postalCode?: string;
+  city?: string | null;
+  region?: string;
+  wilayaId: number | null;
+  communeId?: string | null;
   address?: string;
 }
 
 export interface UpdateCustomerData {
+  region?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
   name?: string;
   phone?: string;
   phone2?: string | null;
@@ -206,7 +213,7 @@ export async function getCustomerByPhone(db: AppDb, phone: string) {
  */
 export async function orderCustomerId(
   db: AppDb,
-  data: { customerId: string; name: string; phone: string; email?: string | null; wilayaId: number; communeId?: string | null; address?: string | null; now: string },
+  data: { customerId: string; name: string; phone: string; email?: string | null; countryCode?: string; region?: string; postalCode?: string; city?: string | null; wilayaId: number | null; communeId?: string | null; address?: string | null; now: string },
 ): Promise<string> {
   const known = await db
     .select({ id: customers.id })
@@ -220,7 +227,7 @@ export async function orderCustomerId(
   }
 
   const [wilayaRow, communeRow] = await Promise.all([
-    db.select({ nameAr: wilayas.nameAr }).from(wilayas).where(eq(wilayas.id, data.wilayaId)).get(),
+    data.wilayaId == null ? null : db.select({ nameAr: wilayas.nameAr }).from(wilayas).where(eq(wilayas.id, data.wilayaId)).get(),
     data.communeId
       ? db.select({ nameAr: communes.nameAr }).from(communes).where(eq(communes.id, data.communeId)).get()
       : Promise.resolve(null),
@@ -235,7 +242,11 @@ export async function orderCustomerId(
       email: data.email ?? null,
       wilayaId: data.wilayaId,
       communeId: data.communeId ?? null,
-      wilaya: wilayaRow?.nameAr ?? String(data.wilayaId),
+      countryCode: data.countryCode,
+      postalCode: data.postalCode,
+      region: data.region,
+      city: data.city,
+      wilaya: wilayaRow?.nameAr ?? data.region ?? data.city ?? String(data.wilayaId),
       commune: communeRow?.nameAr ?? null,
       address: data.address ?? null,
       createdAt: data.now,
@@ -257,7 +268,7 @@ export async function createCustomer(db: AppDb, customerData: CreateCustomerData
   const now = new Date().toISOString();
   const customerId = crypto.randomUUID();
 
-  const wilayaRow = await db
+  const wilayaRow = customerData.wilayaId == null ? null : await db
     .select({ nameAr: wilayas.nameAr })
     .from(wilayas)
     .where(eq(wilayas.id, customerData.wilayaId))
@@ -281,7 +292,11 @@ export async function createCustomer(db: AppDb, customerData: CreateCustomerData
     email: customerData.email ?? null,
     wilayaId: customerData.wilayaId,
     communeId: customerData.communeId ?? null,
-    wilaya: wilayaRow?.nameAr ?? String(customerData.wilayaId),
+    countryCode: customerData.countryCode ?? "DZ",
+    postalCode: customerData.postalCode ?? null,
+    city: customerData.city ?? null,
+    region: customerData.region || null,
+    wilaya: wilayaRow?.nameAr ?? (customerData.region || customerData.city || String(customerData.wilayaId)),
     commune: communeName,
     address: customerData.address || null,
     createdAt: now,
@@ -299,6 +314,7 @@ export async function updateCustomer(
 ) {
   const updateData: Record<string, unknown> = { ...updates };
 
+  if (updates.region || updates.city) updateData.wilaya = updates.region || updates.city;
   if (updates.wilayaId !== undefined) {
     const wilayaRow = await db
       .select({ nameAr: wilayas.nameAr })

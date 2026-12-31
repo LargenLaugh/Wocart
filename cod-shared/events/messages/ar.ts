@@ -47,10 +47,10 @@ export const ar: MessageLanguage = {
         ? `⏱️ نُقل الطلب رقم ${e.data.order.number} من ${e.data.previousAssignee.name} إلى ${e.data.assignee.name}: لم يُعالَج في الوقت`
         : `👤 الطلب رقم ${e.data.order.number} أُسند إلى ${e.data.assignee.name}`,
     "order.unassigned": (e) => `👤 الطلب رقم ${e.data.order.number} لم يعد مسندًا إلى أحد`,
-    "order.callback_scheduled": (e) =>
+    "order.callback_scheduled": (e, timezone) =>
       e.data.previousAt
-        ? `⏰ تغيّر موعد إعادة الاتصال بزبون الطلب رقم ${e.data.order.number}: ${storeTime("ar-DZ", e.data.at)}`
-        : `⏰ إعادة الاتصال بزبون الطلب رقم ${e.data.order.number}: ${storeTime("ar-DZ", e.data.at)}`,
+        ? `⏰ تغيّر موعد إعادة الاتصال بزبون الطلب رقم ${e.data.order.number}: ${storeTime("ar-DZ", e.data.at, timezone)}`
+        : `⏰ إعادة الاتصال بزبون الطلب رقم ${e.data.order.number}: ${storeTime("ar-DZ", e.data.at, timezone)}`,
     "order.callback_cleared": (e) => `🔕 أُلغي موعد إعادة الاتصال بزبون الطلب رقم ${e.data.order.number}`,
     "order.callback_due": (e) => `⏰ حان وقت إعادة الاتصال بزبون الطلب رقم ${e.data.order.number}`,
     "shipment.handed_off": (e) => `🚚 تم تسليم الطلب رقم ${e.data.order.number} للتوصيل`,

@@ -23,6 +23,7 @@ async function sha256hex(value: string): Promise<string> {
 }
 
 function normalisePhone(raw: string): string {
+  if (raw.startsWith("+")) return raw.replace(/\D/g, "");
   let p = raw.replace(/\D/g, "");
   p = p.replace(/^0+/, "");
   if (!p.startsWith(DZ_COUNTRY_CODE)) p = DZ_COUNTRY_CODE + p;
@@ -49,6 +50,7 @@ function normaliseName(raw: string): string {
 
 export interface CapiUserData {
   phone: string;
+  countryCode?: string | null;
   /**
    * Captured at checkout when the merchant enables the email field. Optional
    * for the same reason the field is: most stores never ask for one, and an
@@ -99,7 +101,7 @@ export async function sendCapiEvent(
 
   const userData: Record<string, string> = {
     ph: await sha256hex(normalisePhone(ud.phone)),
-    country: await sha256hex("dz"),
+    country: await sha256hex((ud.countryCode ?? "DZ").toLowerCase()),
   };
   // Email is the strongest identifier Meta matches on after the phone, so it is
   // sent whenever the shopper gave one — the whole reason orders.customer_email

@@ -78,6 +78,12 @@ export function toLocalAlgerianMobile(raw: string): string | null {
  * leading 0 left off. Never true for an empty or too-short number.
  */
 export function samePhone(a: string, b: string): boolean {
+  // The stored calling code determines which domestic spelling can match.
+  for (const [known, typed] of [[a, b], [b, a]]) {
+    if (!known.startsWith("+")) continue;
+    const country = Object.keys(PLAN).find(key => normalizePhoneForCountry(known, key) === known);
+    if (country) return normalizePhoneForCountry(typed, country) === known;
+  }
   const left = normalizeAlgerianPhone(a);
   const right = normalizeAlgerianPhone(b);
   if (left && right) return left === right;
@@ -85,4 +91,36 @@ export function samePhone(a: string, b: string): boolean {
   const x = national(a);
   const y = national(b);
   return x.length >= 8 && x === y;
+}
+
+const PLAN = {
+  HU: ["36", /^(?:1\d{7}|[2-9]\d{7,8})$/],
+  PL: ["48", /^[1-9]\d{8}$/],
+  NL: ["31", /^[1-9]\d{8}$/],
+  DK: ["45", /^[2-9]\d{7}$/],
+  US: ["1", /^[2-9]\d{2}[2-9]\d{6}$/],
+} as const;
+
+export function normalizePhoneForCountry(raw: string, country: string): string | null {
+  if (typeof raw !== "string" || raw.length > 64) return null;
+  if (country === "DZ") return toLocalAlgerianMobile(raw);
+  if (!Object.hasOwn(PLAN, country)) return null;
+  const [prefix, national] = PLAN[country as keyof typeof PLAN];
+  let digits = clean(raw).replace(/^00/, "+");
+  if (digits.startsWith("+")) {
+    if (!digits.startsWith("+" + prefix)) return null;
+    digits = digits.slice(prefix.length + 1);
+  } else if (!national.test(digits) && digits.startsWith(prefix) && national.test(digits.slice(prefix.length))) {
+    digits = digits.slice(prefix.length);
+  } else if (country === "HU") {
+    digits = digits.replace(/^06/, "");
+  } else if (country === "NL") {
+    digits = digits.replace(/^0/, "");
+  }
+  return national.test(digits) ? "+" + prefix + digits : null;
+}
+
+export function canonicalPhone(raw: string): string | null {
+  return toLocalAlgerianMobile(raw) ?? (raw.startsWith("+") ? Object.keys(PLAN)
+    .map(country => normalizePhoneForCountry(raw, country)).find(Boolean) ?? null : null);
 }

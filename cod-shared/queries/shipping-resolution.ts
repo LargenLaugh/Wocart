@@ -24,6 +24,7 @@ import {
   shippingRuleCommunes,
 } from "../db/schema";
 import type { AppDb } from "../db/client";
+import { hasAtMostDecimals, currencyDecimals } from "../i18n/currency";
 import { chunkIds } from "./d1-limits";
 
 export interface DeliveryFeeParams {
@@ -32,7 +33,7 @@ export interface DeliveryFeeParams {
    * that is the shape callers without product context use.
    */
   productIds: string[];
-  wilayaId: number;
+  wilayaId: number | null;
   /** null skips commune resolution and stops at the wilaya rule. */
   communeId?: string | null;
   deliveryType: "home" | "stop_desk";
@@ -51,6 +52,8 @@ export interface DeliveryFeeParams {
 
 /** Store settings that change what delivery costs. */
 interface DeliveryPricingSettings {
+  country?: string;
+  currency?: string;
   freeShippingThreshold: number | null;
   cartShippingMode: "highest" | "default_profile";
 }
@@ -123,6 +126,8 @@ export async function resolveDeliveryFee(
   const settingsStatement = storeId
     ? db
         .select({
+          country: stores.country,
+          currency: stores.currency,
           freeShippingThreshold: stores.freeShippingThreshold,
           cartShippingMode: stores.cartShippingMode,
         })
@@ -163,6 +168,22 @@ export async function resolveDeliveryFee(
     defaultProfileId,
     settings.cartShippingMode,
   );
+
+  if (settings.country && settings.country !== "DZ") {
+    if (!profileIds.length || deliveryType !== "home") return null;
+    const rates = await db.select({
+      enabled: shippingProfiles.flatHomeEnabled,
+      price: shippingProfiles.flatHomePrice,
+    }).from(shippingProfiles).where(inArray(shippingProfiles.id, profileIds)).all();
+    if (rates.length !== profileIds.length) return null;
+    let fee = 0;
+    for (const { enabled, price } of rates) {
+      if (!enabled || price === null || price < 0 || !hasAtMostDecimals(price, currencyDecimals(settings.currency))) return null;
+      fee = Math.max(fee, price);
+    }
+    return meetsFreeDeliveryThreshold(settings.freeShippingThreshold, subtotal) ? 0 : fee;
+  }
+  if (wilayaId == null) return null;
 
   // No profile anywhere: fresh store, nothing configured. Not a refusal.
   if (profileIds.length === 0) return 0;

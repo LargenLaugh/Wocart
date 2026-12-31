@@ -10,7 +10,7 @@
 
 import type { AppDb } from "../db/client";
 import { storeOtpConfig } from "../db/schema";
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns, sql } from "drizzle-orm";
 
 export interface OtpConfig {
   storeId: string;
@@ -40,9 +40,12 @@ export async function getOtpConfig(db: AppDb, storeId: string): Promise<OtpConfi
 export async function getOtpConfigRaw(
   db: AppDb,
   storeId: string
-): Promise<typeof storeOtpConfig.$inferSelect | undefined> {
+): Promise<(typeof storeOtpConfig.$inferSelect & { country?: string }) | undefined> {
   return db
-    .select()
+    .select({
+      ...getTableColumns(storeOtpConfig),
+      country: sql<string>`(select country from stores where id = ${storeId})`,
+    })
     .from(storeOtpConfig)
     .where(eq(storeOtpConfig.storeId, storeId))
     .get();

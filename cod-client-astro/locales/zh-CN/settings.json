@@ -1,6 +1,9 @@
 {
   "page_title": "设置",
   "store": {
+    "country": "店铺国家",
+    "timezone": "时区",
+    "geolocation": "允许顾客使用当前位置填写地址",
     "title": "设置",
     "general_title": "常规",
     "general_subtitle": "店铺名称、徽标和货币符号，会在所有相关位置显示。",
@@ -72,6 +75,9 @@
     "languages_subtitle": "网店前台提供的语言。添加语言并完成翻译后，即可将其发布。"
   },
   "shipping": {
+    "flat_rate": "送货上门固定运费",
+    "flat_enabled": "启用送货上门",
+    "flat_invalid": "请按店铺币种填写正确的运费",
     "title": "运费设置",
     "subtitle": "按省份设置送货上门和自提点取货的运费",
     "no_profile": "尚未配置运费方案",

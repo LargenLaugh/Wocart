@@ -11,6 +11,7 @@
  * ```
  */
 
+import { marketContent } from "../market";
 import { ar } from "./ar";
 import { da } from "./da";
 import { en } from "./en";
@@ -69,11 +70,13 @@ export function resolveContent(
   lang: string,
   overrides?: Readonly<Record<string, unknown>> | null,
   cash = true,
+  country = "DZ",
 ): StoreFrontContent {
   // The SDK's one policy: only string values for keys the pack declares (the
   // pack owns the vocabulary), so a nested, unknown or non-string edit — a
   // live store once carried `{"hero":{"title":"…"}}` — degrades to the pack.
-  return resolveThemeContent({ content: cash ? packs : (onlineOnlyPacks as unknown as Packs) }, lang, overrides, { defaultLocale: DEFAULT_LANGUAGE }) as unknown as StoreFrontContent;
+  const words = resolveThemeContent({ content: cash ? packs : (onlineOnlyPacks as unknown as Packs) }, lang, overrides, { defaultLocale: DEFAULT_LANGUAGE }) as unknown as StoreFrontContent;
+  return marketContent(words, country, lang, overrides);
 }
 
 /**

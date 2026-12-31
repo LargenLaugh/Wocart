@@ -101,6 +101,25 @@ describe("holding an order for its payment", () => {
 });
 
 describe("an order that is paid", () => {
+  it.each(["paid", "cash"])("keeps international customer and order addresses when a pending order becomes %s", async mode => {
+    await d1.db.update(schema.stores).set({ country: "PL", currency: "PLN" });
+    const address = {
+      countryCode: "PL", phone: "+48501234567", city: "Warszawa", postalCode: "00-001",
+      region: "Mazowieckie", address: "Main 1", wilayaId: null, communeId: null,
+    };
+    const held = await hold({ ...address, deliveryFee: 4.75 }, T, { ...START, currency: "PLN" });
+    if (mode === "paid") {
+      const response = read(held, "paid", { currency: "PLN" });
+      await settlePayment(d1.db, held.paymentId, response, at(4));
+      await settlePayment(d1.db, held.paymentId, response, at(5));
+    } else {
+      expect(await placeInCash(d1.db, held.orderId, at(4))).toBe("placed");
+      expect(await placeInCash(d1.db, held.orderId, at(5))).toBe("already");
+    }
+    expect(await d1.db.select().from(schema.orders)).toMatchObject([{ ...address, deliveryFee: 4.75 }]);
+    expect(await d1.db.select().from(schema.customers)).toMatchObject([address]);
+  });
+
   it("becomes the order it was held as, with nothing left to collect, confirmed by itself", async () => {
     const held = await hold({ checkoutKey: "key-1", customerEmail: "amel@example.com" });
     const payment = await settlePayment(d1.db, held.paymentId, read(held, "paid"), at(4));
