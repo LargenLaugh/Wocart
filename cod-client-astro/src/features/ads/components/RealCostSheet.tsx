@@ -1,3 +1,4 @@
+import { useStoreCurrency } from "@/lib/store-currency";
 import { useState } from "react";
 import { AlertTriangle, Check, Coins, Trash2 } from "lucide-react";
 import { Alert, Button, Dialog, Field, IconButton, Input, Select, useConfirmDialog } from "@/components/ui";
@@ -10,8 +11,7 @@ import { removeRealCost, setRealCost } from "../api";
 import { adsError, dinarsPerUnit, paidInDinars, plausibleRealCost } from "../model";
 import type { AdAccount, AdAccountRealCost } from "../types";
 
-const CARD_CURRENCIES = ["EUR", "USD", "DZD"] as const;
-type CardCurrency = (typeof CARD_CURRENCIES)[number];
+
 const MAX_TOP_UP = 1_000_000_000;
 
 /**
@@ -22,13 +22,15 @@ const MAX_TOP_UP = 1_000_000_000;
  * theirs, and one entered by mistake is removed.
  */
 export function RealCostSheet({ account, costs, canManage, onClose, onChanged }: { account: AdAccount; costs: AdAccountRealCost[]; canManage: boolean; onClose: () => void; onChanged: () => void }) {
+  const base = useStoreCurrency();
+  const cardCurrencies = [...new Set(["EUR", "USD", base.code])];
   const t = useT("ads");
   const common = useT("common");
   const locale = useLocale();
   const confirm = useConfirmDialog();
   const [chargedText, setChargedText] = useState("");
   const [cardText, setCardText] = useState("");
-  const [cardCurrency, setCardCurrency] = useState<CardCurrency>("EUR");
+  const [cardCurrency, setCardCurrency] = useState("EUR");
   const [unitText, setUnitText] = useState("");
   const [validFrom, setValidFrom] = useState(storeDay());
   const [showErrors, setShowErrors] = useState(false);
@@ -37,7 +39,7 @@ export function RealCostSheet({ account, costs, canManage, onClose, onChanged }:
 
   const charged = parseAmount(chargedText, MAX_TOP_UP);
   const card = parseAmount(cardText, MAX_TOP_UP);
-  const unit = cardCurrency === "DZD" ? null : parseAmount(unitText, 100_000);
+  const unit = cardCurrency === base.code ? null : parseAmount(unitText, 100_000);
   const paid = card === null ? null : paidInDinars(card, cardCurrency, unit);
   const perUnit = charged === null ? null : dinarsPerUnit(charged, paid);
   const history = costs.filter((cost) => cost.accountId === account.accountId).sort((a, b) => b.validFrom.localeCompare(a.validFrom));
@@ -114,8 +116,8 @@ export function RealCostSheet({ account, costs, canManage, onClose, onChanged }:
             <Field label={t("real_cost.card")} hint={t("real_cost.card_hint")} error={showErrors && card === null ? t("real_cost.amount_error") : undefined}>
               <div className="flex items-center gap-2">
                 <Input value={cardText} onChange={(event) => setCardText(event.currentTarget.value)} inputMode="decimal" dir="ltr" placeholder="6.69" />
-                <Select aria-label={t("real_cost.card_currency")} value={cardCurrency} onChange={(event) => setCardCurrency(event.currentTarget.value as CardCurrency)} wrapperClassName="w-24 shrink-0">
-                  {CARD_CURRENCIES.map((currency) => (
+                <Select aria-label={t("real_cost.card_currency")} value={cardCurrency} onChange={(event) => setCardCurrency(event.currentTarget.value)} wrapperClassName="w-24 shrink-0">
+                  {cardCurrencies.map((currency) => (
                     <option key={currency} value={currency}>
                       {signOf(currency)}
                     </option>
@@ -124,11 +126,11 @@ export function RealCostSheet({ account, costs, canManage, onClose, onChanged }:
               </div>
             </Field>
 
-            {cardCurrency !== "DZD" && (
+            {cardCurrency !== base.code && (
               <Field label={t("real_cost.unit", { currency: signOf(cardCurrency) })} hint={t("real_cost.unit_hint", { currency: signOf(cardCurrency) })} error={showErrors && unit === null ? t("real_cost.amount_error") : undefined}>
                 <div className="flex items-center gap-2">
                   <Input value={unitText} onChange={(event) => setUnitText(event.currentTarget.value)} inputMode="decimal" dir="ltr" placeholder="280" />
-                  <span className="w-10 shrink-0 text-sm font-medium text-muted-foreground">{signOf("DZD")}</span>
+                  <span className="w-10 shrink-0 text-sm font-medium text-muted-foreground">{base.symbol}</span>
                 </div>
               </Field>
             )}
@@ -136,8 +138,8 @@ export function RealCostSheet({ account, costs, canManage, onClose, onChanged }:
             <section aria-live="polite" className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
               {charged !== null && paid !== null && perUnit !== null ? (
                 <>
-                  <p className="text-muted-foreground">{t("real_cost.sum", { charged: formatIn(charged, account.currency, locale), paid: formatIn(paid, "DZD", locale) })}</p>
-                  <p className="mt-1 font-semibold text-foreground">{t("real_cost.result", { unit: formatIn(1, account.currency, locale), value: formatIn(perUnit, "DZD", locale, 3) })}</p>
+                  <p className="text-muted-foreground">{t("real_cost.sum", { charged: formatIn(charged, account.currency, locale), paid: formatIn(paid, base.code, locale) })}</p>
+                  <p className="mt-1 font-semibold text-foreground">{t("real_cost.result", { unit: formatIn(1, account.currency, locale), value: formatIn(perUnit, base.code, locale, 3) })}</p>
                   {!plausibleRealCost(account.currency, perUnit) && (
                     <p className="mt-2 flex items-start gap-2 text-tone-warning-text">
                       <AlertTriangle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -167,8 +169,8 @@ export function RealCostSheet({ account, costs, canManage, onClose, onChanged }:
               {history.map((cost) => (
                 <li key={cost.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                   <span className="min-w-0">
-                    <span className="block text-foreground">{t("real_cost.line", { unit: formatIn(1, account.currency, locale), value: formatIn(cost.dinarsPerUnit, "DZD", locale, 3), date: formatStoreDay(cost.validFrom, locale) })}</span>
-                    <span className="block text-xs text-muted-foreground">{t("real_cost.sum", { charged: formatIn(cost.charged, account.currency, locale), paid: formatIn(cost.paidDzd, "DZD", locale) })}</span>
+                    <span className="block text-foreground">{t("real_cost.line", { unit: formatIn(1, account.currency, locale), value: formatIn(cost.dinarsPerUnit, base.code, locale, 3), date: formatStoreDay(cost.validFrom, locale) })}</span>
+                    <span className="block text-xs text-muted-foreground">{t("real_cost.sum", { charged: formatIn(cost.charged, account.currency, locale), paid: formatIn(cost.paidDzd, base.code, locale) })}</span>
                   </span>
                   {canManage && (
                     <IconButton type="button" onClick={() => void remove(cost)} aria-label={t("real_cost.remove")} title={t("real_cost.remove")}>

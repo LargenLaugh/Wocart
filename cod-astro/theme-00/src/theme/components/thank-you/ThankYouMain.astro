@@ -7,7 +7,7 @@ import type { InferProps } from "@wocart/theme";
 import Section from "@/theme/components/ui/Section.astro";
 import type { StoreFrontContent } from "@/theme/content";
 import type { thankYouMain } from "@/theme/catalog/thank-you/thank-you-main.def";
-import { formatAmount, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { formatAmount, isPrefixCurrency } from "@/theme/utils/money";
 import { storeWhatsApp } from "@/theme/utils/whatsapp";
 
 type Props = Pick<InferProps<typeof thankYouMain>, "showSteps" | "showTrackOrder" | "scheme" | "style"> & {
@@ -20,7 +20,7 @@ const store = Astro.locals.store;
 const { config, isRTL } = store;
 const prefixCurrency = isPrefixCurrency(config.currency, config.currencySymbol);
 const whatsapp = storeWhatsApp(store, { kind: "order", order: order.number, url: canonicalUrl(Astro.url.origin, store, Astro.url.search) });
-const totalFormatted = order.total !== null ? formatAmount(order.total, MONEY_LOCALE, config.currency) : null;
+const totalFormatted = order.total !== null ? formatAmount(order.total, Astro.locals.store.locale, config.currency) : null;
 const steps = [
   { icon: "heroicons:phone", title: content.step1Title, sub: content.step1Sub },
   { icon: "heroicons:cube", title: content.step2Title, sub: content.step2Sub },

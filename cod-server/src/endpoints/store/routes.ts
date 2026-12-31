@@ -411,11 +411,11 @@ const getShippingRatesRoute = defineRoute({
             z.string(),
             z.object({
               home: z.number().openapi({
-                description: "Home delivery price (DZD)",
+                description: "Home delivery price (store currency)",
                 example: 400,
               }),
               stopDesk: z.number().openapi({
-                description: "Stop-desk / post-office pickup price (DZD)",
+                description: "Stop-desk / post-office pickup price (store currency)",
                 example: 350,
               }),
             })

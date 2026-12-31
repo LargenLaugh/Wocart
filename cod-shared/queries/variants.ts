@@ -1,5 +1,6 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { offers, products, productVariants, stockMovements } from "../db/schema";
+import { storeCurrencySql } from "../events/snapshots";
 import type { AppDb } from "../db/client";
 import { planVariantSync, type DesiredVariant, type VariantSyncRefusal } from "../catalog/variants";
 import { parseVariantOptions, type VariantOption } from "../i18n/translations";
@@ -105,7 +106,7 @@ export async function createVariant(db: AppDb, productId: string, data: CreateVa
       id,
       productId,
       variations: JSON.stringify(data.variations),
-      currency: data.currency ?? "DZD",
+      currency: data.currency ?? storeCurrencySql,
       price: data.price,
       compareAtPrice: data.compareAtPrice ?? null,
       costPrice: data.costPrice ?? null,
@@ -393,7 +394,7 @@ export async function syncProductVariants(
   for (const { position, row } of plan.create) {
     const id = crypto.randomUUID();
     const after = fields(row, position);
-    statements.push(db.insert(productVariants).values({ id, productId, currency: product.currency ?? "DZD", isDefault: false, ...after, createdAt: now, updatedAt: now }));
+    statements.push(db.insert(productVariants).values({ id, productId, currency: product.currency ?? storeCurrencySql, isDefault: false, ...after, createdAt: now, updatedAt: now }));
     if (product.trackInventory && after.inventory > 0) {
       statements.push(buildInventoryMovement(db, { productId, variantId: id, delta: after.inventory, qtyBefore: 0, qtyAfter: after.inventory, reason: "Opening stock — variant created" }));
     }

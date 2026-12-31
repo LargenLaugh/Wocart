@@ -1,8 +1,8 @@
 {
   "currency": {
-    "symbol": "دج",
-    "name": "دينار جزائري",
-    "per_meter": "دج/م"
+    "symbol": "{storeSymbol}",
+    "name": "{storeCurrencyName}",
+    "per_meter": "{storeSymbol}/م"
   },
   "move_up": "تحريك للأعلى",
   "move_down": "تحريك للأسفل",

@@ -24,6 +24,7 @@
  * carry it, and the UI keeps its server-rendered text instead of inventing a
  * fallback in a language the shopper may not read.
  */
+import { pageMoney } from "../utils/money";
 import { messageData } from "../content/messages";
 import type { MediaDelivery, ProductDetail } from "@wocart/storefront";
 import { buildVariantImageMap } from "../utils/variant-images";
@@ -102,7 +103,7 @@ export interface ProductPageData {
 export interface ProductPageDataInput {
   product: Pick<
     ProductDetail,
-    "id" | "name" | "trackInventory" | "inventory" | "variants" | "variantOptions" | "offers" | "quantityPricing"
+    "id" | "name" | "currency" | "trackInventory" | "inventory" | "variants" | "variantOptions" | "offers" | "quantityPricing"
   > & { images?: ProductDetail["images"] };
   media?: MediaDelivery;
   currencySymbol: string;
@@ -130,7 +131,7 @@ export function buildProductPageData(input: ProductPageDataInput): Record<string
     "data-product-id": product.id,
     "data-product-name": product.name,
     "data-cur": currencySymbol,
-    "data-currency-code": currencyCode ?? "DZD",
+    "data-currency-code": currencyCode || product.currency,
     "data-is-rtl": isRTL ? "1" : "0",
     "data-base-price": String(basePrice),
     "data-track-inventory": product.trackInventory ? "1" : "0",
@@ -166,12 +167,13 @@ export function readProductPageData(root: ParentNode = document): ProductPageDat
   const el = root.querySelector<HTMLElement>(`#${PRODUCT_PAGE_DATA_ID}`);
   if (!el) return null;
   const d = el.dataset;
+  const { currency, currencyCode } = pageMoney(el);
 
   return {
     productId: d.productId ?? "",
     productName: d.productName ?? "",
-    currencySymbol: d.cur ?? "",
-    currencyCode: d.currencyCode || "DZD",
+    currencySymbol: currency,
+    currencyCode,
     isRTL: d.isRtl === "1",
     basePrice: finiteNumber(d.basePrice) ?? 0,
     trackInventory: d.trackInventory === "1",

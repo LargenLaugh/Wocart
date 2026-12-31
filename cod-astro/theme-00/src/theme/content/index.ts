@@ -12,6 +12,7 @@
  */
 
 import { marketContent } from "../market";
+import { DEFAULT_LANGUAGE } from "./locale";
 import { ar } from "./ar";
 import { da } from "./da";
 import { en } from "./en";
@@ -43,7 +44,7 @@ type Packs = Readonly<Record<string, Readonly<Record<string, string>>>>;
 const packs = languages as unknown as Packs;
 
 /** The pack a store language without its own pack falls back to. */
-export const DEFAULT_LANGUAGE: SupportedLanguage = "ar";
+export { DEFAULT_LANGUAGE };
 
 /**
  * Resolve content for a given language with optional dashboard overrides

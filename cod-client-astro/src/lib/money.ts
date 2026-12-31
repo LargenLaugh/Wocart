@@ -1,12 +1,16 @@
 import type { Locale } from "@/i18n/config";
 import type { StoreLocale } from "../../../cod-shared/i18n/locales";
 import { apart } from "./apart";
-import { activeStoreCurrency } from "./store-currency";
+import { isStoreCurrency } from "../../../cod-shared/i18n/currency";
+import { activeStoreCurrency, resolveStoreCurrency } from "./store-currency";
 import { intlLocale } from "./store-time";
 
-const SIGNS: Record<string, string> = { DZD: "DA", HUF: "Ft", PLN: "zł", EUR: "€", DKK: "kr.", USD: "$" };
 /** A currency's sign as merchants write it: DA, Ft, zł, €, kr., $; any other by its code. */
-export const signOf = (currency: string) => SIGNS[currency] ?? currency;
+export function signOf(currency: string): string {
+  const active = activeStoreCurrency();
+  if (currency === active.code) return active.symbol;
+  return isStoreCurrency(currency) ? resolveStoreCurrency({ currency }).symbol : currency;
+}
 
 /** An amount then its sign, kept in one direction inside any sentence: money with two decimals when it has cents, a rate with up to `digits`. */
 export function formatIn(amount: number, currency: string, locale: string, digits = 2): string {

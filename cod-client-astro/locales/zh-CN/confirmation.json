@@ -148,7 +148,7 @@
     "total": "合计",
     "edit_title": "{name} 的薪资",
     "kind": "薪资类型",
-    "amount": "金额 (DA)",
+    "amount": "金额 ({storeSymbol})",
     "from": "生效日期",
     "add_rate": "添加",
     "rates_empty": "尚未设置薪资。",

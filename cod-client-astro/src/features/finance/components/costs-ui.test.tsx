@@ -240,7 +240,7 @@ describe("the month's costs", () => {
     expect(sheet().textContent).toContain("What does 1 $ cost you?");
     expect(field("From")?.value).toBe("2026-11-01");
     api.setRate.mockResolvedValue({ id: "u1", currency: "USD", dzdPerUnit: 250, validFrom: "2026-11-01", createdAt: T });
-    await type(field("In dinars"), "250");
+    await type(field("Equivalent amount (DA)"), "250");
     await click(buttons(sheet(), "Save the rate")[0]);
     expect(api.setRate).toHaveBeenCalledWith({ currency: "USD", dzdPerUnit: 250, validFrom: "2026-11-01" });
     expect(toast.success).toHaveBeenCalledWith("Rate saved");

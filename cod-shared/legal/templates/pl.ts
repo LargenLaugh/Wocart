@@ -32,7 +32,7 @@ export const pl: LegalTemplatePack = {
       section(
         "Produkty i ceny",
         p(
-          "Wszystkie podane ceny wyrażone są w dinarach algierskich. Cena produktu nie obejmuje opłaty za dostawę, która jest obliczana na podstawie Twojej wilayi oraz wybranej metody dostawy i wyświetlana przed złożeniem zamówienia.",
+          "Ceny podano w walucie widocznej obok każdej kwoty. Cena produktu nie obejmuje opłaty za dostawę, która jest obliczana na podstawie Twojej wilayi oraz wybranej metody dostawy i wyświetlana przed złożeniem zamówienia.",
         ),
         p(
           "Dokładamy wszelkich starań, aby prezentować dokładne zdjęcia i opisy. W zależności od ekranu mogą występować niewielkie różnice w kolorach lub wyglądzie.",

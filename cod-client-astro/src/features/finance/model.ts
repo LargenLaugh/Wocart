@@ -25,20 +25,20 @@ export interface CostPreset {
   key: string;
   category: CostCategory;
   charge: CostCharge;
-  currency: Currency;
+  currency?: Currency;
 }
 
 /** What an Algerian store usually pays for: picking one fills the form, and everything stays editable. */
 export const PRESETS: readonly CostPreset[] = [
   { key: "tiktok_ads", category: "ads", charge: "daily", currency: "USD" },
-  { key: "packaging", category: "packaging", charge: "per_shipped", currency: "DZD" },
-  { key: "call_center", category: "calls", charge: "per_delivered", currency: "DZD" },
-  { key: "phone_credit", category: "calls", charge: "monthly", currency: "DZD" },
-  { key: "rent", category: "rent", charge: "monthly", currency: "DZD" },
-  { key: "salary", category: "salaries", charge: "monthly", currency: "DZD" },
-  { key: "subscription", category: "software", charge: "monthly", currency: "DZD" },
-  { key: "shoot", category: "content", charge: "once", currency: "DZD" },
-  { key: "influencer", category: "content", charge: "once", currency: "DZD" },
+  { key: "packaging", category: "packaging", charge: "per_shipped" },
+  { key: "call_center", category: "calls", charge: "per_delivered" },
+  { key: "phone_credit", category: "calls", charge: "monthly" },
+  { key: "rent", category: "rent", charge: "monthly" },
+  { key: "salary", category: "salaries", charge: "monthly" },
+  { key: "subscription", category: "software", charge: "monthly" },
+  { key: "shoot", category: "content", charge: "once" },
+  { key: "influencer", category: "content", charge: "once" },
 ];
 
 /**

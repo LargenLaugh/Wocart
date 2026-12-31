@@ -502,7 +502,7 @@
     "customer_name": "Nom du client",
     "phone": "Téléphone",
     "address": "Adresse",
-    "amount": "Montant à encaisser (DA)",
+    "amount": "Montant à encaisser ({storeSymbol})",
     "save": "Enregistrer",
     "updated": "Colis modifié"
   },
@@ -758,7 +758,7 @@
     "error_variant_required": "Choisissez une variante pour chaque produit vendu par variante.",
     "error_unavailable": "Un produit ou une variante n'est plus disponible.",
     "error_no_lines": "La commande doit garder au moins un produit.",
-    "error_fee": "Saisissez des frais de livraison en dinars entiers, 0 ou plus.",
+    "error_fee": "Saisissez des frais de livraison positifs ou nuls par pas de {step} {storeSymbol}.",
     "search_product": "Rechercher par nom ou SKU",
     "no_product_found": "Aucun produit actif ne correspond"
   },
@@ -856,9 +856,9 @@
     "refund": {
       "open": "Noter un remboursement",
       "title": "Noter un remboursement",
-      "amount": "Montant remboursé (DA)",
+      "amount": "Montant remboursé ({storeSymbol})",
       "moves_nothing": "Ceci le note seulement. Remboursez d'abord le client, chez {provider} ou en main propre.",
-      "most": "Au plus {amount}, en dinars entiers.",
+      "most": "Remboursement maximal de {amount}.",
       "save": "Noter",
       "saved": "Remboursement noté",
       "error": "Le remboursement n'a pas pu être noté. Réessayez.",

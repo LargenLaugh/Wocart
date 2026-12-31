@@ -9,10 +9,10 @@ const OFFER_WORDS: Record<Exclude<OfferWriteProblem["reason"], "conflict">, stri
   tiers_not_allowed: 'Only a "quantity_price" offer has tiers: leave tiers out of a "free" or "free_shipping" offer.',
   schedule_ends_before_start: "endsAt must come after startsAt.",
   trigger_quantity: "triggerQuantity is a whole number of at least 1.",
-  empty: 'A "quantity_price" offer needs tiers: [{"quantity": 2, "price": 3500}, …], each the whole price in DZD for that many units.',
+  empty: 'A "quantity_price" offer needs tiers: [{"quantity": 2, "price": 3500}, …], each the total price in store currency for that many units.',
   too_many_tiers: `A "quantity_price" offer has at most ${MAX_PRICE_TIERS} tiers.`,
   duplicate_quantity: "Each tier has a different quantity.",
-  invalid_tier: `Each tier is {quantity: a whole number from 1 to ${MAX_TIER_QUANTITY}, price: a whole number of DZD of at least 0}.`,
+  invalid_tier: `Each tier is {quantity: a whole number from 1 to ${MAX_TIER_QUANTITY}, price: a nonnegative total in store currency}.`,
   unknown_product: "triggerProductId or rewardProductId names no product: listProducts gives their ids.",
   variant_not_of_product: "triggerVariantId or rewardVariantId is not a variant of its product: listProductVariants gives them.",
   variant_removed: 'A variant this offer was locked to was removed, so it was switched off (pausedReason "variant_removed"). To switch it on, send triggerVariantId, and rewardVariantId for a "free" offer, with status "active": a variant id from listProductVariants, or null for any variant. Ask the merchant which they want.',
@@ -31,7 +31,7 @@ export function offerProblemWords(problem: OfferWriteProblem): string {
 
 const COUPON_WORDS: Record<Exclude<CouponWriteProblem["reason"], "code_taken">, string> = {
   invalid_code: "code is 3 to 32 Latin letters, digits, _ or - (spaces are dropped and letters upper-cased: \"ramadan 10\" is saved as RAMADAN10).",
-  invalid_value: 'value is 1 to 100 for "percentage", at least 1 DZD for "fixed_amount", and 0 for "free_shipping".',
+  invalid_value: 'value is 1 to 100 for "percentage", at least 1 store currency for "fixed_amount", and 0 for "free_shipping".',
   max_discount_not_allowed: 'Only a "percentage" coupon has a maxDiscount: leave it out.',
   invalid_amount: "maxDiscount, minSubtotal and minQuantity are whole numbers of at least 1, or left out.",
   minimum_conflict: "A coupon has minSubtotal or minQuantity, not both.",

@@ -3,6 +3,7 @@
  * rules, so every screen words the same state the same way.
  */
 
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { META_ACCOUNT_STATUSES } from "../../../../cod-shared/marketing/model";
 import type { AdAccount, AdsConnection } from "./types";
 
@@ -43,8 +44,8 @@ export const RATED_CURRENCIES = ["USD", "EUR"] as const;
 export type RateNeed = "none" | "set_rate" | "not_supported";
 
 /** Whether an account's spend can be counted in dinars: DZD as is, USD or EUR at the merchant's rate, others not. */
-export function rateNeed(currency: string, ratedCurrencies: readonly string[] | null, hasRealCost = false): RateNeed {
-  if (currency === "DZD" || hasRealCost) return "none";
+export function rateNeed(currency: string, ratedCurrencies: readonly string[] | null, hasRealCost = false, baseCurrency: string = activeStoreCurrency().code): RateNeed {
+  if (currency === baseCurrency || hasRealCost) return "none";
   if (!(RATED_CURRENCIES as readonly string[]).includes(currency)) return "not_supported";
   if (ratedCurrencies === null) return "none";
   return ratedCurrencies.includes(currency) ? "none" : "set_rate";
@@ -86,9 +87,9 @@ export function refusalKey(kind: string | null): string {
 }
 
 /** What one top-up really cost, in dinars: the card's amount × what each unit of its currency cost, or the card's amount when it was charged in dinars. */
-export function paidInDinars(cardAmount: number, cardCurrency: string, unitPrice: number | null): number | null {
+export function paidInDinars(cardAmount: number, cardCurrency: string, unitPrice: number | null, baseCurrency: string = activeStoreCurrency().code): number | null {
   if (!(cardAmount > 0)) return null;
-  if (cardCurrency === "DZD") return Math.round(cardAmount * 100) / 100;
+  if (cardCurrency === baseCurrency) return Math.round(cardAmount * 100) / 100;
   if (unitPrice === null || !(unitPrice > 0)) return null;
   return Math.round(cardAmount * unitPrice * 100) / 100;
 }
@@ -107,5 +108,7 @@ export function realCostOn<T extends { accountId: string; validFrom: string }>(c
 
 /** Whether a Real Cost looks like a typo: a Meta dinar between 0.8 and 5 DA, a dollar or euro between 50 and 1,000 DA. */
 export function plausibleRealCost(accountCurrency: string, perUnit: number): boolean {
-  return accountCurrency === "DZD" ? perUnit >= 0.8 && perUnit <= 5 : perUnit >= 50 && perUnit <= 1_000;
+  const baseCurrency = activeStoreCurrency().code;
+  if (accountCurrency === baseCurrency) return perUnit >= 0.8 && perUnit <= 5;
+  return baseCurrency !== "DZD" || (perUnit >= 50 && perUnit <= 1_000);
 }

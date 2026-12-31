@@ -133,7 +133,7 @@ describe("copying a delivery company's prices into a profile", () => {
     await choose("Delivery company", "ZR Express");
     api.previewCarrierCopy.mockClear();
     await type(document.querySelector<HTMLInputElement>('input[type="number"]')!, "-5");
-    expect(text()).toContain("Enter a whole amount from 0 to 5,000 DA.");
+    expect(text()).toContain("Enter an amount from 0 to 5,000 DA.");
     expect(api.previewCarrierCopy).not.toHaveBeenCalled();
     expect(button("Replace the prices").disabled).toBe(true);
   });

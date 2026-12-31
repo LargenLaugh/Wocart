@@ -1,3 +1,4 @@
+import { resetActiveStoreCurrency, setActiveStoreCurrency } from "@/lib/store-currency";
 import { describe, expect, it } from "vitest";
 import {
   filterOffers,
@@ -177,4 +178,16 @@ describe("the schedule as the merchant's clock shows it", () => {
     }
     expect(toLocalInput(null)).toBe("");
   });
+});
+
+it("rounds a tier unit price using the shop currency, even on integer totals", () => {
+  const tier = { quantity: 3, price: 10, freeShipping: false };
+  try {
+    setActiveStoreCurrency({ currency: "EUR" });
+    expect(tierSaving(tier, 4)).toEqual({ perUnit: 3.33, saved: 2 });
+    setActiveStoreCurrency({ currency: "HUF" });
+    expect(tierSaving(tier, 4)).toEqual({ perUnit: 3, saved: 2 });
+  } finally {
+    resetActiveStoreCurrency();
+  }
 });

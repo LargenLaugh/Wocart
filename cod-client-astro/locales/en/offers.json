@@ -82,7 +82,7 @@
     "section_tiers": "Price tiers",
     "tiers_hint": "From each quantity, the price for that many. A bigger order pays the highest tier's price per unit.",
     "tier_quantity_label": "Quantity",
-    "tier_price_label": "Price for that many (DA)",
+    "tier_price_label": "Price for that many ({storeSymbol})",
     "tier_saving": "{perUnit} each · saves {saved}",
     "tier_each": "{perUnit} each",
     "tier_remove": "Remove this tier",
@@ -111,7 +111,7 @@
     "trigger_quantity": "The minimum quantity must be at least 1.",
     "empty": "Add at least one price tier.",
     "duplicate_quantity": "Each tier needs its own quantity.",
-    "invalid_tier": "Each tier needs a whole quantity of 1 or more and a whole price.",
+    "invalid_tier": "Enter a positive whole quantity and a nonnegative total with up to two decimal places.",
     "unknown_product": "This product no longer exists.",
     "variant_not_of_product": "The variant chosen is not one of this product's.",
     "too_many_tiers": "At most 10 price tiers."

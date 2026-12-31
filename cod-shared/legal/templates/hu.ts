@@ -32,7 +32,7 @@ export const hu: LegalTemplatePack = {
       section(
         "Termékek és árak",
         p(
-          "Minden feltüntetett ár algériai dínárban értendő. A termék ára nem tartalmazza a szállítási díjat, amelyet az Ön wilayája és a választott szállítási mód alapján számítunk ki, és a rendelés elküldése előtt megjelenítünk.",
+          "Az árak az összegek mellett feltüntetett pénznemben értendők. A termék ára nem tartalmazza a szállítási díjat, amelyet az Ön wilayája és a választott szállítási mód alapján számítunk ki, és a rendelés elküldése előtt megjelenítünk.",
         ),
         p(
           "Mindent megteszünk annak érdekében, hogy pontos fotókat és leírásokat mutassunk. A képernyő beállításaitól függően kisebb szín- vagy megjelenésbeli eltérések előfordulhatnak.",

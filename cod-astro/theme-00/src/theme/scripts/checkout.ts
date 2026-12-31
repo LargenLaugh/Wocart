@@ -14,6 +14,7 @@
  * Nothing here is trusted for money. The server re-prices every line and
  * re-resolves delivery when the order is placed.
  */
+import { pageMoney } from "../utils/money";
 
 import { embeddedMessage, embeddedTemplate } from "@/theme/content/messages";
 import { toLocalAlgerianMobile } from "@wocart/storefront";
@@ -85,8 +86,7 @@ export function initCheckout(): () => void {
 
   if (!list || !template) return noop;
 
-  const currency = root.dataset.currency ?? "";
-  const currencyCode = root.dataset.currencyCode || "DZD";
+  const { currency, currencyCode } = pageMoney(root);
   // Every string comes from the content pack via the markup. Nothing here
   // invents user-facing text; an absent key degrades to empty, never to a
   // hardcoded fallback in a language the shopper may not read.

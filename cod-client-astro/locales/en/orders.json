@@ -485,7 +485,7 @@
     "customer_name": "Customer name",
     "phone": "Phone",
     "address": "Address",
-    "amount": "Cash to collect (DA)",
+    "amount": "Cash to collect ({storeSymbol})",
     "save": "Save changes",
     "updated": "Parcel changed"
   },
@@ -726,7 +726,7 @@
     "error_variant_required": "Choose a variant for each product sold by variant.",
     "error_unavailable": "A product or variant is no longer available.",
     "error_no_lines": "The order needs at least one product.",
-    "error_fee": "Enter a delivery fee in whole dinars, 0 or more.",
+    "error_fee": "Enter a non-negative delivery fee in increments of {step} {storeSymbol}.",
     "search_product": "Search by name or SKU",
     "no_product_found": "No active product matches"
   },
@@ -819,9 +819,9 @@
     "refund": {
       "open": "Record a refund",
       "title": "Record a refund",
-      "amount": "Amount given back (DA)",
+      "amount": "Amount given back ({storeSymbol})",
       "moves_nothing": "This only writes it down. Give the money back first, in {provider} or by hand.",
-      "most": "At most {amount}, in whole dinars.",
+      "most": "Refund up to {amount}.",
       "save": "Record",
       "saved": "Refund recorded",
       "error": "The refund could not be recorded. Try again.",

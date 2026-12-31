@@ -90,8 +90,8 @@
     "other": "Meta a refusé : {message}"
   },
   "rate": {
-    "set_rate": "Les dépenses sont en {currency}. Définissez ce qu'elles vous coûtent vraiment, ou le taux {currency} sur la page Charges, sinon elles ne peuvent pas être comptées en dinars.",
-    "not_supported": "Les dépenses sont en {currency}. Définissez ce qu'elles vous coûtent vraiment pour les compter en dinars.",
+    "set_rate": "Les dépenses sont en {currency}. Définissez ce qu'elles vous coûtent vraiment, ou le taux {currency} sur la page Charges, sinon elles ne peuvent pas être comptées en {storeCode}.",
+    "not_supported": "Les dépenses sont en {currency}. Définissez ce qu'elles vous coûtent vraiment pour les compter en {storeCode}.",
     "open": "Indiquer le taux"
   },
   "template": {
@@ -166,7 +166,7 @@
   },
   "kpi": {
     "spend": "Dépenses pub",
-    "spend_tip": "Ce que vos publicités vous ont vraiment coûté sur la période, en dinars : au coût réel de chaque compte publicitaire quand vous l'avez défini, sinon aux taux de la page Charges. Les dépenses dans une devise sans taux sont affichées à part, jamais devinées.",
+    "spend_tip": "Ce que vos publicités vous ont vraiment coûté sur la période, en {storeCode} : au coût réel de chaque compte publicitaire quand vous l'avez défini, sinon aux taux de la page Charges. Les dépenses dans une devise sans taux sont affichées à part, jamais devinées.",
     "spend_unrated": "+ {amount} sans taux",
     "orders": "Commandes via la pub",
     "orders_tip": "Les commandes passées sur la période par un client qui a cliqué sur une de vos publicités. Le compte de Meta est affiché dessous pour comparer ; il n'est jamais ajouté.",
@@ -191,7 +191,7 @@
     "repeats_included_many": "Dont {count} commandes répétées",
     "repeats_included_other": "Dont {count} commandes répétées",
     "roas": "ROAS",
-    "roas_tip": "Retour sur dépense pub : l'argent encaissé sur les commandes livrées ÷ ce que les pubs vous ont vraiment coûté. 3× veut dire que chaque 1 DA de pub a rapporté 3 DA encaissés, avant le coût des produits et de la livraison (ils sont dans Reste après pubs). Ce n'est pas le ROAS de Meta : Meta compte chaque commande dès qu'elle est passée, livrée ou non."
+    "roas_tip": "Retour sur dépense pub : l'argent encaissé sur les commandes livrées ÷ ce que les pubs vous ont vraiment coûté. 3× veut dire que chaque 1 {storeSymbol} de pub a rapporté 3 {storeSymbol} encaissés, avant le coût des produits et de la livraison (ils sont dans Reste après pubs). Ce n'est pas le ROAS de Meta : Meta compte chaque commande dès qu'elle est passée, livrée ou non."
   },
   "health": {
     "title": "Qualité des données",
@@ -204,7 +204,7 @@
     "know": "Bon à savoir",
     "ok": "Fonctionne",
     "unrated_title": "Pas de taux de change pour {currencies}",
-    "unrated_body": "Cette dépense reste hors des montants en dinars, donc le reste après pub ne peut pas être calculé.",
+    "unrated_body": "Ces dépenses ne sont pas converties en {storeCode}. Le solde après publicité est donc indisponible.",
     "set_rate": "Indiquer le taux",
     "untemplated_title_one": "{count} publicité active sans paramètres d'URL",
     "untemplated_title_many": "{count} de publicités actives sans paramètres d'URL",
@@ -239,7 +239,7 @@
     "unfollowed_title_other": "{count} commandes viennent de comptes publicitaires que vous ne suivez plus",
     "unfollowed_body": "Elles sont exclues de cette page, avec les dépenses de ce compte. Suivez à nouveau le compte pour les compter.",
     "at_meta_price_title": "{names} : dépenses comptées au prix de Meta",
-    "at_meta_price_body": "Si vous payez Meta avec des euros ou des dollars que vous avez achetés, chaque dinar prélevé par Meta vous coûte plus. Définissez le coût réel à partir d'un relevé de carte, et « Reste après pubs » devient votre vrai bénéfice.",
+    "at_meta_price_body": "Si le débit de votre carte diffère du prix Meta, indiquez le coût réel du relevé pour calculer le solde après publicité.",
     "estimated_title": "{amount} de frais de livraison sont estimés",
     "estimated_body": "Le transporteur n'a pas donné de prix pour ces colis : le prix de votre profil d'expédition est utilisé.",
     "unknown_delivery_title_one": "{count} colis sans coût de livraison",
@@ -294,7 +294,7 @@
       "confirmed": "Confirmées"
     },
     "tip": {
-      "spend": "Ce que Meta a facturé sur la période, en dinars à votre coût réel. En dessous : le montant dans la devise du compte publicitaire, comme sur la facture Meta.",
+      "spend": "Ce que Meta a facturé sur la période, en {storeCode} à votre coût réel. En dessous : le montant dans la devise du compte publicitaire, comme sur la facture Meta.",
       "orders": "Commandes passées sur la période après un clic sur cette publicité. En dessous : la part des clics devenus commandes, et les commandes répétées (le même client qui recommande dans les 24 heures), qui sont incluses.",
       "cost_per_order": "Dépenses ÷ commandes.",
       "delivered": "Commandes reçues et payées par le client. En dessous : livrées ÷ (livrées + retournées), et combien sont revenues.",
@@ -450,7 +450,7 @@
     "set": "Définir le coût réel",
     "change": "Modifier",
     "row": "Coût réel : {unit} = {value}, depuis le {date}",
-    "row_meta_price": "Compté au prix de Meta : 1 DA = 1 DA",
+    "row_meta_price": "Compté au prix de Meta : 1 {storeSymbol} = 1 {storeSymbol}",
     "row_exchange_rate": "Compté à votre taux de change {currency}"
   },
   "placements": {
@@ -549,7 +549,7 @@
     "not_sent_other": "{count} commandes n'ont pas été envoyées à Meta : passées sans l'API Conversions de l'app Meta, leur envoi a échoué, ou votre boutique déclare les achats à la confirmation ou à la livraison."
   },
   "accounts_table": {
-    "tip": "Chaque compte publicitaire dans sa propre devise, comme dans le Gestionnaire de publicités, et ce qu'il vous a vraiment coûté en dinars. La dépense pub en haut est la somme de la colonne en dinars.",
+    "tip": "Chaque compte conserve sa devise. Le total ci-dessus additionne les coûts réels en {storeCode}.",
     "no_rate": "Pas de taux",
     "rate": "{unit} a coûté {dinars}"
   },

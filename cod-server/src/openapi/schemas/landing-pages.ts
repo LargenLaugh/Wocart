@@ -46,7 +46,7 @@ const productRef = z
     name: z.string().openapi({ example: "Samsung Galaxy A55" }),
     handle: z.string().openapi({ example: "samsung-galaxy-a55" }),
     price: z.number().openapi({
-      description: "Catalog price in DZD — the price the LP charges (no override)",
+      description: "Catalog price in store currency — the price the LP charges (no override)",
       example: 65000,
     }),
     image: MediaImageSchema.nullable().openapi({ description: "The product's first picture" }),

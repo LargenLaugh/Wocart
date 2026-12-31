@@ -256,3 +256,23 @@ describe("product page-data bridge", () => {
     expect(readProductPageData()?.variantImages).toEqual({});
   });
 });
+
+it("uses the product currency when a page supplies no explicit currency code", () => {
+  expect(build({ currency: "EUR" })["data-currency-code"]).toBe("EUR");
+});
+
+it("reads the page currency and symbol independently from a product copy and the page language", () => {
+  const html = document.documentElement;
+  try {
+    html.dataset.storeCurrency = "HUF";
+    html.dataset.storeSymbol = "Ft";
+    mount(build({ currency: "EUR" }));
+    expect(readProductPageData()).toMatchObject({ currencyCode: "HUF", currencySymbol: "Ft" });
+    html.dataset.storeCurrency = "PLN";
+    html.dataset.storeSymbol = "zł";
+    expect(readProductPageData()).toMatchObject({ currencyCode: "PLN", currencySymbol: "zł" });
+  } finally {
+    delete html.dataset.storeCurrency;
+    delete html.dataset.storeSymbol;
+  }
+});

@@ -94,7 +94,7 @@ export const STOCK_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
         totalSkus: z.number().int().describe("Tracked SKUs — simple products plus active variants"),
         outOfStockCount: z.number().int(),
         lowStockCount: z.number().int(),
-        totalInventoryValue: z.number().describe("Valued at each SKU's selling price, in DZD"),
+        totalInventoryValue: z.number().describe("Valued at each SKU's selling price, in store currency"),
         currency: z.string(),
         outOfStockItems: z.array(stockAlertItemSchema).describe("Most urgent first — out-of-stock leads"),
         lowStockItems: z.array(stockAlertItemSchema),
@@ -158,7 +158,7 @@ export const getStockTools = (db: AppDb, props: McpProps) => ({
   getStockOverview: tool({
     description:
       "Returns aggregated inventory health metrics across all tracked SKUs. " +
-      "Includes: totalSkus, outOfStockCount, lowStockCount, totalInventoryValue (DZD), " +
+      "Includes: totalSkus, outOfStockCount, lowStockCount, totalInventoryValue (store currency), " +
       "and three lists — outOfStockItems, lowStockItems (at or below threshold but still in stock), " +
       "and allItems (every tracked SKU sorted out-of-stock first then by inventory ascending). " +
       "Use this for a quick inventory health check or to find which products need restocking.",

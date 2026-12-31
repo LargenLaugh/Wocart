@@ -1,3 +1,4 @@
+import { DEFAULT_STORE_CURRENCY } from "../../../../cod-shared/i18n/currency";
 import { Context } from "hono";
 import type { AppContext } from "@/types";
 import { getDb } from "@/db";
@@ -78,7 +79,7 @@ export async function createProduct(c: Context<AppContext>) {
 
   try {
     const storeRow = await db.select({ currency: stores.currency }).from(stores).limit(1).get();
-    const product = await queries.createProduct(db, { ...validated, currency: storeRow?.currency ?? "DZD" }, mediaDeliveryOf(c.env));
+    const product = await queries.createProduct(db, { ...validated, currency: storeRow?.currency ?? DEFAULT_STORE_CURRENCY }, mediaDeliveryOf(c.env));
     if (!product) {
       throw new SystemError("Failed to create product");
     }

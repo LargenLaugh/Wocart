@@ -1,7 +1,7 @@
 ---
 import type { Offer, ProductDetail } from "@wocart/storefront";
 import type { StoreFrontContent } from "@/theme/content";
-import { formatCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { formatCurrency } from "@/theme/utils/money";
 
 interface Props {
   product: ProductDetail;
@@ -12,7 +12,7 @@ interface Props {
   content: StoreFrontContent;
 }
 
-const { product, basePrice, cur, currencyCode = "DZD", offers, content } = Astro.props;
+const { product, basePrice, cur, currencyCode = Astro.locals.store.config.currency, offers, content } = Astro.props;
 ---
 
 <div class="summary">
@@ -21,7 +21,7 @@ const { product, basePrice, cur, currencyCode = "DZD", offers, content } = Astro
       <span id="summary-qty-label" class="num">1 ×</span>
       <span>{product.name}</span>
     </span>
-    <span id="summary-item-price" class="num summary-amount">{formatCurrency(basePrice, cur, MONEY_LOCALE, currencyCode)}</span>
+    <span id="summary-item-price" class="num summary-amount">{formatCurrency(basePrice, cur, Astro.locals.store.locale, currencyCode)}</span>
   </p>
 
   <!-- Coupon line: filled by the product script from the server's quote -->
@@ -59,7 +59,7 @@ const { product, basePrice, cur, currencyCode = "DZD", offers, content } = Astro
 <!-- The amount paid at the door -->
 <div class="cod-total">
   <span class="cod-total-label">{content.totalLabel}</span>
-  <span id="summary-total" class="price num">{formatCurrency(basePrice, cur, MONEY_LOCALE, currencyCode)}</span>
+  <span id="summary-total" class="price num">{formatCurrency(basePrice, cur, Astro.locals.store.locale, currencyCode)}</span>
 </div>
 
 <style>

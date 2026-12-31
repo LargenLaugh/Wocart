@@ -392,7 +392,7 @@ export const OrderDetailSchema = OrderBaseSchema.extend({
         orderNumber: z.string(),
         createdAt: z.string(),
         status: z.enum(ORDER_STATUSES),
-        total: z.number().openapi({ description: "Price plus delivery, in dinars" }),
+        total: z.number().openapi({ description: "Price plus delivery, in store currency" }),
         products: z.array(z.string()).openapi({ description: "The names of its products, as sold" }),
         sharesProduct: z.boolean().openapi({ description: "It has a product in common with this order: most likely the same order placed twice" }),
       }),

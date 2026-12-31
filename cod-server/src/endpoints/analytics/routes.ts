@@ -120,7 +120,7 @@ const orderActivityRoute = defineRoute({
 });
 
 const endedParcels = {
-  collected: z.number().openapi({ description: "Cash of the parcels delivered (DZD), delivery fees included", example: 214000 }),
+  collected: z.number().openapi({ description: "Cash of the parcels delivered (store currency), delivery fees included", example: 214000 }),
   delivered: z.number().int().openapi({ description: "Parcels delivered, and not brought back since", example: 52 }),
   returned: z.number().int().openapi({ description: "Parcels brought back", example: 9 }),
 };
@@ -132,7 +132,7 @@ const moneyRoute = defineRoute({
   tags: ["Analytics"],
   summary: "The store's money over its last days",
   description:
-    "In dinars, over the last `days` store days (Algeria, UTC+1), today included, each part on the day it happened: the cash of the parcels delivered, what the products and their delivery cost, the ads and the other costs, with the parcels of the same number of days just before for comparison. It is not a profit: a unit or a parcel nothing prices is counted apart, never at zero, a currency without a rate is named in `missingRates`, and the team's pay is not in it.",
+    "In store currency, over the last `days` store days, today included, each part on the day it happened: the cash of the parcels delivered, what the products and their delivery cost, the ads and the other costs, with the parcels of the same number of days just before for comparison. It is not a profit: a unit or a parcel nothing prices is counted apart, never at zero, a currency without a rate is named in `missingRates`, and the team's pay is not in it.",
   operationId: "getStoreMoney",
   query: windowQuery,
   responses: {

@@ -153,6 +153,12 @@ describe("sendCapiEvent — request shape", () => {
     });
   });
 
+  it("reports the currency of the order with its original value", async () => {
+    const captured = stubFetch(metaOk);
+    await sendCapiEvent(PIXEL, TOKEN, basePayload({ currency: "HUF", value: 11210 }));
+    expect(captured.body.data[0].custom_data).toMatchObject({ currency: "HUF", value: 11210 });
+  });
+
   it("omits custom_data and event_source_url when not provided", async () => {
     const captured = stubFetch(metaOk);
     await sendCapiEvent(

@@ -82,7 +82,7 @@
     "section_tiers": "价格阶梯",
     "tiers_hint": "设置达到各数量时的总价。购买数量更大时，按最高阶梯的单价计算。",
     "tier_quantity_label": "数量",
-    "tier_price_label": "该数量总价（DA）",
+    "tier_price_label": "该数量总价（{storeSymbol}）",
     "tier_saving": "单价 {perUnit} · 省 {saved}",
     "tier_each": "单价 {perUnit}",
     "tier_remove": "移除此阶梯",
@@ -110,7 +110,7 @@
     "trigger_quantity": "最低购买数量必须至少为 1。",
     "empty": "请至少添加一个价格阶梯。",
     "duplicate_quantity": "每个阶梯的数量必须不同。",
-    "invalid_tier": "每个阶梯需填写至少为 1 的整数数量和整数价格。",
+    "invalid_tier": "每个阶梯的数量必须为正整数，总价不能为负数且最多保留两位小数。",
     "unknown_product": "此商品已不存在。",
     "variant_not_of_product": "所选规格不属于该商品。",
     "too_many_tiers": "最多可设置 10 个价格阶梯。"

@@ -66,7 +66,7 @@ export const DRIVER_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
         vehicleType: z.string().nullable().describe("motorcycle | car | van, or null"),
         compensationWilayaCount: z.number().int().describe("Wilayas with a configured pay rate — zero is legal but unpaid work"),
         totalDelivered: z.number().int().describe("Delivered orders all time"),
-        pendingCash: z.number().describe("Collected customer cash not yet remitted, in DZD"),
+        pendingCash: z.number().describe("Collected customer cash not yet remitted, in store currency"),
       }),
     ).describe("Drivers matching the filters"),
   }),

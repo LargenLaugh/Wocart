@@ -10,6 +10,7 @@ import type { StoreLocale } from "./locales";
 
 export const STORE_CURRENCIES = ["DZD", "HUF", "PLN", "EUR", "DKK", "USD"] as const;
 export type StoreCurrency = (typeof STORE_CURRENCIES)[number];
+export const DEFAULT_STORE_CURRENCY: StoreCurrency = "DZD";
 
 export interface StoreCurrencyInfo {
   code: StoreCurrency;
@@ -35,7 +36,7 @@ export function isStoreCurrency(value: string): value is StoreCurrency {
 
 export function currencyInfo(code: string | null | undefined): StoreCurrencyInfo {
   if (code && isStoreCurrency(code)) return STORE_CURRENCY_INFO[code];
-  return STORE_CURRENCY_INFO.DZD;
+  return STORE_CURRENCY_INFO[DEFAULT_STORE_CURRENCY];
 }
 
 export function currencyDecimals(code: string | null | undefined): 0 | 2 {

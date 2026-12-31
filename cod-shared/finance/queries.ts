@@ -8,7 +8,7 @@ import { and, asc, desc, eq, gte, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import { insertSelectRow } from "../db/insert-select";
 import { costs, exchangeRates, products, stores } from "../db/schema";
-import { isStoreCurrency } from "../i18n/currency";
+import { currencyInfo } from "../i18n/currency";
 import { addDays, storeDateOf, storeDayStart } from "../time/store-day";
 import { countsKey, isPerOrder, type CostCategory, type CostCharge, type CostVersion, type Currency, type DailyCounts, type ExchangeRate, type ForeignCurrency, type PerOrderCharge } from "./model";
 import { valueCosts, type CostsValue } from "./value";
@@ -326,7 +326,7 @@ async function costsTouching(db: AppDb, from: string, to: string): Promise<{ ver
       .where(and(lte(costs.validFrom, to), or(isNull(costs.validTo), gte(costs.validTo, from)), or(ne(costs.charge, "once"), gte(costs.validFrom, from))))
       .all(),
   ]);
-  const baseCurrency: Currency = storeRow && isStoreCurrency(storeRow.currency) ? storeRow.currency : "DZD";
+  const baseCurrency: Currency = currencyInfo(storeRow?.currency).code;
   const versions = rows.map(versionOf);
   const pairs = new Map<string, { charge: PerOrderCharge; productId: string | null }>();
   for (const version of versions) {

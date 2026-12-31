@@ -1,8 +1,8 @@
 {
   "currency": {
-    "symbol": "DA",
-    "name": "阿尔及利亚第纳尔",
-    "per_meter": "DA/m"
+    "symbol": "{storeSymbol}",
+    "name": "{storeCurrencyName}",
+    "per_meter": "{storeSymbol}/m"
   },
   "move_up": "上移",
   "move_down": "下移",

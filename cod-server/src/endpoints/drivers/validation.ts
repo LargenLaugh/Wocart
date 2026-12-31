@@ -51,7 +51,7 @@ export const driverFiltersSchema = z.object({
 
 /** PUT /drivers/:id/compensations/:wilayaId — upsert one wilaya compensation row. */
 export const setCompensationSchema = z.object({
-  feePerDelivery: z.number().min(0).describe("What the store pays this driver per delivery in this wilaya (DZD)."),
+  feePerDelivery: z.number().min(0).describe("What the store pays this driver per delivery in this wilaya (store currency)."),
 });
 
 export type CreateDriverInput = z.infer<typeof createDriverSchema>;

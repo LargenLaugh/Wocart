@@ -1,3 +1,4 @@
+import { activeStoreCurrency } from "@/lib/store-currency";
 /**
  * How the ads report page reads its numbers: the periods it offers, which
  * rows a level shows, and what the merchant is told is missing. Pure.
@@ -253,7 +254,7 @@ export function verdictOf(row: Pick<ProductRow, "spend" | "adOrders" | "costPerA
 export function metaCharged(metrics: { spendOwn: { currency: string; amount: number }[]; spendDzd: number; unratedSpend: { currency: string; amount: number }[] }): { currency: string; amount: number }[] | null {
   if (metrics.spendOwn.length === 0 || metrics.unratedSpend.length > 0) return null;
   const [only] = metrics.spendOwn;
-  if (metrics.spendOwn.length === 1 && only!.currency === "DZD" && Math.abs(only!.amount - metrics.spendDzd) < 0.5) return null;
+  if (metrics.spendOwn.length === 1 && only!.currency === activeStoreCurrency().code && Math.abs(only!.amount - metrics.spendDzd) < 0.5) return null;
   return metrics.spendOwn;
 }
 

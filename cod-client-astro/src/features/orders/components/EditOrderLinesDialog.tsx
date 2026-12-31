@@ -64,6 +64,7 @@ export function EditOrderLinesDialog({
 
   const { decimals } = useStoreCurrency();
   const feeValue = fee.trim() === "" ? NaN : Number(fee);
+  const feeStep = decimals === 2 ? "0.01" : "1";
   const feeValid = hasAtMostDecimals(feeValue, decimals) && feeValue >= 0;
   const feeChanged = feeValid && feeValue !== order.deliveryFee;
   const request = useMemo(() => linesRequest(draft), [draft]);
@@ -273,8 +274,8 @@ export function EditOrderLinesDialog({
         </section>
 
         <section className="space-y-2">
-          <Field label={t("lines_edit.delivery_fee")} error={feeValid ? undefined : t("lines_edit.error_fee")}>
-            <Input type="number" min="0" inputMode={decimals === 2 ? "decimal" : "numeric"} step={decimals === 2 ? "0.01" : "1"} value={fee} onChange={(event) => setFee(event.currentTarget.value)} />
+          <Field label={t("lines_edit.delivery_fee")} error={feeValid ? undefined : t("lines_edit.error_fee", { step: feeStep })}>
+            <Input type="number" min="0" inputMode={decimals === 2 ? "decimal" : "numeric"} step={feeStep} value={fee} onChange={(event) => setFee(event.currentTarget.value)} />
           </Field>
           {storeFee !== null && storeFee !== feeValue && (
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

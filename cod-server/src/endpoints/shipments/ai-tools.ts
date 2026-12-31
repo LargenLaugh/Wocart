@@ -45,7 +45,7 @@ const shipmentSchema = z.looseObject({
   driverId: z.string().nullable(),
   handoffState: z.string().describe("submitting | accepted | unknown (the carrier did not say — resolve it, never hand off again)"),
   trackingNumber: z.string().nullable(),
-  codAmount: z.number().describe("Cash to collect at the door (DZD)"),
+  codAmount: z.number().describe("Cash to collect at the door (store currency)"),
   providerStatus: z.string().nullable().describe("The latest status as the carrier or the merchant reported it"),
   deliveredAt: timestampSchema.nullable(),
   returnedAt: timestampSchema.nullable(),

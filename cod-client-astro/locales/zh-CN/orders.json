@@ -468,7 +468,7 @@
     "customer_name": "客户姓名",
     "phone": "电话",
     "address": "地址",
-    "amount": "代收金额 (DA)",
+    "amount": "代收金额 ({storeSymbol})",
     "save": "保存更改",
     "updated": "包裹已修改"
   },
@@ -694,7 +694,7 @@
     "error_variant_required": "请为每个多规格商品选择规格。",
     "error_unavailable": "某商品或规格已不可用。",
     "error_no_lines": "订单至少需要包含一件商品。",
-    "error_fee": "请输入 0 或更大的整数第纳尔运费。",
+    "error_fee": "运费不能为负数，最小单位为 {step} {storeSymbol}。",
     "search_product": "按名称或 SKU 搜索",
     "no_product_found": "没有匹配的上架商品"
   },
@@ -782,9 +782,9 @@
     "refund": {
       "open": "记录退款",
       "title": "记录退款",
-      "amount": "退款金额 (DA)",
+      "amount": "退款金额 ({storeSymbol})",
       "moves_nothing": "此操作仅作记录。请先通过 {provider} 或线下将款项退回客户。",
-      "most": "最多 {amount}，需为整数第纳尔。",
+      "most": "最多可退款 {amount}。",
       "save": "记录",
       "saved": "已记录退款",
       "error": "无法记录退款，请重试。",

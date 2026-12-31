@@ -18,5 +18,6 @@ export default getViteConfig({
   test: {
     environment: "happy-dom",
     globals: true,
+    server: { deps: { inline: [/@wocart\/storefront\/dist\/(?:index|tracking|tags\/posthog)\.js$/] } },
   },
 });

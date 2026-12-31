@@ -6,7 +6,7 @@ import { getProductView, type LandingPage } from "@wocart/storefront";
 import { Icon } from "astro-icon/components";
 import Section from "@/theme/components/ui/Section.astro";
 import { message } from "@/theme/content/messages";
-import { formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { formatAmount, formatCurrency, isPrefixCurrency } from "@/theme/utils/money";
 import type { landingProduct } from "@/theme/catalog/landing/landing.def";
 
 type Props = Pick<InferProps<typeof landingProduct>, "showRating" | "scheme" | "style"> & { landing: LandingPage | null };
@@ -24,8 +24,8 @@ const filled = stats ? Math.round(stats.avgRating) : 0;
     <div class="landing-product">
       <h1 class="landing-product-name">{product.name}</h1>
       <p class="landing-product-price">
-        <span class:list={["price", view.hasDiscount && "is-sale"]}>{prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}{formatAmount(view.basePrice, MONEY_LOCALE, config.currency)}{!prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}</span>
-        {view.hasDiscount && view.comparePrice != null && <span class="price-was">{formatCurrency(view.comparePrice, config.currencySymbol, MONEY_LOCALE, config.currency)}</span>}
+        <span class:list={["price", view.hasDiscount && "is-sale"]}>{prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}{formatAmount(view.basePrice, Astro.locals.store.locale, config.currency)}{!prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}</span>
+        {view.hasDiscount && view.comparePrice != null && <span class="price-was">{formatCurrency(view.comparePrice, config.currencySymbol, Astro.locals.store.locale, config.currency)}</span>}
       </p>
       {stats && (
         <p class="landing-product-stars" role="img" aria-label={message(content, "ariaStarRating", { count: filled }, locale)}>

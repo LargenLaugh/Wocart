@@ -17,6 +17,7 @@ import type { Offer, OfferFormValues } from "@/features/offers/types";
 import { getProduct, listProducts } from "@/features/products/api";
 import type { Product, ProductVariant } from "@/features/products/types";
 import { Alert, Button, Card, Field, FormPage, IconButton, InfoTip, Input, RecordPicker, Select, Switch } from "@/components/ui";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { formatMoney } from "@/features/orders/model";
 
 const EMPTY_FORM: OfferFormValues = {
@@ -63,6 +64,7 @@ const variantsOf = (product: Product | null): ProductVariant[] => (product?.hasV
 
 function OfferForm({ offerId }: { offerId?: string }) {
   const t = useT("offers");
+  const { decimals } = useStoreCurrency();
   const auth = useT("auth");
   const locale = useLocale();
   const identity = useIdentity();
@@ -342,7 +344,7 @@ function OfferForm({ offerId }: { offerId?: string }) {
                     <Input type="number" min={1} value={tier.quantity} onChange={(event) => set({ quantity: event.currentTarget.value })} className="tabular-nums" disabled={busy} />
                   </Field>
                   <Field label={t("form.tier_price_label")} hint={saving ? (saving.saved > 0 ? t("form.tier_saving", { perUnit: formatMoney(saving.perUnit, locale), saved: formatMoney(saving.saved, locale) }) : t("form.tier_each", { perUnit: formatMoney(saving.perUnit, locale) })) : undefined}>
-                    <Input type="number" min={0} value={tier.price} onChange={(event) => set({ price: event.currentTarget.value })} className="tabular-nums" disabled={busy} />
+                    <Input type="number" min={0} step={decimals === 2 ? 0.01 : 1} value={tier.price} onChange={(event) => set({ price: event.currentTarget.value })} className="tabular-nums" disabled={busy} />
                   </Field>
                   <IconButton variant="danger" onClick={() => update("tiers", form.tiers.filter((_, at) => at !== index))} disabled={busy || form.tiers.length === 1} aria-label={t("form.tier_remove")} title={t("form.tier_remove")}>
                     <Trash2 size={15} />

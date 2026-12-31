@@ -41,7 +41,7 @@ export const fr: LegalTemplatePack = {
       section(
         "Produits et prix",
         p(
-          "Tous les prix affichés sont en dinar algérien. Le prix du produit ne comprend pas les frais de livraison, calculés selon la wilaya et le mode de livraison et affichés avant la validation de votre commande.",
+          "Les prix sont indiqués dans la devise affichée à côté de chaque montant. Le prix du produit ne comprend pas les frais de livraison, calculés selon la wilaya et le mode de livraison et affichés avant la validation de votre commande.",
         ),
         p(
           "Nous faisons le nécessaire pour présenter des photos et des descriptions fidèles. De légères différences de couleur ou d'aspect peuvent apparaître selon votre écran.",

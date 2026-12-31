@@ -1,3 +1,4 @@
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, Coins, Copy, KeyRound, Link2, MoreHorizontal, Plus, RefreshCw } from "lucide-react";
 import { Alert, Badge, Button, Card, Dialog, DropdownItem, DropdownMenu, DropdownSeparator, Field, IconButton, Input, SearchInput, useConfirmDialog } from "@/components/ui";
@@ -317,8 +318,8 @@ function FollowedRow({ account, rated, costs, canManage, onRealCost, onChanged }
               <Coins size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
               <span className={realCost ? "text-foreground" : "text-muted-foreground"}>
                 {realCost
-                  ? t("real_cost.row", { unit: formatIn(1, account.currency, locale), value: formatIn(realCost.dinarsPerUnit, "DZD", locale, 3), date: formatStoreDay(realCost.validFrom, locale) })
-                  : account.currency === "DZD"
+                  ? t("real_cost.row", { unit: formatIn(1, account.currency, locale), value: formatIn(realCost.dinarsPerUnit, activeStoreCurrency().code, locale, 3), date: formatStoreDay(realCost.validFrom, locale) })
+                  : account.currency === activeStoreCurrency().code
                     ? t("real_cost.row_meta_price")
                     : t("real_cost.row_exchange_rate", { currency: signOf(account.currency) })}
               </span>

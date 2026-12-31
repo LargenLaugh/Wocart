@@ -40,7 +40,7 @@ export const en: LegalTemplatePack = {
       section(
         "Products and prices",
         p(
-          "All prices shown are in Algerian dinar. The product price does not include the delivery fee, which is calculated from your wilaya and delivery method and shown to you before you submit the order.",
+          "Prices are shown in the currency displayed alongside each amount. The product price does not include the delivery fee, which is calculated from your wilaya and delivery method and shown to you before you submit the order.",
         ),
         p(
           "We do our best to show accurate photos and descriptions. Slight differences in colour or appearance may appear depending on your screen.",

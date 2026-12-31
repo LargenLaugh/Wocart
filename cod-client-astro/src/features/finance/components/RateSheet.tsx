@@ -1,3 +1,4 @@
+import { useStoreCurrency } from "@/lib/store-currency";
 import { useState } from "react";
 import { Check, Coins, Trash2 } from "lucide-react";
 import { Alert, Button, Dialog, Field, IconButton, Input, useConfirmDialog } from "@/components/ui";
@@ -17,6 +18,7 @@ import type { ExchangeRate, ForeignCurrency } from "@/features/finance/types";
  * had; a rate entered by mistake is removed.
  */
 export function RateSheet({ currency, from, rates, onClose, onChanged }: { currency: ForeignCurrency; from?: string; rates: ExchangeRate[]; onClose: () => void; onChanged: () => void }) {
+  const base = useStoreCurrency();
   const t = useT("finance");
   const common = useT("common");
   const locale = useLocale();
@@ -87,7 +89,7 @@ export function RateSheet({ currency, from, rates, onClose, onChanged }: { curre
         <Field label={t("rate_sheet.amount")} hint={t("rate_sheet.amount_hint")} error={showErrors && amount === null ? t("errors.rate") : undefined}>
           <div className="flex items-center gap-2">
             <Input value={amountText} onChange={(event) => setAmountText(event.currentTarget.value)} inputMode="decimal" dir="ltr" placeholder="0" autoFocus />
-            <span className="shrink-0 text-sm font-medium text-muted-foreground">{t("currency.DZD")}</span>
+            <span className="shrink-0 text-sm font-medium text-muted-foreground">{base.symbol}</span>
           </div>
         </Field>
         <Field label={t("rate_sheet.from")} hint={t("rate_sheet.from_hint")}>

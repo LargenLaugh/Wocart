@@ -16,7 +16,7 @@ import type { StyleValue } from "@wocart/theme";
 import { canonicalUrl, getProductView, jsonLd, productStructuredData, storefrontPath, type Product } from "@wocart/storefront";
 import { Icon } from "astro-icon/components";
 import Section from "@/theme/components/ui/Section.astro";
-import { formatAmount, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { formatAmount, isPrefixCurrency } from "@/theme/utils/money";
 import { pageDataCopy } from "@/theme/bridges/island-props";
 import { PRODUCT_PAGE_DATA_ID, buildProductPageData } from "@/theme/bridges/product-page-data";
 
@@ -65,7 +65,7 @@ const prefixCurrency = isPrefixCurrency(config.currency, config.currencySymbol);
       <a href="#order-section" id="product-sticky-cta" class="sticky-buy">
         <span class="sticky-buy-price">
           <small>{content.orderCtaSubtext}</small>
-          <b class="num" id="sticky-price">{prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}{formatAmount(view.basePrice, MONEY_LOCALE, config.currency)}{!prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}</b>
+          <b class="num" id="sticky-price">{prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}{formatAmount(view.basePrice, Astro.locals.store.locale, config.currency)}{!prefixCurrency && <span class="price-cur">{config.currencySymbol}</span>}</b>
         </span>
         <span class="btn-primary sticky-buy-cta">{content.orderCta}</span>
       </a>

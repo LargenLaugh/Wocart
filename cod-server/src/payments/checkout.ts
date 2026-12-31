@@ -4,6 +4,7 @@
  * shopper coming back, the schedule), and given up when nobody pays. What is
  * written, and that it is written once, is `cod-shared/payments/pending`.
  */
+import { DEFAULT_STORE_CURRENCY } from "../../../cod-shared/i18n/currency";
 import type { AppDb } from "@/db";
 import type { Env } from "@/types";
 import { and, asc, eq, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
@@ -48,7 +49,7 @@ export const providerFailed = (method: string) => new AppError(`${paymentProvide
 export const noWayToPay = () => new ConflictError("Shoppers would have no way left to pay", ERROR_CODES.NO_WAY_TO_PAY);
 const notWaiting = () => new ConflictError("This order no longer waits for a payment", ERROR_CODES.PAYMENT_NOT_WAITING);
 
-const storeCurrency = async (ctx: PaymentContext) => (await ctx.db.select({ currency: stores.currency }).from(stores).where(eq(stores.id, ctx.storeId)).get())?.currency ?? "DZD";
+const storeCurrency = async (ctx: PaymentContext) => (await ctx.db.select({ currency: stores.currency }).from(stores).where(eq(stores.id, ctx.storeId)).get())?.currency ?? DEFAULT_STORE_CURRENCY;
 
 /** Refused before anything is written: the method is on, and takes this total. */
 export async function assertPayable(ctx: PaymentContext, method: string, total: number | null): Promise<PaymentSetup> {

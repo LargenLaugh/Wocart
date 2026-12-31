@@ -74,9 +74,8 @@ export interface CapiEventPayload {
   /** Verified-domain page URL — required by Meta for website events. */
   eventSourceUrl?: string | null;
   userData: CapiUserData;
-  /** DZD value — required for Purchase */
   value?: number;
-  currency?: string;
+  currency: string;
   contentIds?: string[];
   testEventCode?: string | null;
 }
@@ -136,7 +135,7 @@ export async function sendCapiEvent(
   if (payload.value !== undefined) {
     eventData.custom_data = {
       value: payload.value,
-      currency: payload.currency ?? "DZD",
+      currency: payload.currency,
       ...(payload.contentIds?.length ? { content_ids: payload.contentIds, content_type: "product" } : {}),
     };
   }

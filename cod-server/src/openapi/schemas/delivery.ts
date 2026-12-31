@@ -89,7 +89,7 @@ export const CarrierPlacesSummarySchema = z
 const PriceRangeSchema = z
   .object({ min: z.number(), max: z.number() })
   .nullable()
-  .openapi({ description: "The lowest and highest price (DZD) among the wilaya's communes; null when the company gives none" });
+  .openapi({ description: "The lowest and highest price (store currency) among the wilaya's communes; null when the company gives none" });
 
 export const WilayaRatesSchema = z
   .object({
@@ -302,7 +302,7 @@ export const DriverCompensationRowSchema = z
     wilayaName: z.string().openapi({ example: "Alger" }),
     wilayaNameAr: z.string().openapi({ example: "الجزائر" }),
     feePerDelivery: z.number().nullable().openapi({
-      description: "DZD per delivery; `null` when not configured.",
+      description: "Amount in store currency per delivery; `null` when not configured.",
       example: 350,
     }),
   })
@@ -350,8 +350,8 @@ export const PendingSettlementSchema = z
     orderId: z.string(),
     orderNumber: z.string(),
     customerName: z.string(),
-    codAmount: z.number().openapi({ description: "Cash the driver collected (DZD)" }),
-    driverFee: z.number().openapi({ description: "The driver's frozen fee (DZD)" }),
+    codAmount: z.number().openapi({ description: "Cash the driver collected (store currency)" }),
+    driverFee: z.number().openapi({ description: "The driver's frozen fee (store currency)" }),
     deliveredAt: z.string().datetime(),
     codPaymentId: z.string().nullable().openapi({ description: "The payment that settled the cash; null while the driver still holds it" }),
     feePaymentId: z.string().nullable().openapi({ description: "The payment that settled the fee; null while it is owed" }),

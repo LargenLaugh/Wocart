@@ -1,4 +1,4 @@
-import { storeZone } from "../time/zone";
+import { currencyInfo, DEFAULT_STORE_CURRENCY } from "../i18n/currency";
 /**
  * The ads report: each ad's spend beside the orders it brought and what
  * became of them, in dinars.
@@ -40,11 +40,11 @@ import { storeZone } from "../time/zone";
 import { and, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { AppDb } from "../db/client";
-import { exchangeRates, marketingAccountRates, marketingAccounts, marketingAssets, marketingDaily, marketingDailyAssets, marketingDailyPlacements, marketingDailyRegions, marketingObjects, orderAttribution, orders, shipments } from "../db/schema";
+import { exchangeRates, marketingAccountRates, marketingAccounts, marketingAssets, marketingDaily, marketingDailyAssets, marketingDailyPlacements, marketingDailyRegions, marketingObjects, orderAttribution, orders, shipments, stores } from "../db/schema";
 import { addMoney, derive, emptyMetrics, mergeMetrics, type Derived, type Money, type ReportMetrics } from "./metrics";
 export { derive, emptyMetrics, mergeMetrics, type Derived, type Money, type ReportMetrics } from "./metrics";
 import { onlineMoneySql } from "../payments/money";
-import { nextStoreDay, storeDayStart } from "../time/store-day";
+import { DEFAULT_ZONE, nextStoreDay, storeDayStart } from "../time/store-day";
 import { displayName } from "./meta/entities";
 import { historicWilaya } from "./meta/regions";
 import { earlierPurchaseSql } from "../orders/repeats";
@@ -218,8 +218,8 @@ export function deliveryCostOf(order: Parameters<typeof outcomeOf>[0] & Delivery
 }
 
 /** The rate in force for a currency on a day; 100 centimes for a dinar; null when none was set. */
-export function centimesPerUnit(rates: readonly RateFact[], currency: string, day: string): number | null {
-  if (currency === "DZD") return 100;
+export function centimesPerUnit(rates: readonly RateFact[], currency: string, day: string, baseCurrency: string = DEFAULT_STORE_CURRENCY): number | null {
+  if (currency === baseCurrency) return 100;
   let best: RateFact | null = null;
   for (const rate of rates) if (rate.currency === currency && rate.validFrom <= day && (!best || rate.validFrom > best.validFrom)) best = rate;
   return best?.centimesPerUnit ?? null;
@@ -233,18 +233,18 @@ export function accountRateOn(accountRates: readonly AccountRateFact[], accountI
 }
 
 /** What a day's spend really cost, in dinars: at the account's own Real Cost, else the store's rate for its currency; null when neither says. */
-export function spendInDinars(fact: Pick<SpendFact, "accountId" | "currency" | "day" | "spendMicros">, rates: readonly RateFact[], accountRates: readonly AccountRateFact[] = []): number | null {
+export function spendInDinars(fact: Pick<SpendFact, "accountId" | "currency" | "day" | "spendMicros">, rates: readonly RateFact[], accountRates: readonly AccountRateFact[] = [], baseCurrency?: string): number | null {
   const own = accountRateOn(accountRates, fact.accountId, fact.day);
   if (own) return ((fact.spendMicros / own.chargedMicros) * own.paidCentimes) / 100;
-  const rate = centimesPerUnit(rates, fact.currency, fact.day);
+  const rate = centimesPerUnit(rates, fact.currency, fact.day, baseCurrency);
   return rate === null ? null : (fact.spendMicros * rate) / 100_000_000;
 }
 
 /** Adds one day of spend to the metrics, at what it really cost that day. */
-export function addSpend(metrics: ReportMetrics, fact: SpendFact, rates: readonly RateFact[], accountRates: readonly AccountRateFact[] = []): void {
+export function addSpend(metrics: ReportMetrics, fact: SpendFact, rates: readonly RateFact[], accountRates: readonly AccountRateFact[] = [], baseCurrency?: string): void {
   const own = fact.spendMicros / 1_000_000;
   addMoney(metrics.spendOwn, fact.currency, own);
-  const dinars = spendInDinars(fact, rates, accountRates);
+  const dinars = spendInDinars(fact, rates, accountRates, baseCurrency);
   if (dinars === null) addMoney(metrics.unratedSpend, fact.currency, own);
   else metrics.spendDzd += dinars;
   metrics.impressions += fact.impressions;
@@ -444,6 +444,7 @@ export interface CreativesPart {
 }
 
 export interface ReportFacts {
+  baseCurrency?: string;
   /** Orders in the period from a Meta ad click without an ad id. */
   adOrdersWithoutAdId?: number;
   spend: SpendFact[];
@@ -484,11 +485,12 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
     return m;
   };
   const accountRates = facts.accountRates ?? [];
+  const baseCurrency = currencyInfo(facts.baseCurrency).code;
   const atMetaPrice = new Set<string>();
   for (const fact of facts.spend) {
     if (!followedAccounts.has(fact.accountId)) continue;
-    if (fact.currency === "DZD" && fact.spendMicros > 0 && !accountRateOn(accountRates, fact.accountId, fact.day)) atMetaPrice.add(fact.accountId);
-    addSpend(metricsOf(fact.adId), fact, facts.rates, accountRates);
+    if (fact.currency === baseCurrency && fact.spendMicros > 0 && !accountRateOn(accountRates, fact.accountId, fact.day)) atMetaPrice.add(fact.accountId);
+    addSpend(metricsOf(fact.adId), fact, facts.rates, accountRates, baseCurrency);
     parents.set(fact.adId, { adsetId: fact.adsetId, campaignId: fact.campaignId, accountId: fact.accountId });
   }
   const unknown = emptyMetrics();
@@ -579,7 +581,7 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
   };
   for (const region of facts.regions ?? []) {
     if (!followedAccounts.has(region.accountId)) continue;
-    addSpend(wilayaMetrics(region.wilayaId), { ...region, adId: "", adsetId: "", landingPageViews: 0, videoPlays: 0, video3sViews: 0, videoThruplays: 0, purchases: 0, purchaseValueMicros: 0, leads: 0, messagingStarted: 0 }, facts.rates, accountRates);
+    addSpend(wilayaMetrics(region.wilayaId), { ...region, adId: "", adsetId: "", landingPageViews: 0, videoPlays: 0, video3sViews: 0, videoThruplays: 0, purchases: 0, purchaseValueMicros: 0, leads: 0, messagingStarted: 0 }, facts.rates, accountRates, baseCurrency);
   }
   for (const order of orders) addOrder(wilayaMetrics(order.wilayaId === null ? null : historicWilaya(order.wilayaId)), order);
   const wilayas = [...byWilaya]
@@ -609,7 +611,7 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
   };
   for (const fact of facts.placements ?? []) {
     if (!followedAccounts.has(fact.accountId)) continue;
-    addSpend(placementMetrics(placementOfBreakdown(fact.publisherPlatform, fact.platformPosition)), placeless(fact), facts.rates, accountRates);
+    addSpend(placementMetrics(placementOfBreakdown(fact.publisherPlatform, fact.platformPosition)), placeless(fact), facts.rates, accountRates, baseCurrency);
   }
   for (const order of orders) addOrder(placementMetrics(placementOfClick(order.placement, order.siteSource)), order);
   const rank = (p: Placement | null) => (p === null ? PLACEMENTS.length : PLACEMENTS.indexOf(p));
@@ -630,8 +632,8 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
     if (!row) part.set(group, (row = { info, ads: new Map(), metrics: emptyMetrics() }));
     let inAd = row.ads.get(fact.adId);
     if (!inAd) row.ads.set(fact.adId, (inAd = emptyMetrics()));
-    addSpend(row.metrics, placeless(fact, fact.video3sViews), facts.rates, accountRates);
-    addSpend(inAd, placeless(fact, fact.video3sViews), facts.rates, accountRates);
+    addSpend(row.metrics, placeless(fact, fact.video3sViews), facts.rates, accountRates, baseCurrency);
+    addSpend(inAd, placeless(fact, fact.video3sViews), facts.rates, accountRates, baseCurrency);
   }
   const splitAds = new Set((facts.assets ?? []).filter((fact) => fact.kind === "video" || fact.kind === "image").map((fact) => fact.adId));
   const wholeAds = new Map<string, { info: AssetInfo; ad: ReportRow }>();
@@ -709,7 +711,8 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
 
 /** Reads the facts of a period in one batch. Orders by their store day of placement; spend by its account day. */
 export async function loadReportFacts(db: AppDb, period: Period): Promise<ReportFacts> {
-  const zone = await storeZone(db);
+  const store = await db.select({ zone: stores.timezone, currency: stores.currency }).from(stores).limit(1).get();
+  const zone = store?.zone ?? DEFAULT_ZONE;
   const start = storeDayStart(period.from, zone);
   const end = storeDayStart(nextStoreDay(period.to), zone);
   // Only the period's orders' lines: never a scan of every line the store ever sold.
@@ -863,6 +866,7 @@ export async function loadReportFacts(db: AppDb, period: Period): Promise<Report
       ),
   ]);
   return {
+    baseCurrency: store?.currency,
     spend: spend as SpendFact[],
     orders: (tied as (Omit<OrderFact, "adId" | "sentToMeta"> & { adId: string | null; sentToMeta: number })[]).map((o) => ({ ...o, adId: o.adId!, goodsCost: Number(o.goodsCost), unknownCostUnits: Number(o.unknownCostUnits), sentToMeta: Boolean(o.sentToMeta), orderValue: Number(o.orderValue) })),
     rates: rates as RateFact[],

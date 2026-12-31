@@ -11,7 +11,7 @@ import { getProductView, storefrontPath } from "@wocart/storefront";
 import type { StoreFrontContent } from "@/theme/content";
 import type { featuredProduct } from "@/theme/catalog/home/featured-product.def";
 import Section from "@/theme/components/ui/Section.astro";
-import { formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { formatAmount, formatCurrency, isPrefixCurrency } from "@/theme/utils/money";
 
 type Props = Pick<InferProps<typeof featuredProduct>, "featured" | "currencySymbol" | "scheme" | "style"> & {
   blocks: BlocksHandle;
@@ -46,8 +46,8 @@ const excerpt = featured?.descriptionPlain ? featured.descriptionPlain.slice(0, 
           </p>
         )}
         <p class="spotlight-price">
-          <span class:list={["price", view.hasDiscount && "is-sale"]}>{prefixCurrency && <span class="price-cur">{currencySymbol}</span>}{formatAmount(view.basePrice, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{currencySymbol}</span>}</span>
-          {view.hasDiscount && view.comparePrice !== null && <span class="price-was">{formatCurrency(view.comparePrice, currencySymbol, MONEY_LOCALE, currencyCode)}</span>}
+          <span class:list={["price", view.hasDiscount && "is-sale"]}>{prefixCurrency && <span class="price-cur">{currencySymbol}</span>}{formatAmount(view.basePrice, Astro.locals.store.locale, currencyCode)}{!prefixCurrency && <span class="price-cur">{currencySymbol}</span>}</span>
+          {view.hasDiscount && view.comparePrice !== null && <span class="price-was">{formatCurrency(view.comparePrice, currencySymbol, Astro.locals.store.locale, currencyCode)}</span>}
         </p>
         {excerpt && <p class="spotlight-text">{excerpt}</p>}
         <a href={Astro.locals.store.href(storefrontPath("product", { handle: featured.handle }))} class="btn-primary btn-auto spotlight-cta">{content.featuredProductCta}</a>

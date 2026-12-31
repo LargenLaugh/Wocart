@@ -32,7 +32,7 @@ export const nl: LegalTemplatePack = {
       section(
         "Producten en prijzen",
         p(
-          "Alle vermelde prijzen zijn in Algerijnse dinar. De productprijs is exclusief bezorgkosten; deze worden berekend op basis van uw wilaya en bezorgmethode en getoond voordat u de bestelling verzendt.",
+          "Prijzen staan in de valuta die bij elk bedrag wordt vermeld. De productprijs is exclusief bezorgkosten; deze worden berekend op basis van uw wilaya en bezorgmethode en getoond voordat u de bestelling verzendt.",
         ),
         p(
           "Wij doen ons best om nauwkeurige foto's en beschrijvingen te tonen. Afhankelijk van uw scherm kunnen lichte verschillen in kleur of uiterlijk optreden.",

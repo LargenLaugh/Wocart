@@ -11,10 +11,18 @@
  * format it with `embeddedMessage`, in the page's `<html lang>`.
  */
 import { formatMessage, messageForms, type MessageValues } from "@wocart/theme";
-import { MONEY_LOCALE } from "@/theme/utils/money";
+import { resolveNumberLocale } from "@/theme/utils/money";
+import { pageLocale } from "./locale";
 
-const numbers = new Intl.NumberFormat(MONEY_LOCALE);
-const formatNumber = (value: number) => numbers.format(value);
+const numbers = new Map<string, Intl.NumberFormat>();
+
+function formatter(locale: string) {
+  const cached = numbers.get(locale);
+  if (cached) return cached;
+  const format = new Intl.NumberFormat(resolveNumberLocale(locale));
+  numbers.set(locale, format);
+  return format;
+}
 
 type Pack = Readonly<Record<string, string | undefined>>;
 
@@ -23,7 +31,7 @@ const strings = (pack: Pack): Record<string, string> =>
 
 /** One message from a pack (or a pick of it), in `locale`. */
 export function message(pack: Pack, key: string, values: MessageValues, locale: string): string {
-  return formatMessage(strings(pack), key, values, { locale, formatNumber });
+  return formatMessage(strings(pack), key, values, { locale, formatNumber: formatter(locale).format });
 }
 
 /** A message's forms for a browser script, as a `data-*` attribute value. */
@@ -39,12 +47,12 @@ export function embeddedMessage(data: string | undefined, key: string, values: M
   } catch {
     forms = {};
   }
-  return message(forms, key, values, document.documentElement.lang || "ar");
+  return message(forms, key, values, pageLocale());
 }
 
 /** In a browser script: fill a plain template carried as markup, in the page's language. */
 export function embeddedTemplate(template: string, values: MessageValues): string {
-  return message({ template }, "template", values, document.documentElement.lang || "ar");
+  return message({ template }, "template", values, pageLocale());
 }
 
 /** Every pack key of one plural message, for a copy pick (`pickCopy`). */

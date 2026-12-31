@@ -35,7 +35,7 @@ export const DRIVER_PAYMENT_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
       z.looseObject({
         id: z.string().describe("Payment record ID"),
         type: z.string().describe("Settlement type (COD remittance, fee payment, or net settlement)"),
-        amount: z.number().describe("Server-computed settlement amount in DZD"),
+        amount: z.number().describe("Server-computed settlement amount in store currency"),
         orderCount: z.number().int().describe("Shipments settled in this payment"),
         createdAt: timestampSchema,
         createdByName: z.string().describe("Who created the settlement (audit attribution)"),
@@ -49,8 +49,8 @@ export const DRIVER_PAYMENT_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
       z.looseObject({
         shipmentId: z.string().describe("Shipment ID — what a settlement lists"),
         orderNumber: z.string(),
-        codAmount: z.number().describe("Cash the driver collected (DZD)"),
-        driverFee: z.number().describe("The driver's frozen fee (DZD)"),
+        codAmount: z.number().describe("Cash the driver collected (store currency)"),
+        driverFee: z.number().describe("The driver's frozen fee (store currency)"),
         deliveredAt: timestampSchema,
         cashSettled: z.boolean().describe("Whether the driver has handed over the cash"),
         feeSettled: z.boolean().describe("Whether the store has paid the fee"),
@@ -61,7 +61,7 @@ export const DRIVER_PAYMENT_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
     settlement: z.looseObject({
       type: z.string().optional().describe("Settlement type"),
       orderCount: z.number().int().optional().describe("Shipments settled"),
-      amount: z.number().optional().describe("Settled amount in DZD"),
+      amount: z.number().optional().describe("Settled amount in store currency"),
     }).describe("The created payment record"),
     message: z.string(),
   }),
@@ -191,7 +191,7 @@ export const getDriverPaymentTools = (db: AppDb, props: McpProps) => ({
         return {
           success: true,
           settlement: outcome.payment,
-          message: `Settlement created: ${outcome.payment.type} for ${outcome.payment.orderCount} shipment(s), amount: ${outcome.payment.amount} DZD`,
+          message: `Settlement created: ${outcome.payment.type} for ${outcome.payment.orderCount} shipment(s), amount in store currency: ${outcome.payment.amount}`,
         };
       } catch (error: any) {
         return { success: false, error: error.message };

@@ -108,6 +108,7 @@ export async function demoCatalogSql(store: StarterStore, now: string): Promise<
   const id = (...parts: string[]) => `${prefix}${parts.join(":")}`;
   const others = STORE_LOCALES.filter((locale) => locale !== lang);
   const empty = starterCatalogApplies(store.id);
+  const currency = `(SELECT currency FROM stores WHERE id = ${q(store.id)})`;
   const insert = (table: string, columns: Record<string, string>, also = "") =>
     `INSERT OR IGNORE INTO ${table} (${Object.keys(columns).join(", ")}) SELECT ${Object.values(columns).join(", ")} WHERE ${empty}${also ? ` AND ${also}` : ""}`;
   const translate = async (resource: string, resourceId: string, key: string, words: Words, also = "") => {
@@ -149,7 +150,7 @@ export async function demoCatalogSql(store: StarterStore, now: string): Promise<
         description: q(product.description[lang]),
         description_format: q("html"),
         handle: q(product.handle),
-        currency: q("DZD"),
+        currency,
         price: String(product.price),
         compare_at_price: num(product.compareAtPrice),
         type: q("PHYSICAL"),
@@ -195,7 +196,7 @@ export async function demoCatalogSql(store: StarterStore, now: string): Promise<
           id: q(id("variant", product.key, variant.key)),
           product_id: q(productId),
           variations: q(JSON.stringify({ [option.name[lang]]: variant.value[lang] })),
-          currency: q("DZD"),
+          currency,
           price: String(variant.price),
           compare_at_price: num(variant.compareAtPrice),
           sku: q(`${sku}-${variant.key.toUpperCase()}`),

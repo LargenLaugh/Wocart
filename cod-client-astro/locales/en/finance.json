@@ -43,7 +43,7 @@
   },
   "rates": {
     "title": "What a dollar and a euro cost you",
-    "help": "Costs in dollars or euros are counted in dinars at your own rate: what you really pay, not the bank's rate. A new rate counts from its day; earlier days keep theirs.",
+    "help": "Use the rate you paid to convert foreign costs to {storeCode}. A new rate applies from its start date. Earlier days keep their original rate.",
     "one_USD": "1 $",
     "one_EUR": "1 €",
     "since": "Since {date}",
@@ -118,11 +118,6 @@
     "salaries": "Your confirmation team's pay is already counted in Team → Payroll. Add here only people outside it, like a packer or a driver on a salary.",
     "ads": "Meta ad accounts you follow in Apps → Meta are counted from Meta: enter here only the ads Wocart cannot read (TikTok, Google, influencers…), or they count twice."
   },
-  "currency": {
-    "DZD": "DA",
-    "USD": "$",
-    "EUR": "€"
-  },
   "presets": {
     "tiktok_ads": "TikTok ads",
     "packaging": "Packaging",
@@ -181,7 +176,7 @@
   "rate_sheet": {
     "title_USD": "What does 1 $ cost you?",
     "title_EUR": "What does 1 € cost you?",
-    "amount": "In dinars",
+    "amount": "Equivalent amount ({storeSymbol})",
     "amount_hint": "What you really pay for one, not the bank's rate.",
     "from": "From",
     "from_hint": "Earlier days keep the rate they had.",
@@ -204,7 +199,7 @@
   "errors": {
     "name": "Give it a name.",
     "amount": "Enter an amount above zero, with at most two decimals.",
-    "rate": "Enter what one costs you in dinars, above zero.",
+    "rate": "Enter a rate greater than zero.",
     "stops_before": "It stops on or after the day it starts.",
     "product": "Choose the product.",
     "has_history": "This cost had other amounts before, so it can't become a one-time cost, or stop being one. Add a new cost instead.",

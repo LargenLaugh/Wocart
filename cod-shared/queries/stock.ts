@@ -4,6 +4,7 @@
  * adjustStock stays in cod-server because it raises NotFoundError / BusinessLogicError.
  */
 
+import { DEFAULT_STORE_CURRENCY } from "../i18n/currency";
 import { eq, and, desc, sql } from "drizzle-orm";
 import { products, productVariants, stockMovements, stores } from "../db/schema";
 import type { AppDb } from "../db/client";
@@ -215,7 +216,7 @@ export async function getStockOverview(db: AppDb): Promise<StockOverview> {
     outOfStockCount: outOfStockItems.length,
     lowStockCount: lowStockItems.length,
     totalInventoryValue,
-    currency: storeRow?.currency ?? "DZD",
+    currency: storeRow?.currency ?? DEFAULT_STORE_CURRENCY,
     outOfStockItems,
     lowStockItems,
     allItems,

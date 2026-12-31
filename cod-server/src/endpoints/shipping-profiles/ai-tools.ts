@@ -69,8 +69,8 @@ export const SHIPPING_PROFILE_TOOL_SCHEMAS: Record<string, z.ZodRawShape> = {
 const shippingRuleSchema = z.looseObject({
   wilayaId: z.number().int().optional().describe(`Wilaya number 1–${LAST_WILAYA_ID}`),
   wilayaName: z.string().optional(),
-  homePrice: z.number().optional().describe("Home delivery price in DZD"),
-  stopDeskPrice: z.number().optional().describe("Stop-desk pickup price in DZD"),
+  homePrice: z.number().optional().describe("Home delivery price in store currency"),
+  stopDeskPrice: z.number().optional().describe("Stop-desk pickup price in store currency"),
   homeEnabled: z.boolean().optional().describe("False → this profile cannot deliver home there"),
   stopDeskEnabled: z.boolean().optional(),
 });

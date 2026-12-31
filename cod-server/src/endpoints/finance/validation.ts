@@ -12,7 +12,7 @@ const costFields = {
     description: "`once` on the day it was paid; `daily`, `weekly`, `monthly`, `yearly` from its first day, spread over each day it runs; `per_confirmed`, `per_shipped`, `per_delivered`, `per_returned` on each order confirmed, handed to a carrier or driver, delivered or returned while it runs",
   }),
   amount: z.number().positive().max(MAX_COST_AMOUNT).refine(twoDecimals, "At most two decimals").openapi({ description: "In its currency, at most two decimals: each time it is charged" }),
-  currency: z.enum(CURRENCIES).openapi({ description: "A cost in dollars or euros is counted in dinars at the store's rate in force on each day it counts" }),
+  currency: z.enum(CURRENCIES).openapi({ description: "A cost in dollars or euros is counted in store currency at the store's rate in force on each day it counts" }),
   startsOn: day.openapi({ description: "Store day it starts; for a one-time cost, the day it was paid" }),
   stopsOn: day.nullable().default(null).openapi({ description: "Its last store day; null while it runs. Always null for a one-time cost" }),
 };
@@ -53,7 +53,7 @@ export const monthsQuerySchema = z.object({ to: day.openapi({ description: "The 
 
 export const rateSchema = z.object({
   currency: z.enum(FOREIGN_CURRENCIES),
-  dzdPerUnit: z.number().positive().max(MAX_RATE).refine(twoDecimals, "At most two decimals").openapi({ description: "What one unit of the currency costs the merchant, in dinars: what they really pay, not the bank's rate" }),
+  dzdPerUnit: z.number().positive().max(MAX_RATE).refine(twoDecimals, "At most two decimals").openapi({ description: "What one unit of the currency costs the merchant, in store currency: what they really pay, not the bank's rate" }),
   validFrom: day.openapi({ description: "From this store day on; the same currency and day again replaces it" }),
 });
 

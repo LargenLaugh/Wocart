@@ -90,7 +90,7 @@ export async function storeMoney(db: AppDb, window: ActivityWindow, now: Date = 
       select total(line.unit_cost * (line.quantity - line.returned_quantity)) as cost, total(case when line.unit_cost is null then line.quantity - line.returned_quantity end) as unknown
       from ${shipments} join order_products line on line.order_id = ${shipments.orderId}
       where ${endedIn(shipments.deliveredAt, from, to, zone)}`),
-    adSpendIn(db, { from, to }),
+    adSpendIn(db, { from, to }, storeRow?.currency),
     costsSummary(db, from, to),
   ]);
   const decimals = currencyDecimals(storeRow?.currency);

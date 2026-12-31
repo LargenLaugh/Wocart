@@ -28,13 +28,13 @@ const row = z.looseObject({
   level: z.enum(["campaign", "adset", "ad", "placement", "creative"]),
   id: z.string(),
   name: z.string(),
-  spendDzd: z.number().nullable().describe("Spend in dinars; null when part of it has no exchange rate"),
+  spendDzd: z.number().nullable().describe("Spend in store currency; null when part of it has no exchange rate"),
   orders: z.number().int().describe("Orders placed in the period that the ad's click brought"),
   confirmed: z.number().int(),
   delivered: z.number().int(),
   returned: z.number().int(),
-  costPerDelivered: z.number().nullable().describe("Spend ÷ delivered orders, DZD"),
-  leftAfterAds: z.number().nullable().describe("Collected − goods − delivery − spend, DZD; null when part of the spend has no rate"),
+  costPerDelivered: z.number().nullable().describe("Spend ÷ delivered orders, store currency"),
+  leftAfterAds: z.number().nullable().describe("Collected − goods − delivery − spend, store currency; null when part of the spend has no rate"),
   metaPurchases: z.number().int().describe("Meta's own count (default window); never added to Wocart's orders"),
   metaLeads: z.number().int(),
 });
@@ -44,7 +44,7 @@ export const MARKETING_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
     period: z.looseObject({ from: z.string(), to: z.string() }),
     totals: row.omit({ level: true, id: true, name: true }).extend({ maturity: z.number().nullable().describe("Share of the orders whose story has ended") }),
     rows: z.array(row),
-    unratedSpend: z.array(z.looseObject({ currency: z.string(), amount: z.number() })).describe("Spend left out of dinars for want of an exchange rate"),
+    unratedSpend: z.array(z.looseObject({ currency: z.string(), amount: z.number() })).describe("Spend excluded from the store total for want of an exchange rate"),
     repeatOrders: z.number().int().describe("Open orders that repeat the same customer's order of the same product within 24 hours: a duplicate, or a second real order"),
   }),
 };
@@ -60,9 +60,9 @@ export const getMarketingTools = (db: AppDb) => ({
   getAdsReport: tool({
     description:
       "Meta ads beside the orders they really brought. For the orders placed in a period (Algeria store days, default the last 30 days), " +
-      "each campaign, ad set or ad (level) with its spend in DZD, the orders its click brought and what became of them (confirmed, delivered, returned), " +
+      "each campaign, ad set or ad (level) with its spend in store currency, the orders its click brought and what became of them (confirmed, delivered, returned), " +
       "the cost per delivered order and what is left after ads (collected − goods − delivery − spend). " +
-      "metaPurchases / metaLeads are Meta's own counts and are never added to Wocart's orders. Only the ad accounts the merchant follows are counted; spend in DZD is what it really cost the merchant (each account's Real Cost, else their exchange rate). Read-only.",
+      "metaPurchases / metaLeads are Meta's own counts and are never added to Wocart's orders. Only the ad accounts the merchant follows are counted; spend in store currency is what it really cost the merchant (each account's Real Cost, else their exchange rate). Read-only.",
     inputSchema: z.object({}).passthrough(),
     execute: async (args) => {
       const parsed = getAdsReportToolSchema.safeParse(args ?? {});

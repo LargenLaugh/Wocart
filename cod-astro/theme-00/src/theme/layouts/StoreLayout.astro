@@ -81,7 +81,7 @@ const fonts = { body: themeFont(settings.font, BODY_FONT), heading: themeFont(se
 ---
 
 <!doctype html>
-<html lang={locale} dir={isRTL ? "rtl" : "ltr"}>
+<html lang={locale} data-store-currency={config.currency} data-store-symbol={config.currencySymbol} dir={isRTL ? "rtl" : "ltr"}>
   <BaseHead 
     title={pageTitle}
     description={pageDesc}

@@ -89,8 +89,8 @@
     "other": "Meta refused: {message}"
   },
   "rate": {
-    "set_rate": "Spend is in {currency}. Set what it really costs you, or the {currency} rate on the Costs page, or it cannot be counted in dinars.",
-    "not_supported": "Spend is in {currency}. Set what it really costs you, so it can be counted in dinars.",
+    "set_rate": "Spend is in {currency}. Set what it really costs you, or the {currency} rate on the Costs page, or it cannot be counted in {storeCode}.",
+    "not_supported": "Spend is in {currency}. Set what it really costs you, so it can be counted in {storeCode}.",
     "open": "Set the rate"
   },
   "template": {
@@ -164,7 +164,7 @@
   },
   "kpi": {
     "spend": "Ad spend",
-    "spend_tip": "What your ads really cost you in this period, in dinars: at each ad account's real cost when you set one, else at the rates on the Costs page. Spend in a currency without a rate is shown apart, never guessed.",
+    "spend_tip": "What your ads really cost you in this period, in {storeCode}: at each ad account's real cost when you set one, else at the rates on the Costs page. Spend in a currency without a rate is shown apart, never guessed.",
     "spend_unrated": "+ {amount} without a rate",
     "orders": "Orders from ads",
     "orders_tip": "Orders placed in this period by a shopper who clicked one of your ads. Meta's own count is shown under it to compare; it is never added.",
@@ -185,7 +185,7 @@
     "repeats_included_one": "Includes {count} repeat order",
     "repeats_included_other": "Includes {count} repeat orders",
     "roas": "ROAS",
-    "roas_tip": "Return on ad spend: the cash collected on delivered orders ÷ what the ads really cost you. 3× means each 1 DA of ads brought back 3 DA of cash, before the goods and delivery costs (those are in Left after ads). Not Meta's ROAS: Meta counts every order when it is placed, delivered or not."
+    "roas_tip": "Return on ad spend: the cash collected on delivered orders ÷ what the ads really cost you. 3× means each 1 {storeSymbol} of ads brought back 3 {storeSymbol} of cash, before the goods and delivery costs (those are in Left after ads). Not Meta's ROAS: Meta counts every order when it is placed, delivered or not."
   },
   "health": {
     "title": "Data health",
@@ -197,7 +197,7 @@
     "know": "Good to know",
     "ok": "Working",
     "unrated_title": "No exchange rate for {currencies}",
-    "unrated_body": "That spend stays out of the dinar figures, so what is left after ads cannot be counted.",
+    "unrated_body": "This spend could not be converted to {storeCode}, so the balance after ads is unavailable.",
     "set_rate": "Set the rate",
     "untemplated_title_one": "{count} active ad has no URL parameters",
     "untemplated_title_other": "{count} active ads have no URL parameters",
@@ -225,7 +225,7 @@
     "unfollowed_title_other": "{count} orders came from ad accounts you stopped following",
     "unfollowed_body": "They are left out of this page, with that account's spend. Follow the account again to count them.",
     "at_meta_price_title": "{names}: spend counted at Meta's price",
-    "at_meta_price_body": "If you pay Meta with euros or dollars you bought, each dinar Meta charges costs you more. Set the real cost from one card statement, and Left after ads becomes your real profit.",
+    "at_meta_price_body": "If your card charge differs from the Meta price, set the actual cost from your statement to calculate the balance after ads.",
     "estimated_title": "{amount} of delivery costs are estimates",
     "estimated_body": "The carrier gave no price for those parcels, so your shipping profile's price is used.",
     "unknown_delivery_title_one": "{count} parcel has no delivery cost",
@@ -277,7 +277,7 @@
       "confirmed": "Confirmed"
     },
     "tip": {
-      "spend": "What Meta charged in this period, in dinars at your real cost. Below: the amount in the ad account's own currency, as Meta's invoice shows it.",
+      "spend": "What Meta charged in this period, in {storeCode} at your real cost. Below: the amount in the ad account's own currency, as Meta's invoice shows it.",
       "orders": "Orders placed in this period after a click on this ad. Below: the share of clicks that became an order, and repeat orders (the same customer ordering again within 24 hours), which are included.",
       "cost_per_order": "Spend ÷ orders.",
       "delivered": "Orders the customer received and paid for. Below: delivered ÷ (delivered + returned), and how many came back.",
@@ -425,7 +425,7 @@
     "set": "Set the real cost",
     "change": "Change",
     "row": "Real cost: {unit} = {value}, since {date}",
-    "row_meta_price": "Counted at Meta's price: 1 DA = 1 DA",
+    "row_meta_price": "Counted at Meta's price: 1 {storeSymbol} = 1 {storeSymbol}",
     "row_exchange_rate": "Counted at your {currency} exchange rate"
   },
   "placements": {
@@ -518,7 +518,7 @@
     "not_sent_other": "{count} orders were not sent to Meta: placed without the Meta App's Conversions API, their sending failed, or your store reports purchases at confirmation or delivery."
   },
   "accounts_table": {
-    "tip": "Each ad account in its own currency, as Ads Manager shows it, and the dinars it really cost you. Ad spend at the top is the sum of the dinars column.",
+    "tip": "Each account shows its original currency. The total above sums actual costs in {storeCode}.",
     "no_rate": "No rate",
     "rate": "{unit} cost {dinars}"
   },

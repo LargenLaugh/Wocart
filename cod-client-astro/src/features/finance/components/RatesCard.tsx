@@ -1,3 +1,4 @@
+import { useStoreCurrency } from "@/lib/store-currency";
 import { Button, InfoTip } from "@/components/ui";
 import { formatMoney } from "@/features/orders/model";
 import { rateOn } from "@/features/finance/model";
@@ -8,6 +9,7 @@ import { FOREIGN_CURRENCIES } from "../../../../../cod-shared/finance/model";
 
 /** What a dollar and a euro cost the merchant today, each one press from a new rate. */
 export function RatesCard({ costs, rates, today, onSetRate }: { costs: Cost[]; rates: ExchangeRate[]; today: string; onSetRate?: (rate: { currency: ForeignCurrency }) => void }) {
+  const base = useStoreCurrency();
   const t = useT("finance");
   const locale = useLocale();
   return (
@@ -17,7 +19,7 @@ export function RatesCard({ costs, rates, today, onSetRate }: { costs: Cost[]; r
         <InfoTip>{t("rates.help")}</InfoTip>
       </h2>
       <ul className="mt-3 flex flex-1 flex-col divide-y divide-border">
-        {FOREIGN_CURRENCIES.map((currency) => {
+        {FOREIGN_CURRENCIES.filter((currency) => currency !== base.code).map((currency) => {
           const rate = rateOn(rates, currency, today);
           const used = costs.some((cost) => cost.currency === currency);
           return (

@@ -22,7 +22,7 @@ interface Props {
   couponRefusal?: CouponRefusal | null;
 }
 
-const { content, cur, currencyCode = "DZD", couponRefusal = null } = Astro.props;
+const { content, cur, currencyCode = Astro.locals.store.config.currency, couponRefusal = null } = Astro.props;
 const copy = couponCopy(content);
 const refused = couponRefusal ? couponNotice({ applied: false, ...couponRefusal }, copy, Astro.locals.store.locale, cur, currencyCode) : null;
 ---

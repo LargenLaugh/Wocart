@@ -68,12 +68,14 @@ export function fill(text: string, values: MessageValues, locale: string): strin
  * Missing keys return the key itself so gaps are visible, never blank UI.
  * With values, `count` picks the plural form and every placeholder is filled.
  */
-export function makeT(localeDict: Dict, englishDict: Dict, locale = "en"): Translate {
+export function makeT(localeDict: Dict, englishDict: Dict, locale = "en", defaults?: MessageValues): Translate {
   return (key, values) => {
     const count = typeof values?.count === "number" ? values.count : undefined;
     // A language's own forms first; English only when the language lacks the message.
     const own = template((k) => resolve(localeDict, k), key, count, locale);
     const text = own ?? template((k) => resolve(englishDict, k), key, count, "en") ?? key;
-    return values ? fill(text, values, locale) : text;
+    if (!text.includes("{")) return text;
+    const params = defaults && values ? { ...defaults, ...values } : defaults ?? values;
+    return params ? fill(text, params, locale) : text;
   };
 }

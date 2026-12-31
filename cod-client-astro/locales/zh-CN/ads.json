@@ -88,8 +88,8 @@
     "other": "Meta 拒绝请求：{message}"
   },
   "rate": {
-    "set_rate": "花费币种为 {currency}。请设置实际成本，或在“成本”页面设置 {currency} 汇率，否则无法折算为第纳尔。",
-    "not_supported": "花费币种为 {currency}。请设置实际成本，以便折算为第纳尔。",
+    "set_rate": "花费币种为 {currency}。请设置实际成本，或在“成本”页面设置 {currency} 汇率，否则无法折算为 {storeCode}。",
+    "not_supported": "花费币种为 {currency}。请设置实际成本，以便折算为 {storeCode}。",
     "open": "设置汇率"
   },
   "template": {
@@ -162,7 +162,7 @@
   },
   "kpi": {
     "spend": "广告花费",
-    "spend_tip": "此期间广告的实际花费（第纳尔）：若已为账户设置实际成本则按实际成本计算，否则按“成本”页面的汇率折算。缺少汇率的币种花费将单独列示，绝不估算。",
+    "spend_tip": "此期间广告的实际花费（ {storeCode}）：若已为账户设置实际成本则按实际成本计算，否则按“成本”页面的汇率折算。缺少汇率的币种花费将单独列示，绝不估算。",
     "spend_unrated": "+ {amount} 未设汇率",
     "orders": "广告订单",
     "orders_tip": "此期间由点击广告的顾客提交的订单。下方显示 Meta 自身统计的结果供对比，二者不会相加。",
@@ -179,7 +179,7 @@
     "needs_rate": "需设置 {currencies} 汇率",
     "repeats_included_other": "含 {count} 笔重复订单",
     "roas": "ROAS",
-    "roas_tip": "广告支出回报率：已签收订单实收货款 ÷ 实际广告花费。3× 表示每投入 1 DA 广告费收回 3 DA 货款（未扣除商品与配送成本，扣除后的利润见“广告后结余”）。这不同于 Meta 的 ROAS：Meta 会在下单时计入所有订单，无论是否签收。"
+    "roas_tip": "广告支出回报率：已签收订单实收货款 ÷ 实际广告花费。3× 表示每投入 1 {storeSymbol} 广告费收回 3 {storeSymbol} 货款（未扣除商品与配送成本，扣除后的利润见“广告后结余”）。这不同于 Meta 的 ROAS：Meta 会在下单时计入所有订单，无论是否签收。"
   },
   "health": {
     "title": "数据健康度",
@@ -190,7 +190,7 @@
     "know": "温馨提示",
     "ok": "正常",
     "unrated_title": "缺少 {currencies} 汇率",
-    "unrated_body": "该部分花费未计入第纳尔总额，因此无法计算广告后结余。",
+    "unrated_body": "该部分花费尚未折算为 {storeCode}，无法计算广告后结余。",
     "set_rate": "设置汇率",
     "untemplated_title_other": "{count} 条投放中广告缺少 URL 参数",
     "untemplated_body": "这些广告的订单无法与之关联：{names}。",
@@ -211,7 +211,7 @@
     "unfollowed_title_other": "{count} 笔订单来自你已取消关注的广告账户",
     "unfollowed_body": "这些订单与对应账户的花费一样未纳入本页统计。重新关注该账户即可计入。",
     "at_meta_price_title": "{names}：花费按 Meta 标价计算",
-    "at_meta_price_body": "若你使用购汇得到的欧元或美元卡向 Meta 付款，每 1 第纳尔的实际成本通常会更高。可根据一笔银行卡账单设置实际成本，让“广告后结余”更贴近真实利润。",
+    "at_meta_price_body": "若银行卡实际扣费与 Meta 标价不同，可按账单设置实际成本，以便准确计算广告后结余。",
     "estimated_title": "有 {amount} 运费成本为估算值",
     "estimated_body": "物流商未提供这些包裹的运费价格，因此按你的运费方案价格估算。",
     "unknown_delivery_title_other": "{count} 个包裹没有运费成本",
@@ -260,7 +260,7 @@
       "confirmed": "已确认"
     },
     "tip": {
-      "spend": "此期间 Meta 实际扣费（按你的实际成本折算为第纳尔）。下方显示广告账户原始币种金额（与 Meta 账单一致）。",
+      "spend": "此期间 Meta 实际扣费（按你的实际成本折算为 {storeCode}）。下方显示广告账户原始币种金额（与 Meta 账单一致）。",
       "orders": "此期间点击此广告后提交的订单。下方显示点击转化率，以及计入其中的重复订单数（同一客户 24 小时内再次下单）。",
       "cost_per_order": "花费 ÷ 订单数。",
       "delivered": "顾客已收到并付款的订单。下方显示签收率 [已签收 ÷ (已签收 + 已退回)] 及退回单数。",
@@ -400,7 +400,7 @@
     "set": "设置实际成本",
     "change": "更改",
     "row": "实际成本：{unit} = {value}（自 {date} 起）",
-    "row_meta_price": "按 Meta 标价计算：1 DA = 1 DA",
+    "row_meta_price": "按 Meta 标价计算：1 {storeSymbol} = 1 {storeSymbol}",
     "row_exchange_rate": "按你设置的 {currency} 汇率计算"
   },
   "placements": {
@@ -487,7 +487,7 @@
     "not_sent_other": "{count} 笔订单未发送给 Meta：可能是下单时未启用 Meta 应用的 Conversions API、发送失败，或你的店铺设置为在确认或签收时上报购买。"
   },
   "accounts_table": {
-    "tip": "展示各广告账户的原始币种金额（与 Ads Manager 一致），以及折算后的实际第纳尔成本。顶部广告花费即为第纳尔列之和。",
+    "tip": "各账户保留广告平台的原始币种。顶部花费为各账户实际成本折合 {storeCode} 后的合计。",
     "no_rate": "无汇率",
     "rate": "{unit} 成本为 {dinars}"
   },

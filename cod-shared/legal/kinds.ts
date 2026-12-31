@@ -54,7 +54,7 @@ export const LEGAL_PAGE_DEFAULTS: Readonly<
  * Stored on the page so a later revision is a visible, merchant-initiated
  * re-apply rather than a silent rewrite of a document they may have signed off.
  */
-export const TEMPLATE_VERSION = 1;
+export const TEMPLATE_VERSION = 2;
 
 /** Slug rule, shared by the API validator and the dashboard field. */
 export const PAGE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

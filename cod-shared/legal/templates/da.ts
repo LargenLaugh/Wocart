@@ -32,7 +32,7 @@ export const da: LegalTemplatePack = {
       section(
         "Produkter og priser",
         p(
-          "Alle viste priser er i algeriske dinarer. Produktprisen omfatter ikke leveringsgebyret, som beregnes ud fra din wilaya og leveringsmetode og vises, før du indsender ordren.",
+          "Priserne er angivet i den valuta, der vises ved hvert beløb. Produktprisen omfatter ikke leveringsgebyret, som beregnes ud fra din wilaya og leveringsmetode og vises, før du indsender ordren.",
         ),
         p(
           "Vi gør vores bedste for at vise nøjagtige billeder og beskrivelser. Små forskelle i farve eller udseende kan forekomme afhængigt af din skærm.",

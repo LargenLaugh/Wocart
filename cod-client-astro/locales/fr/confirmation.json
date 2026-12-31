@@ -172,7 +172,7 @@
     "total": "Total",
     "edit_title": "Rémunération de {name}",
     "kind": "Type de rémunération",
-    "amount": "Montant (DA)",
+    "amount": "Montant ({storeSymbol})",
     "from": "À partir du",
     "add_rate": "Ajouter",
     "rates_empty": "Aucune rémunération pour l'instant.",

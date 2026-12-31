@@ -3,6 +3,7 @@ import { Check, CircleStop, Receipt, Trash2 } from "lucide-react";
 import { Alert, Button, Dialog, Field, Input, SearchPicker, Select, useConfirmDialog, type PickerOption } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/react";
 import { notify } from "@/lib/notify";
+import { signOf } from "@/lib/money";
 import { useStoreCurrency } from "@/lib/store-currency";
 import { formatStoreDay, storeDay } from "@/lib/store-time";
 import { listProducts } from "@/features/products/api";
@@ -54,7 +55,7 @@ export function CostSheet({ cost, preset, rates, canManage, onClose, onChanged }
   const [name, setName] = useState(cost?.name ?? (preset ? t(`presets.${preset.key}`) : ""));
   const [category, setCategory] = useState<CostCategory>(cost?.category ?? preset?.category ?? "other");
   const [amountText, setAmountText] = useState(cost ? String(cost.amount) : "");
-  const [currency, setCurrency] = useState<Currency>(cost?.currency ?? (preset ? (preset.currency === "DZD" ? storeCurrency.code : preset.currency) : storeCurrency.code));
+  const [currency, setCurrency] = useState<Currency>(cost?.currency ?? preset?.currency ?? storeCurrency.code);
   const [kind, setKind] = useState<ChargeKind>(chargeKind(start));
   const [every, setEvery] = useState<RepeatingCharge>(chargeKind(start) === "repeats" ? (start as RepeatingCharge) : "monthly");
   const [perOrder, setPerOrder] = useState<PerOrderCharge>(isPerOrder(start) ? start : "per_delivered");
@@ -71,7 +72,7 @@ export function CostSheet({ cost, preset, rates, canManage, onClose, onChanged }
   function pick(next: CostPreset) {
     setName(t(`presets.${next.key}`));
     setCategory(next.category);
-    setCurrency(next.currency === "DZD" ? storeCurrency.code : next.currency);
+    setCurrency(next.currency ?? storeCurrency.code);
     setKind(chargeKind(next.charge));
     if (chargeKind(next.charge) === "repeats") setEvery(next.charge as RepeatingCharge);
     if (isPerOrder(next.charge)) setPerOrder(next.charge);
@@ -302,7 +303,7 @@ export function CostSheet({ cost, preset, rates, canManage, onClose, onChanged }
             <Select value={currency} onChange={(event) => setCurrency(event.currentTarget.value as Currency)} aria-label={t("sheet.currency")}>
               {CURRENCIES.map((value) => (
                 <option key={value} value={value}>
-                  {t(`currency.${value}`)}
+                  {signOf(value)}
                 </option>
               ))}
             </Select>

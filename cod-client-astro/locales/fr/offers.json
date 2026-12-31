@@ -82,7 +82,7 @@
     "section_tiers": "Paliers de prix",
     "tiers_hint": "Pour chaque quantité, le prix de ce nombre d'articles. Une commande plus grande paie le prix unitaire du palier le plus haut.",
     "tier_quantity_label": "Quantité",
-    "tier_price_label": "Prix pour ce nombre (DA)",
+    "tier_price_label": "Prix pour ce nombre ({storeSymbol})",
     "tier_saving": "{perUnit} l'unité · économise {saved}",
     "tier_each": "{perUnit} l'unité",
     "tier_remove": "Retirer ce palier",
@@ -112,7 +112,7 @@
     "trigger_quantity": "La quantité minimale doit être au moins 1.",
     "empty": "Ajoutez au moins un palier de prix.",
     "duplicate_quantity": "Chaque palier doit avoir sa propre quantité.",
-    "invalid_tier": "Chaque palier demande une quantité entière d'au moins 1 et un prix entier.",
+    "invalid_tier": "Indiquez une quantité entière positive et un total positif ou nul avec deux décimales au maximum.",
     "unknown_product": "Ce produit n'existe plus.",
     "variant_not_of_product": "La variante choisie n'appartient pas à ce produit.",
     "too_many_tiers": "10 paliers au maximum."

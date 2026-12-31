@@ -24,11 +24,11 @@ export const CostSchema = z
   .openapi("Cost");
 
 const groups = {
-  ads: z.number().openapi({ description: "In DZD: costs in the `ads` category" }),
-  running: z.number().openapi({ description: "In DZD: the other one-time and repeating costs" }),
-  perOrder: z.number().openapi({ description: "In DZD: the other costs charged per order" }),
+  ads: z.number().openapi({ description: "In store currency: costs in the `ads` category" }),
+  running: z.number().openapi({ description: "In store currency: the other one-time and repeating costs" }),
+  perOrder: z.number().openapi({ description: "In store currency: the other costs charged per order" }),
 };
-const total = z.number().openapi({ description: "In DZD, to the dinar: every cost of the period, days without a rate left out. Always the sum of the costs' amounts, and of `ads`, `running` and `perOrder`" });
+const total = z.number().openapi({ description: "In store currency: every cost of the period, days without a rate left out. Always the sum of the costs' amounts, and of `ads`, `running` and `perOrder`" });
 
 export const CostsSummarySchema = z
   .object({
@@ -36,12 +36,12 @@ export const CostsSummarySchema = z
     to: z.string(),
     total,
     ...groups,
-    days: z.array(z.object({ date: z.string(), ...groups })).openapi({ description: "The store days that count something, oldest first, in whole dinars: added up, exactly the period's `ads`, `running` and `perOrder`" }),
+    days: z.array(z.object({ date: z.string(), ...groups })).openapi({ description: "The store days that count something, oldest first, in store currency: added up, exactly the period's `ads`, `running` and `perOrder`" }),
     costs: z.array(
       z.object({
         id: z.string(),
         category: z.enum(COST_CATEGORIES),
-        amount: z.number().openapi({ description: "In DZD, to the dinar: what it counts in the period" }),
+        amount: z.number().openapi({ description: "In store currency: what it counts in the period" }),
         ownAmount: z.number().nullable().openapi({ description: "The same in its own currency, every day included; null when it counted nothing or changed currency in the period" }),
         ownCurrency: z.enum(CURRENCIES).nullable().openapi({ description: "The currency of `ownAmount`" }),
         orders: z.number().int().nullable().openapi({ description: "The orders it counted, for a cost charged per order" }),

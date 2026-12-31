@@ -5,7 +5,7 @@
 import type { InferProps } from "@wocart/theme";
 import { getProductView, type Product } from "@wocart/storefront";
 import { message } from "@/theme/content/messages";
-import { currencyDecimals, formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { currencyDecimals, formatAmount, formatCurrency, isPrefixCurrency } from "@/theme/utils/money";
 import type { productPrice } from "@/theme/catalog/product/product-main.def";
 
 type Props = InferProps<typeof productPrice> & { product: Product | null };
@@ -21,9 +21,9 @@ const saving = view && view.hasDiscount && view.comparePrice != null ? Math.roun
 
 {view && (
   <div class="product-price">
-    <span class:list={["price product-price-now", view.hasDiscount && "is-sale"]} id="price-display-desktop">{prefixCurrency && <span class="price-cur">{cur}</span>}{formatAmount(view.basePrice, MONEY_LOCALE, currencyCode)}{!prefixCurrency && <span class="price-cur">{cur}</span>}</span>
-    {view.hasDiscount && view.comparePrice != null && <span class="price-was">{formatCurrency(view.comparePrice, cur, MONEY_LOCALE, currencyCode)}</span>}
-    {showSaving && saving > 0 && <span class="product-saving num">{message(content, "productSaving", { amount: formatAmount(saving, MONEY_LOCALE, currencyCode), currency: cur }, locale)}</span>}
+    <span class:list={["price product-price-now", view.hasDiscount && "is-sale"]} id="price-display-desktop">{prefixCurrency && <span class="price-cur">{cur}</span>}{formatAmount(view.basePrice, Astro.locals.store.locale, currencyCode)}{!prefixCurrency && <span class="price-cur">{cur}</span>}</span>
+    {view.hasDiscount && view.comparePrice != null && <span class="price-was">{formatCurrency(view.comparePrice, cur, Astro.locals.store.locale, currencyCode)}</span>}
+    {showSaving && saving > 0 && <span class="product-saving num">{message(content, "productSaving", { amount: formatAmount(saving, Astro.locals.store.locale, currencyCode), currency: cur }, locale)}</span>}
   </div>
 )}
 

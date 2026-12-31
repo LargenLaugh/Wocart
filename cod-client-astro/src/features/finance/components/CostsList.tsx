@@ -1,3 +1,4 @@
+import { useStoreCurrency } from "@/lib/store-currency";
 import { AlertTriangle, Pencil, Receipt } from "lucide-react";
 import { Card, CellEmpty, EmptyState, IconButton, RowActions, showRowOnClick, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import { costStatus, formatAmount, formatDinars, versionOn, type CostVersionView } from "@/features/finance/model";
@@ -22,6 +23,7 @@ function useWhen() {
 
 /** What a cost counted in the month: dinars, and under them its orders, its own currency, or why some of it is left out. */
 function MonthCell({ line }: { line: CostLine | undefined }) {
+  const base = useStoreCurrency();
   const t = useT("finance");
   const locale = useLocale();
   if (!line || (line.amount === 0 && line.missingFrom === null && !line.orders)) return <CellEmpty />;
@@ -35,7 +37,7 @@ function MonthCell({ line }: { line: CostLine | undefined }) {
         </span>
       ) : line.orders !== null ? (
         <span className="text-xs text-muted-foreground">{t("list.orders", { count: line.orders })}</span>
-      ) : line.ownAmount !== null && line.ownCurrency !== null && line.ownCurrency !== "DZD" ? (
+      ) : line.ownAmount !== null && line.ownCurrency !== null && line.ownCurrency !== base.code ? (
         <span className="text-xs text-muted-foreground">{formatAmount(line.ownAmount, line.ownCurrency, locale)}</span>
       ) : null}
     </span>

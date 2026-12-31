@@ -129,3 +129,10 @@ describe("words", () => {
     expect(refusalKey(null)).toBe("refusal.other");
   });
 });
+
+it("prices card payments relative to the configured currency", () => {
+  expect(rateNeed("HUF", [], false, "HUF")).toBe("none");
+  expect(rateNeed("DZD", [], false, "HUF")).toBe("not_supported");
+  expect(paidInDinars(150, "HUF", null, "HUF")).toBe(150);
+  expect(paidInDinars(10, "EUR", 400, "HUF")).toBe(4000);
+});

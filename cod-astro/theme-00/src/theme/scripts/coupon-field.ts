@@ -14,6 +14,8 @@
  * server would refuse the whole order for it, and the shopper would lose what
  * they typed.
  */
+import { pageLocale } from "../content/locale";
+import { pageMoney } from "../utils/money";
 import { couponFromUrl, type CouponOutcome } from "@wocart/storefront";
 import { couponNotice, type CouponCopy, type CouponNotice } from "@/theme/utils/coupon-notice";
 
@@ -69,8 +71,7 @@ export function initCouponField(root: ParentNode, onApply: () => void): CouponFi
   if (!field || !toggle || !box || !input || !apply || !statusRow || !status || !text || !remove) return null;
 
   const copy = readCopy(field.dataset.couponCopy);
-  const currency = field.dataset.currency ?? "";
-  const currencyCode = field.dataset.currencyCode || "DZD";
+  const { currency, currencyCode } = pageMoney(field);
   const form = field.closest("form");
   let applied: string | undefined;
   /** The quote has answered for the applied code — `outcome` is what it said. */
@@ -167,7 +168,7 @@ export function initCouponField(root: ParentNode, onApply: () => void): CouponFi
         if (resume) form?.requestSubmit();
         return;
       }
-      const notice = couponNotice(answer, copy, document.documentElement.lang || "ar", currency, currencyCode);
+      const notice = couponNotice(answer, copy, pageLocale(), currency, currencyCode);
       say(notice.text, notice.tone);
       if (resume && answer.applied) form?.requestSubmit();
       else if (resume) input.focus();

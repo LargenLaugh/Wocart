@@ -42,7 +42,7 @@ export const VARIANT_TOOL_SCHEMAS: Record<string, z.ZodRawShape> = {
 const variantRowSchema = z.looseObject({
   id: z.string().describe("Variant ID"),
   productId: z.string().describe("Parent product ID"),
-  price: z.number().describe("Price in DZD — independent of the parent's price"),
+  price: z.number().describe("Price in store currency — independent of the parent's price"),
   sku: z.string().optional().describe("Globally unique merchant-facing code"),
   variations: z.record(z.string(), z.string()).optional().describe('The combination as option-axis → value, e.g. {"Color": "Red", "Size": "M"}'),
   inventory: z.number().int().optional(),
@@ -59,9 +59,9 @@ export const VARIANT_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
         id: z.string().describe("Variant ID"),
         productId: z.string(),
         variations: z.record(z.string(), z.string()).describe('The combination, e.g. {"Color": "Red", "Size": "M"}'),
-        price: z.number().describe("Price in DZD"),
+        price: z.number().describe("Price in store currency"),
         compareAtPrice: z.number().nullable().describe("Strike-through anchor price, or null"),
-        costPrice: z.number().nullable().describe("What one unit costs the merchant in DZD; null uses the product's cost"),
+        costPrice: z.number().nullable().describe("What one unit costs the merchant in store currency; null uses the product's cost"),
         sku: z.string(),
         barcode: z.string().nullable(),
         inventory: z.number().int(),
@@ -214,8 +214,8 @@ export const getVariantTools = (db: ReturnType<typeof getDb>) => ({
       "Creates a new variant for an existing product. " +
       "Required: productId (ID of the parent product), " +
       "variations (each of the product's options, named exactly as its variantOptions name it, with one of that option's values, e.g. {\"Color\": \"Red\", \"Size\": \"M\"}; one variant per combination), " +
-      "price (integer DZD >= 0), sku (non-empty string, unique in the store: no other product or variant has it). " +
-      "Optional: compareAtPrice (integer DZD, for showing a crossed-out original price), costPrice (integer DZD the merchant pays per unit; null uses the product's cost), " +
+      "price (store currency >= 0), sku (non-empty string, unique in the store: no other product or variant has it). " +
+      "Optional: compareAtPrice (store currency, for showing a crossed-out original price), costPrice (unit cost in store currency; null uses the product's cost), " +
       "barcode, inventory (default 0), lowStockThreshold (default 5), " +
       "weightKg (number >= 0), imageId (ID of a product image to associate), " +
       "isDefault (boolean, default false — marks the variant shown first in storefront), " +
@@ -237,7 +237,7 @@ export const getVariantTools = (db: ReturnType<typeof getDb>) => ({
           error:
             `Invalid variant data: ${errorDetails}. ` +
             `Required: productId (ID), variant.variations (object e.g. {"Color":"Red","Size":"M"}), ` +
-            `variant.price (integer DZD >= 0), variant.sku (non-empty string). ` +
+            `variant.price (store currency >= 0), variant.sku (non-empty string). ` +
             `Optional: variant.compareAtPrice (int), variant.costPrice (int or null), variant.barcode (string), ` +
             `variant.inventory (int >= 0, default 0), variant.lowStockThreshold (int >= 0, default 5), ` +
             `variant.weightKg (number >= 0), variant.imageId (ID), ` +
@@ -291,7 +291,7 @@ export const getVariantTools = (db: ReturnType<typeof getDb>) => ({
           error:
             `Invalid update arguments: ${errorDetails}. ` +
             `Expected: variantId (ID), updates object with optional fields: ` +
-            `variations (full Record<string,string> replacement), price (int DZD >= 0), ` +
+            `variations (full Record<string,string> replacement), price (store currency >= 0), ` +
             `compareAtPrice (int or null), costPrice (int or null), sku (non-empty string), barcode (string or null), ` +
             `inventory (int >= 0), lowStockThreshold (int >= 0), weightKg (number or null), ` +
             `imageId (ID or null), isDefault (boolean), active (boolean), position (int >= 1).`,

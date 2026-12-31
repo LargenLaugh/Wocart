@@ -200,7 +200,7 @@ export const getOfferTools = (db: ReturnType<typeof getDb>) => ({
       "discountType rules: " +
       '  "free" (default, Buy X Get Y) → triggerQuantity (int 1-1000, default 2) and rewardProductId are REQUIRED; rewardQuantity defaults to 1; the gift is given once per order. ' +
       '  "free_shipping" (Buy X, free delivery) → triggerQuantity; omit every reward field. ' +
-      '  "quantity_price" (e.g. 1 for 2000, 2 for 3500, 3 for 4500) → tiers: [{ quantity, price (whole DZD for that many), freeShipping? }], 1-10 distinct quantities; the highest tier reached prices every unit at its per-unit price; omit reward fields and triggerQuantity. It cannot be live beside another offer for the same product. ' +
+      '  "quantity_price" (e.g. 1 for 2000, 2 for 3500, 3 for 4500) → tiers: [{ quantity, price (total in store currency for that quantity), freeShipping? }], 1-10 distinct quantities; the highest tier reached prices every unit at its per-unit price; omit reward fields and triggerQuantity. It cannot be live beside another offer for the same product. ' +
       "Optional: triggerVariantId (lock trigger to a specific variant), " +
       "rewardVariantId (lock reward to a specific variant), " +
       "startsAt / endsAt (ISO-8601 datetime strings for scheduling), " +

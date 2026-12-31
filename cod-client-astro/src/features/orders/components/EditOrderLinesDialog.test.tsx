@@ -192,7 +192,7 @@ describe("editing an order's products", () => {
     });
     await settle();
     expect(api.quoteOrderLines).not.toHaveBeenCalledWith("o1", expect.objectContaining({ deliveryFee: 400.5 }));
-    expect(document.body.textContent).toContain("whole dinars");
+    expect(document.body.textContent).toContain("increments of 1 DA");
   });
 
   it("an order that changed meanwhile is refused in the merchant's words", async () => {

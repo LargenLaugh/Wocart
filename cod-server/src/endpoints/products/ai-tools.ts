@@ -84,7 +84,7 @@ const productRowSchema = z.looseObject({
   id: z.string().describe("Product ID"),
   name: z.string(),
   handle: z.string().describe("Unique URL slug"),
-  price: z.number().describe("Price in DZD (integer, smallest unit)"),
+  price: z.number().describe("Price in store currency"),
   sku: z.string().nullable().optional().describe("Merchant-facing code — set on simple products only"),
   status: z.string().optional().describe("DRAFT | ACTIVE | ARCHIVED"),
   visibility: z.boolean().optional().describe("Master internal switch — off means hidden everywhere"),
@@ -129,7 +129,7 @@ export const PRODUCT_TOOL_OUTPUT_SCHEMAS: Record<string, z.ZodType> = {
         name: z.string(),
         handle: z.string().describe("Unique URL slug"),
         sku: z.string().nullable().describe("Null on variant products (SKU lives on each variant)"),
-        price: z.number().describe("Price in DZD"),
+        price: z.number().describe("Price in store currency"),
         status: z.string().describe("DRAFT | ACTIVE | ARCHIVED"),
         visibility: z.boolean(),
         hasVariants: z.boolean(),
@@ -277,7 +277,7 @@ export const getProductTools = (db: ReturnType<typeof getDb>, env: Env) => ({
   createNewProduct: tool({
     description:
       "Creates a new product in the catalog. " +
-      "SIMPLE PRODUCTS (hasVariants=false, the default): must include `sku` (unique in the store, products and variants alike), `name`, and `price` (integer DZD). " +
+      "SIMPLE PRODUCTS (hasVariants=false, the default): must include `sku` (unique in the store, products and variants alike), `name`, and `price` (store currency). " +
       "VARIANT PRODUCTS (hasVariants=true): omit `sku` here — each variant carries its own SKU added via createProductVariant, its variations using only these options and values. " +
       "Optional: description, descriptionFormat ('text'|'html'; 'text' renders literally, 'html' is sanitised server-side against the rich-text allow-list: send 'html' with <p> paragraphs and <ul> lists, as translateContent's descriptions are), " +
       "handle (Latin lowercase words joined by hyphens, e.g. classic-steel; generated from the name if omitted, which gives an Arabic name only its id), compareAtPrice, costPrice, type (PHYSICAL|DIGITAL), " +
@@ -299,7 +299,7 @@ export const getProductTools = (db: ReturnType<typeof getDb>, env: Env) => ({
           success: false,
           error:
             `Invalid product data: ${errorDetails}. ` +
-            `Required: name (string), price (integer DZD ≥ 0). ` +
+            `Required: name (string), price (store currency ≥ 0). ` +
             `SKU rules: required for simple products (hasVariants=false), must be unique. ` +
             `Optional: description, handle, compareAtPrice, costPrice, type (PHYSICAL|DIGITAL), ` +
             `hasVariants (boolean), variantOptions (array), inventory (int ≥ 0), ` +
@@ -384,7 +384,7 @@ export const getProductTools = (db: ReturnType<typeof getDb>, env: Env) => ({
           error:
             `Invalid update arguments: ${errorDetails}. ` +
             `Expected: productId (ID), updates object with optional fields: ` +
-            `name, description, handle, price (int DZD), compareAtPrice, costPrice, ` +
+            `name, description, handle, price (store currency), compareAtPrice, costPrice, ` +
             `type (PHYSICAL|DIGITAL), hasVariants, variantOptions (array or null), ` +
             `sku (non-empty string), inventory (int ≥ 0), lowStockThreshold, trackInventory, ` +
             `categoryId (string or null), tags (string[]), visibility, ` +

@@ -1,5 +1,6 @@
 import { eq, and, ne, or, sum, sql, inArray, getTableColumns, type SQL } from "drizzle-orm";
 import { products, productCategories, productVariants, productImages, reviews, reviewMedia, stockMovements, landingPages, landingPageImages } from "../db/schema";
+import { storeCurrencySql } from "../events/snapshots";
 import type { AppDb } from "../db/client";
 import { toPlainText } from "../lib/rich-text";
 import { safeLikeTerm, searchIn } from "./search";
@@ -269,7 +270,7 @@ export async function createProduct(db: AppDb, data: CreateProductData, delivery
     description,
     descriptionFormat,
     handle,
-    currency: data.currency ?? "DZD",
+    currency: data.currency ?? storeCurrencySql,
     price: data.price,
     compareAtPrice: data.compareAtPrice ?? null,
     costPrice: data.costPrice ?? null,

@@ -69,7 +69,7 @@ const updateStatusBodySchema = z.object({
 
 const setCompensationBodySchema = z.object({
   feePerDelivery: z.number().min(0).openapi({
-    description: "DZD per delivery in this wilaya.",
+    description: "Amount in store currency per delivery in this wilaya.",
     example: 350,
   }),
 });

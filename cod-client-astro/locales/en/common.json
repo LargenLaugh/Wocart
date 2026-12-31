@@ -1,8 +1,8 @@
 {
   "currency": {
-    "symbol": "DA",
-    "name": "Algerian dinar",
-    "per_meter": "DA/m"
+    "symbol": "{storeSymbol}",
+    "name": "{storeCurrencyName}",
+    "per_meter": "{storeSymbol}/m"
   },
   "move_up": "Move up",
   "move_down": "Move down",

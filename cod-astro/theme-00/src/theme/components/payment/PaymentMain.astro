@@ -10,7 +10,7 @@ import type { OrderPaymentPage } from "@wocart/storefront/astro";
 import Section from "@/theme/components/ui/Section.astro";
 import type { StoreFrontContent } from "@/theme/content";
 import { message } from "@/theme/content/messages";
-import { formatAmount, isPrefixCurrency, MONEY_LOCALE } from "@/theme/utils/money";
+import { formatAmount, isPrefixCurrency } from "@/theme/utils/money";
 
 interface Props {
   content: StoreFrontContent;
@@ -47,7 +47,7 @@ const action = `${again}&${actions.continuePayment.toString().replace(/^\?/, "")
     {open && (
       <dl class="payment-facts">
         <div><dt>{content.orderNumberLabel}</dt><dd dir="ltr">{open.orderNumber}</dd></div>
-        <div><dt>{content.payTotalLabel}</dt><dd>{prefixCurrency && <span>{config.currencySymbol}</span>}{formatAmount(open.total, MONEY_LOCALE, config.currency)}{!prefixCurrency && <> <span>{config.currencySymbol}</span></>}</dd></div>
+        <div><dt>{content.payTotalLabel}</dt><dd>{prefixCurrency && <span>{config.currencySymbol}</span>}{formatAmount(open.total, Astro.locals.store.locale, config.currency)}{!prefixCurrency && <> <span>{config.currencySymbol}</span></>}</dd></div>
       </dl>
     )}
 

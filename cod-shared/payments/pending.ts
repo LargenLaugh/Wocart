@@ -12,7 +12,7 @@ import { and, asc, desc, eq, gt, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import type { Author } from "../events/actor";
 import { recordEvent } from "../events/record";
-import { hasAtMostDecimals, isStoreCurrency, roundMoney, type StoreCurrency } from "../i18n/currency";
+import { hasAtMostDecimals, currencyInfo, roundMoney, type StoreCurrency } from "../i18n/currency";
 import { orderSnapshot, type PaymentSnapshot } from "../events/snapshots";
 import { isStockShortfall } from "../queries/order-stock";
 import { CouponNotApplicableError, raisedCouponRefusal } from "../queries/checkout-coupon";
@@ -211,7 +211,7 @@ const paidStatement = (db: AppDb, { payment, read, payer, withoutStock }: PaidWi
 
 /** The payment as an event tells of it: `minor` of it, when only some was given back. */
 export const paymentSnapshot = (payment: Payment, minor: number = payment.amountMinor): PaymentSnapshot => {
-  const currency: StoreCurrency = isStoreCurrency(payment.currency) ? payment.currency : "DZD";
+  const currency: StoreCurrency = currencyInfo(payment.currency).code;
   return { id: payment.id, provider: payment.provider, amount: { amount: (minor / 100).toFixed(2), currency }, test: !payment.live };
 };
 

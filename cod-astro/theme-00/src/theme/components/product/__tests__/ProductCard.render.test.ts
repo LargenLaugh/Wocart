@@ -33,17 +33,17 @@ const shownPrice = (doc: Document) => doc.querySelector(".card-price")!.textCont
 describe("a product card's name", () => {
   it("is the product, its price, and the quick order the card shows", async () => {
     const doc = await render({ product: productFixture(), action: true });
-    expect(label(doc)).toBe(`Casque Bluetooth - ${formatAmount(4500)}DA, ${en.orderCta}`);
+    expect(label(doc)).toBe(`Casque Bluetooth - ${formatAmount(4500, "en", "DZD")}DA, ${en.orderCta}`);
   });
 
   it("leaves the order out where the card has no quick order", async () => {
     const doc = await render({ product: productFixture(), action: false });
-    expect(label(doc)).toBe(`Casque Bluetooth - ${formatAmount(4500)}DA`);
+    expect(label(doc)).toBe(`Casque Bluetooth - ${formatAmount(4500, "en", "DZD")}DA`);
   });
 
   it("says a sold-out product is sold out, and offers no order", async () => {
     const doc = await render({ product: productFixture({ inventory: 0, trackInventory: true }), action: true });
-    expect(label(doc)).toBe(`Casque Bluetooth - ${formatAmount(4500)}DA, ${en.outOfStock}`);
+    expect(label(doc)).toBe(`Casque Bluetooth - ${formatAmount(4500, "en", "DZD")}DA, ${en.outOfStock}`);
     expect(label(doc)).not.toContain(en.orderCta);
   });
 

@@ -1,4 +1,4 @@
-import { currencyDecimals } from "../i18n/currency";
+import { currencyDecimals, DEFAULT_STORE_CURRENCY } from "../i18n/currency";
 import { addDays } from "../time/store-day";
 import { countsKey, isPerOrder, type CostCategory, type CostCharge, type CostVersion, type Currency, type DailyCounts, type ExchangeRate, type ForeignCurrency, type RepeatingCharge } from "./model";
 
@@ -83,7 +83,7 @@ export interface CostsValue {
  * always agree to the dinar as the merchant reads them; a day takes the
  * dinars its version reached on it, so the days add up to them too.
  */
-export function valueCosts(versions: readonly CostVersion[], rates: readonly ExchangeRate[], counts: ReadonlyMap<string, DailyCounts>, from: string, to: string, baseCurrency: Currency = "DZD"): CostsValue {
+export function valueCosts(versions: readonly CostVersion[], rates: readonly ExchangeRate[], counts: ReadonlyMap<string, DailyCounts>, from: string, to: string, baseCurrency: Currency = DEFAULT_STORE_CURRENCY): CostsValue {
   const series = new Map<string, CostValue>();
   const centimes: CostsValue["centimes"] = { total: 0, ads: 0, running: 0, per_order: 0 };
   const missing = new Map<ForeignCurrency, MissingRate>();

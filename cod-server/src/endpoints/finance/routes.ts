@@ -36,7 +36,7 @@ const routes = [
     tags: TAGS,
     summary: "What the costs come to over a period",
     description:
-      "In dinars, over store days (Algeria): a one-time cost on its day, a repeating one spread over each day it runs, a per-order one on each order its event touched. A foreign cost takes the rate in force each day; a day without one is left out and named in `missing`, never guessed.",
+      "In store currency, over store days: a one-time cost on its day, a repeating one spread over each day it runs, a per-order one on each order its event touched. A foreign cost takes the rate in force each day; a day without one is left out and named in `missing`, never guessed.",
     operationId: "getCostsSummary",
     query: v.summaryQuerySchema,
     responses: { 200: { description: "Totals and each cost's part", content: json(SuccessResponseSchema(CostsSummarySchema)) } },
@@ -111,7 +111,7 @@ const routes = [
     auth: { scope: SCOPES.FINANCE_MANAGE },
     tags: TAGS,
     summary: "Set what a currency costs from a day",
-    description: "What one dollar or euro costs the merchant in dinars, from a store day on. Days before keep the rate they had. There is no default rate.",
+    description: "What one dollar or euro costs the merchant in store currency, from a store day on. Days before keep the rate they had. There is no default rate.",
     operationId: "setExchangeRate",
     body: v.rateSchema,
     responses: { 200: { description: "The rate", content: json(SuccessResponseSchema(ExchangeRateSchema)) } },

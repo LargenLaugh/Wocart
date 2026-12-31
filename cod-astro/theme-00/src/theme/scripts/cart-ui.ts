@@ -24,6 +24,7 @@
  * also calls `initCart()` would double every handler — one tap adding two
  * units, `+` stepping by two.
  */
+import { pageMoney } from "../utils/money";
 
 import { embeddedMessage } from "@/theme/content/messages";
 import {
@@ -215,8 +216,7 @@ export function initCart(): () => void {
   const openers = [...document.querySelectorAll<HTMLElement>("[data-cart-open]")];
   for (const opener of openers) opener.hidden = false;
 
-  const currency = root.dataset.currency ?? "";
-  const currencyCode = root.dataset.currencyCode || "DZD";
+  const { currency, currencyCode } = pageMoney(root);
   // Read once from the markup the content pack rendered. Nothing here invents
   // user-facing text; an absent key degrades to an empty string, never to a
   // hardcoded fallback in a language the shopper may not read.

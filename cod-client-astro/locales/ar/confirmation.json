@@ -208,7 +208,7 @@
     "total": "المجموع",
     "edit_title": "أجر {name}",
     "kind": "نوع الأجر",
-    "amount": "المبلغ (دج)",
+    "amount": "المبلغ ({storeSymbol})",
     "from": "ابتداءً من",
     "add_rate": "إضافة",
     "rates_empty": "لم يُحدد أي أجر بعد.",

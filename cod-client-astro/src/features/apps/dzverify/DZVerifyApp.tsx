@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button, Input, Select, SwitchField } from "@/components/ui";
-import { useT } from "@/i18n/react";
+import { formatIn } from "@/lib/money";
+import { useLocale, useT } from "@/i18n/react";
 import { getDZVerifyApp, saveDZVerifyApp, testDZVerifyKey } from "@/features/apps/dzverify/api";
 import type { DZVerifyKeyCheck } from "@/features/apps/dzverify/types";
 import type { AppBodyProps } from "@/features/apps/types";
@@ -12,6 +13,7 @@ type Language = "ar" | "fr" | "en";
 /** The DZVerify App: its phone check at checkout. */
 export default function DZVerifyApp({ canManage, onSaved }: AppBodyProps) {
   const t = useT("apps");
+  const locale = useLocale();
   const [apiKey, setApiKey] = useState("");
   const [language, setLanguage] = useState<Language>("ar");
   const [enabled, setEnabled] = useState(false);
@@ -129,7 +131,7 @@ export default function DZVerifyApp({ canManage, onSaved }: AppBodyProps) {
           >
             {check.ok && check.balanceDa != null ? (
               <>
-                {t("dzverify.check_ok")} — {t("dzverify.check_balance")}: {check.balanceDa} DA ·{" "}
+                {t("dzverify.check_ok")} — {t("dzverify.check_balance")}: {formatIn(check.balanceDa, "DZD", locale)} ·{" "}
                 {t("dzverify.check_estimate")}: ~{check.otpEstimate} · {check.plan}
               </>
             ) : check.ok ? (

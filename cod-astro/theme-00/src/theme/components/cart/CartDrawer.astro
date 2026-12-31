@@ -34,7 +34,7 @@ interface Props {
   currencyCode?: string;
 }
 
-const { content, currency, currencyCode = "DZD" } = Astro.props;
+const { content, currency, currencyCode = Astro.locals.store.config.currency } = Astro.props;
 ---
 
 <!--

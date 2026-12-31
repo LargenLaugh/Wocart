@@ -68,8 +68,8 @@ const failure = (what: string, error: unknown) => ({
 
 const SHAPE =
   "Fields: code (3-32 chars, Latin letters, digits, - and _; spaces are dropped and letters upper-cased, so \"lance ment\" is saved as LANCEMENT: give the shopper the code the answer returns), " +
-  'kind ("percentage" with value 1-100 and optional maxDiscount | "fixed_amount" with value in DZD | "free_shipping" with no value), ' +
-  "optional minSubtotal (DZD) OR minQuantity (items), measured on the lines the coupon covers; " +
+  'kind ("percentage" with value 1-100 and optional maxDiscount | "fixed_amount" with value in store currency | "free_shipping" with no value), ' +
+  "optional minSubtotal (store currency) OR minQuantity (items), measured on the lines the coupon covers; " +
   'scope ("store" | "products" with productIds | "collections" with collectionIds); ' +
   'audience ("everyone" | "selected" with customerIds and/or groupIds); ' +
   'usageLimit (orders, across customers), oncePerCustomer (boolean), startsAt / endsAt (ISO-8601), status ("active" | "inactive"; default "active": shoppers can use it at once — send "inactive", or a future startsAt, to prepare it and switch it on later with updateCoupon).';

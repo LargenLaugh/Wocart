@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { currencyInfo, isStoreCurrency, type StoreCurrency } from "../../../cod-shared/i18n/currency";
+import { currencyInfo, type StoreCurrency } from "../../../cod-shared/i18n/currency";
 
 export interface ActiveStoreCurrency {
   code: StoreCurrency;
@@ -13,12 +13,7 @@ export interface StoreCurrencyInput {
   currencySymbol?: string | null;
 }
 
-const DEFAULT_CURRENCY: ActiveStoreCurrency = {
-  code: "DZD",
-  symbol: "DA",
-  decimals: 0,
-  symbolPosition: "suffix",
-};
+const DEFAULT_CURRENCY = resolveStoreCurrency();
 
 const SUMMARY_CACHE = "codflow:store-summary";
 
@@ -27,10 +22,8 @@ let hydrated = false;
 const listeners = new Set<() => void>();
 
 export function resolveStoreCurrency(summary?: StoreCurrencyInput | null): ActiveStoreCurrency {
-  const rawCode = summary?.currency;
-  if (!rawCode || !isStoreCurrency(rawCode)) return DEFAULT_CURRENCY;
-  const info = currencyInfo(rawCode);
-  const custom = summary?.currencySymbol?.trim();
+  const info = currencyInfo(summary?.currency);
+  const custom = summary?.currency === info.code ? summary.currencySymbol?.trim() : undefined;
   const symbol =
     info.code === "DZD"
       ? custom && custom !== "دج"

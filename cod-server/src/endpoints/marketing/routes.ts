@@ -122,7 +122,7 @@ const routes = [
     tags: TAGS,
     summary: "Set what an ad account's spend really costs",
     description:
-      "One top-up as the card statement shows it: what Meta charged, in the account's currency, and what that really cost in dinars (the card's amount × what each euro or dollar cost). From `validFrom` on, the report counts this account's spend at it, over the store's exchange rate; earlier days keep theirs. The same account and day again replaces it.",
+      "One top-up as the card statement shows it: what Meta charged, in the account's currency, and what that really cost in store currency (the card's amount × what each euro or dollar cost). From `validFrom` on, the report counts this account's spend at it, over the store's exchange rate; earlier days keep theirs. The same account and day again replaces it.",
     operationId: "setAdAccountRealCost",
     params: v.accountParams,
     body: v.accountRateSchema,
@@ -160,7 +160,7 @@ const routes = [
     tags: TAGS,
     summary: "The ads report",
     description:
-      "Each ad's spend (Meta, on the ad account's days, in dinars at the merchant's own rate) beside the orders placed in the period (Algeria store days) that its click brought, and what became of them: confirmed, delivered, returned, collected, goods, delivery costs and the contribution. \"Meta says\" counts are Meta's own and never added to Wocart's. Spend that cannot be counted in dinars is named in `unratedSpend`, never guessed. Only followed ad accounts are counted; the orders their ads brought from accounts no longer followed are left out and counted in `tracking.ordersFromUnfollowedAccounts`.",
+      "Each ad's spend (Meta, on the ad account's days, in store currency at the merchant's own rate) beside the orders placed in the period (store days) that its click brought, and what became of them: confirmed, delivered, returned, collected, goods, delivery costs and the contribution. \"Meta says\" counts are Meta's own and never added to Wocart's. Spend that cannot be counted in store currency is named in `unratedSpend`, never guessed. Only followed ad accounts are counted; the orders their ads brought from accounts no longer followed are left out and counted in `tracking.ordersFromUnfollowedAccounts`.",
     operationId: "getAdsReport",
     query: v.reportQuerySchema,
     responses: { 200: { description: "The report", content: json(SuccessResponseSchema(AdsReportSchema)) } },

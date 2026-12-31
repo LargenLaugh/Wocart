@@ -44,7 +44,7 @@
   },
   "rates": {
     "title": "Ce que vous coûtent un dollar et un euro",
-    "help": "Les dépenses en dollars ou en euros sont comptées en dinars à votre propre taux : ce que vous payez vraiment, pas le taux de la banque. Un nouveau taux compte à partir de son jour ; les jours d'avant gardent le leur.",
+    "help": "Utilisez le taux payé pour convertir les coûts en {storeCode}. Le nouveau taux s’applique dès la date choisie. Les jours précédents conservent leur taux.",
     "one_USD": "1 $",
     "one_EUR": "1 €",
     "since": "Depuis le {date}",
@@ -121,11 +121,6 @@
     "salaries": "La paie de votre équipe de confirmation est déjà comptée dans Équipe → Paie. Ajoutez ici seulement les personnes en dehors, comme un préparateur ou un livreur salarié.",
     "ads": "Les comptes Meta que vous suivez dans Applications → Meta sont comptés depuis Meta : n'entrez ici que les publicités que Wocart ne lit pas (TikTok, Google, influenceurs…), sinon elles comptent deux fois."
   },
-  "currency": {
-    "DZD": "DA",
-    "USD": "$",
-    "EUR": "€"
-  },
   "presets": {
     "tiktok_ads": "Publicité TikTok",
     "packaging": "Emballage",
@@ -184,7 +179,7 @@
   "rate_sheet": {
     "title_USD": "Combien vous coûte 1 $ ?",
     "title_EUR": "Combien vous coûte 1 € ?",
-    "amount": "En dinars",
+    "amount": "Montant équivalent ({storeSymbol})",
     "amount_hint": "Ce que vous payez vraiment pour un, pas le taux de la banque.",
     "from": "À partir du",
     "from_hint": "Les jours d'avant gardent le taux qu'ils avaient.",
@@ -207,7 +202,7 @@
   "errors": {
     "name": "Donnez-lui un nom.",
     "amount": "Saisissez un montant supérieur à zéro, avec au plus deux décimales.",
-    "rate": "Saisissez combien un vous coûte en dinars, supérieur à zéro.",
+    "rate": "Saisissez un taux supérieur à zéro.",
     "stops_before": "Elle s'arrête le jour où elle commence ou après.",
     "product": "Choisissez le produit.",
     "has_history": "Cette dépense a eu d'autres montants avant : elle ne peut pas devenir ponctuelle, ni cesser de l'être. Ajoutez plutôt une nouvelle dépense.",

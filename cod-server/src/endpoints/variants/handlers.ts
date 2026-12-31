@@ -1,3 +1,4 @@
+import { DEFAULT_STORE_CURRENCY } from "../../../../cod-shared/i18n/currency";
 import { Context } from "hono";
 import type { AppContext } from "@/types";
 import { getDb } from "@/db";
@@ -33,7 +34,7 @@ export async function createVariant(c: Context<AppContext>) {
   const jsonData: any = (c.req as any).valid?.("json");
   const body = jsonData ?? v.createVariantSchema.parse(await c.req.json());
   const storeRow = await db.select({ currency: stores.currency }).from(stores).limit(1).get();
-  const variant = await q.createVariant(db, productId, { ...body, currency: storeRow?.currency ?? "DZD" });
+  const variant = await q.createVariant(db, productId, { ...body, currency: storeRow?.currency ?? DEFAULT_STORE_CURRENCY });
   if (!variant) {
     throw new SystemError("Failed to create variant");
   }

@@ -1,3 +1,4 @@
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, CalendarDays, Check, CheckCircle2, ChevronRight, Copy, Info, Megaphone, Scale, ShoppingBag } from "lucide-react";
 import { Alert, Badge, Button, Card, CellEmpty, Dialog, EmptyState, InfoTip, LinkButton, PageHeader, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSkeleton, Tabs } from "@/components/ui";
@@ -441,7 +442,7 @@ function CheckPanel({ report, onClose }: { report: AdsReport; onClose: () => voi
   if (sent > metaCount) notes.push(t("versus.meta_fewer", { count: sent - metaCount }));
   else if (metaCount > sent) notes.push(t("versus.meta_more", { count: metaCount - sent }));
   const rateOf = (currency: string, perUnit: number | null) =>
-    perUnit === null ? <span className="text-tone-warning-text">{t("accounts_table.no_rate")}</span> : t("accounts_table.rate", { unit: formatIn(1, currency, locale), dinars: formatIn(perUnit, "DZD", locale, perUnit < 10 ? 4 : 2) });
+    perUnit === null ? <span className="text-tone-warning-text">{t("accounts_table.no_rate")}</span> : t("accounts_table.rate", { unit: formatIn(1, currency, locale), dinars: formatIn(perUnit, activeStoreCurrency().code, locale, perUnit < 10 ? 4 : 2) });
   const steps = [
     { key: "orders", label: t("versus.orders"), value: m.orders, hint: repeats > 0 ? t("versus.orders_hint", { first: count(m.orders - repeats), repeats: count(repeats) }) : t("versus.orders_hint_none") },
     { key: "sent", label: t("versus.sent"), value: sent, hint: t("versus.sent_tip") },

@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/core";
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { intlLocale } from "@/lib/store-time";
 import { OFFER_KINDS, tiersProblem, type PriceTier } from "../../../../cod-shared/offers/model";
 import { hasAtMostDecimals, roundMoney } from "../../../../cod-shared/i18n/currency";
@@ -117,7 +118,7 @@ export function formTiersProblem(form: Pick<OfferFormValues, "tiers">): string |
 
 /** What one unit costs within a tier, and what the shopper saves against buying them one by one. */
 export function tierSaving(tier: PriceTier, unitPrice: number): { perUnit: number; saved: number } {
-  const decimals: 0 | 2 = Number.isInteger(tier.price) && Number.isInteger(unitPrice) ? 0 : 2;
+  const { decimals } = activeStoreCurrency();
   return { perUnit: roundMoney(tier.price / tier.quantity, decimals), saved: roundMoney(Math.max(0, unitPrice * tier.quantity - tier.price), decimals) };
 }
 

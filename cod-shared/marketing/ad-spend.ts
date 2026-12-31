@@ -13,7 +13,7 @@ export interface AdSpend {
   unrated: string[];
 }
 
-export async function adSpendIn(db: AppDb, { from, to }: Period): Promise<AdSpend> {
+export async function adSpendIn(db: AppDb, { from, to }: Period, baseCurrency?: string): Promise<AdSpend> {
   const [days, rates, accountRates] = await db.batch([
     db
       .select({ accountId: marketingDaily.accountId, currency: marketingDaily.currency, day: marketingDaily.day, spendMicros: sql<number>`sum(${marketingDaily.spendMicros})`.as("spent") })
@@ -30,7 +30,7 @@ export async function adSpendIn(db: AppDb, { from, to }: Period): Promise<AdSpen
   let dinars = 0;
   const unrated = new Set<string>();
   for (const day of days) {
-    const cost = spendInDinars(day, rates, accountRates);
+    const cost = spendInDinars(day, rates, accountRates, baseCurrency);
     if (cost !== null) dinars += cost;
     else if (day.spendMicros > 0) unrated.add(day.currency);
   }

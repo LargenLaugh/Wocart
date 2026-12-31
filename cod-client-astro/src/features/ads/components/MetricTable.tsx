@@ -1,3 +1,4 @@
+import { activeStoreCurrency } from "@/lib/store-currency";
 import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import { CellEmpty, InfoTip, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
@@ -37,7 +38,7 @@ export function metricCell(key: ColumnKey, part: MetricRow, t: T, locale: Locale
   switch (key) {
     case "spend": {
       const [own] = m.spendOwn;
-      const foreign = own && m.spendOwn.length === 1 && own.currency !== "DZD" ? t("table.sub.charged", { amount: formatIn(own.amount, own.currency, locale) }) : null;
+      const foreign = own && m.spendOwn.length === 1 && own.currency !== activeStoreCurrency().code ? t("table.sub.charged", { amount: formatIn(own.amount, own.currency, locale) }) : null;
       return d.spend === null ? <Metric main={formatSpend(m, locale)} sub={t("table.sub.no_rate")} tone="warning" /> : <Metric main={money(d.spend)} sub={foreign} />;
     }
     case "link_clicks": {

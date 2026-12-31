@@ -3,6 +3,7 @@
  * Handles variant selection, gallery interactions, offer tiers,
  * shipping calculations, and commune loading.
  */
+import { pageLocale } from "../content/locale";
 
 import { embeddedMessage, embeddedTemplate } from "@/theme/content/messages";
 import {
@@ -16,7 +17,7 @@ import { storefrontTracking } from "@wocart/storefront";
 import { initCustomFields } from "./custom-fields";
 import { initRequiredSelects } from "./select-required";
 // One money formatter for the whole theme — see utils/money.ts.
-import { formatAmount, formatCurrency, isPrefixCurrency, MONEY_LOCALE } from "../utils/money";
+import { formatAmount, formatCurrency, isPrefixCurrency } from "../utils/money";
 // The product page's one SSR→browser contract — see bridges/.
 import { readProductPageData, type ProductPageVariant } from "../bridges/product-page-data";
 import {
@@ -49,11 +50,11 @@ export function initProductPage(): () => void {
   // null when the markup did not carry them — the UI then keeps its
   // server-rendered text instead of inventing copy.
   const cur                = data.currencySymbol;
-  const currencyCode       = data.currencyCode || "DZD";
+  const currencyCode       = data.currencyCode;
   const prefixCurrency     = isPrefixCurrency(currencyCode, cur);
-  const moneyText          = (amount: number) => formatCurrency(amount, cur, MONEY_LOCALE, currencyCode);
+  const moneyText          = (amount: number) => formatCurrency(amount, cur, pageLocale(), currencyCode);
   const moneyHtml          = (amount: number, curMarkup: string, space = "&nbsp;") => {
-    const num = formatAmount(amount, MONEY_LOCALE, currencyCode);
+    const num = formatAmount(amount, pageLocale(), currencyCode);
     return prefixCurrency ? `${curMarkup}${num}` : `${num}${space}${curMarkup}`;
   };
   const shippingCalc       = data.shippingCalculated ?? "";

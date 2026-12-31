@@ -597,3 +597,14 @@ describe("buildAdsReport: sums always agree", () => {
     expect(derive(m)).toMatchObject({ maturity: 0, deliveryRate: null, costPerOrder: 0 });
   });
 });
+
+it("counts only the store's own currency at face value in every ad rollup", () => {
+  const report = buildAdsReport(PERIOD, facts({
+    baseCurrency: "HUF",
+    spend: [spend({ currency: "HUF", spendMicros: 42_000_000 }), spend({ currency: "DZD", spendMicros: 3_000_000 })],
+  }));
+  expect(report.totals.metrics.spendDzd).toBe(42);
+  expect(report.totals.metrics.unratedSpend).toEqual([{ currency: "DZD", amount: 3 }]);
+  expect(report.totals.derived.spend).toBeNull();
+  expect(spendInDinars(spend({ currency: "EUR", spendMicros: 1_250_000 }), [{ currency: "EUR", validFrom: "2020-01-01", centimesPerUnit: 40000 }], [], "EUR")).toBe(1.25);
+});
