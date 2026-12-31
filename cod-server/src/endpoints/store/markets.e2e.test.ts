@@ -12,6 +12,7 @@ import type { AppContext } from "@/types";
 import { errorHandler } from "@/middleware/error";
 import { openApiValidationHook } from "@/openapi/validation-hook";
 import { createTestD1, type TestD1 } from "@/test-utils/d1";
+import { TEST_MEDIA_VARS } from "@/test-utils/media";
 import * as schema from "@/db/schema";
 import storeRouter from "./routes";
 import storesRouter from "../stores/routes";
@@ -227,6 +228,22 @@ it("accepts the merchant dashboard's international customer and driver contacts 
 });
 
 describe("storefront domains", () => {
+  it("registers an existing primary host once and observes its next storefront visit", async () => {
+    geo = TEST_MEDIA_VARS;
+    const host = "a.example.org";
+    await d1.db.update(schema.stores).set({ domain: host });
+    const admin = apiAs(d1, ADMIN, { "/api/stores": storesRouter });
+    const path = "/api/stores/me/domains";
+    const add = () => admin.post(path, { action: "add", host });
+    expect((await add()).status).toBe(200);
+    expect((await add()).status).toBe(409);
+    const config = await app.request("/store/config", { headers: { "X-Storefront-Host": host } });
+    expect(await config.json()).toMatchObject({ data: { domainAllowed: true } });
+    expect((await admin.get(path)).body.data).toEqual([
+      expect.objectContaining({ host, active: true, isDefault: true, lastSeenAt: expect.any(String) }),
+    ]);
+  });
+
   it("limits changes to admins, protects the default and scopes a purchase to the verified host", async () => {
     const routes = { "/api/stores": storesRouter };
     const admin = apiAs(d1, ADMIN, routes);

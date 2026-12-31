@@ -30,12 +30,12 @@ export async function changeDomain(db: AppDb, host: string, action: DomainAction
   const now = new Date().toISOString();
   const target = eq(domains.host, host);
   if (action === "add") {
-    const [, inserted] = await db.batch([
+    const [inserted] = await db.batch([
+      db.insert(domains).values({ host, createdAt: now }).onConflictDoNothing(),
       db.insert(domains).select(db.select({
         host: sql<string>`lower(${stores.domain})`.as("host"), active: sql<boolean>`1`.as("active"),
         lastSeenAt: sql<string | null>`null`.as("last_seen_at"), createdAt: sql<string>`${now}`.as("created_at"),
       }).from(stores).where(sql`${stores.domain} is not null and ${stores.domain} <> ''`)).onConflictDoNothing(),
-      db.insert(domains).values({ host, createdAt: now }).onConflictDoNothing(),
       db.update(stores).set({ domain: host, updatedAt: now }).where(sql`coalesce(${stores.domain}, '') = ''`),
     ]);
     return Boolean(inserted.meta.changes);
