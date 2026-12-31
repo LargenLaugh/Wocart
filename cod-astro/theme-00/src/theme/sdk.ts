@@ -47,7 +47,7 @@ import { withDecimalSupport } from "@/theme/sdk-decimal";
 /** The store's server, as every client of this theme reaches it. */
 export const storeServerUrl = (): string => COD_SERVER_URL ?? "http://localhost:8787";
 
-export function getStoreClient(locale?: string): StoreClient {
+export function getStoreClient(locale?: string, host?: string): StoreClient {
   const serverUrl = storeServerUrl();
   const apiKey = STORE_API_KEY as string;
   const onError = (error: { operation: string; code: string }) => {
@@ -64,6 +64,7 @@ export function getStoreClient(locale?: string): StoreClient {
     onError,
   });
   return withDecimalSupport(client, {
+    ...(host && { host }),
     serverUrl,
     apiKey,
     theme: THEME_KEY,
@@ -96,7 +97,7 @@ export const builtByWocart = (): boolean => WOCART_BUILT_BY === "1";
 export async function reverseAddress(point: { lat: number; lng: number; locale?: string }, headers?: Record<string, string>) {
   const response = await fetch(new URL("/store/geo/reverse", storeServerUrl()), {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     headers: {
       "Content-Type": "application/json",
       "X-Store-API-Key": STORE_API_KEY as string,
@@ -108,4 +109,19 @@ export async function reverseAddress(point: { lat: number; lng: number; locale?:
   if (!response.ok) return { success: false as const, error: "Address unavailable" };
   const { data } = await response.json() as { data: unknown };
   return { success: true as const, data };
+}
+
+export async function revokeAnalytics(fields: { client: string }, headers?: Record<string, string>) {
+  const response = await fetch(new URL("/store/extension-blocks/ga4/preferences/revoke", storeServerUrl()), {
+    method: "POST",
+    redirect: "manual",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Store-API-Key": STORE_API_KEY as string,
+      "X-Forwarded-For": headers?.["X-Forwarded-For"] ?? "",
+    },
+    body: JSON.stringify({ fields }),
+    signal: AbortSignal.timeout(6500),
+  });
+  return response.ok ? { success: true as const, data: {} } : { success: false as const, error: "Unavailable" };
 }

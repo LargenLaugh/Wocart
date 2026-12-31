@@ -1,0 +1,17 @@
+{
+  "name": "wocart-extension-ga4",
+  "version": "1.0.0",
+  "description": "WoCart 的 Google Analytics 4 电商统计",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./src/server.ts",
+    "./dashboard": "./src/dashboard.ts"
+  },
+  "dependencies": {
+    "@wocart/extension": "^1.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

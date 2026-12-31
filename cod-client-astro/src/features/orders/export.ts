@@ -26,6 +26,7 @@ export function orderSheets(rows: readonly ExportedOrder[], { locale, file, orde
       file("sheets.orders"),
       [
         column("order", (order) => order.orderNumber),
+        ...(rows.some(row => row.sourceDomain) ? [{ title: orders("source_domain"), value: (row: ExportedOrder) => row.sourceDomain ?? null }] : []),
         column("date", (order) => new Date(order.createdAt)),
         column("status", (order) => statusOf(order, orders)),
         column("customer", (order) => order.customerName),

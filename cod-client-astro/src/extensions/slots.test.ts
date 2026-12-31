@@ -51,8 +51,8 @@ describe("the dashboard's extensions", () => {
     expect(EXTENSIONS).toEqual([]);
   });
 
-  it("are labelled in the core extension languages and fall back cleanly for extra dashboard locales", () => {
-    for (const language of EXTENSION_LANGUAGES) expect(LOCALES).toContain(language);
+  it("map the Chinese dashboard to the extension language contract", () => {
+    expect(LOCALES).toEqual(["zh-CN"]);
     for (const locale of LOCALES) expect(EXTENSION_LANGUAGES).toContain(extensionLocale(locale));
     expect(pickLocalized(words("Reports"), "zh-CN")).toBe("Reports");
   });

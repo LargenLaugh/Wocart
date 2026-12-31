@@ -127,7 +127,7 @@ export async function planOnlineOrder(db: AppDb, input: OrderToCommit, now: stri
 
 /** What makes two requests of one checkout the same request: everything the shopper chose and typed, never the proofs sent with it. */
 export async function requestOf(data: StoreOrderInput): Promise<string> {
-  const { turnstileToken: _turnstile, otpToken: _otp, checkoutContext: _context, attribution: _attribution, checkoutSession: _session, fbc: _fbc, fbp: _fbp, paymentReturnUrl: _back, ...asked } = data;
+  const { turnstileToken: _turnstile, otpToken: _otp, checkoutContext: _context, attribution: _attribution, checkoutSession: _session, fbc: _fbc, fbp: _fbp, paymentReturnUrl: _back, analytics: _analytics, ...asked } = data;
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(asked)));
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }

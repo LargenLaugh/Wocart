@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import "@/test-utils/english-fixture";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -206,15 +207,15 @@ describe("a carrier that refuses a parcel", () => {
     expect(alert).not.toContain("inferieur");
   });
 
-  it("says so in Arabic", async () => {
+  it("ignores the old Arabic preference when the minimum is unknown", async () => {
     window.localStorage.setItem("locale", "ar");
     api.handOffOrder.mockRejectedValue(refused("CARRIER_AMOUNT_BELOW_MINIMUM"));
     await render(<HandoffDialog order={order("a")} kinds={["carrier"]} companies={[carrier]} drivers={[]} onClose={vi.fn()} onDone={vi.fn()} />);
-    await act(async () => { choose(/إي كوم|E-com Delivery/).click(); });
+    await act(async () => { choose(/E-com Delivery/).click(); });
     await act(async () => { Array.from(document.querySelectorAll<HTMLButtonElement>("button")).at(-1)!.click(); });
     await settle();
 
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain("أقل من حدّها الأدنى");
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain("under its minimum for this destination");
   });
 
   it("keeps the carrier's own words for a refusal the platform does not know", async () => {

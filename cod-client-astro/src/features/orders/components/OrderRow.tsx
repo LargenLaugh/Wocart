@@ -109,7 +109,9 @@ function OrderNumber({ order, className = "" }: { order: OrderListItem; classNam
       href={`/orders/${order.id}`}
       className={`inline-flex items-center gap-1 whitespace-nowrap font-medium text-foreground underline-offset-2 hover:underline ${className}`}
     >
-      {order.orderNumber}
+      <span>{order.orderNumber}
+        {order.sourceDomain && <span className="block max-w-44 truncate text-xs font-normal text-muted-foreground" title={order.sourceDomain}>{order.sourceDomain}</span>}
+      </span>
       {(order.flagged ?? 0) > 0 && (
         <span role="img" aria-label={flagLabel} title={flagLabel} className="inline-flex">
           <Flag size={12} aria-hidden="true" className="text-[var(--tone-warning-text)]" />
@@ -200,7 +202,7 @@ export function OrderDesktopRow({ order, selection, selectable = false, showAssi
   );
 }
 
-export function OrderMobileCard({ order, selection, showAssignee = false }: Pick<RowProps, "order" | "selection"> & { showAssignee?: boolean }) {
+export function OrderMobileCard({ order, selection, showAssignee = false, ...actions }: RowProps & { showAssignee?: boolean }) {
   const locale = useLocale();
   const assignee = showAssignee && (order.assigneeName || isWaiting(order));
   return (
@@ -239,6 +241,7 @@ export function OrderMobileCard({ order, selection, showAssignee = false }: Pick
             <Placed order={order} />
           </span>
         </div>
+        {order.stage === "ready_to_ship" && <div className="mt-2 flex justify-end"><OrderRowActions order={order} {...actions} /></div>}
         {(order.source || assignee) && (
           <div className="mt-2 flex min-w-0 items-center justify-between gap-3 text-xs">
             {order.source && (

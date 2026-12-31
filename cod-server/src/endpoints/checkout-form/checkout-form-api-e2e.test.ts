@@ -116,7 +116,7 @@ describe("GET", () => {
   it("returns the defaults for a store that never customised the form", async () => {
     const { status, json } = await get();
     expect(status).toBe(200);
-    expect(json.data.policy).toEqual(DEFAULT_CHECKOUT_FORM_POLICY);
+    expect(json.data.policy).toEqual({ ...DEFAULT_CHECKOUT_FORM_POLICY, email: "required" });
   });
 
   it("ships the server's own rules, so the dashboard holds no second copy", async () => {
@@ -126,11 +126,7 @@ describe("GET", () => {
       "optional",
       "hidden",
     ]);
-    expect(json.data.capabilities.builtInFields.email.states).toEqual([
-      "required",
-      "optional",
-      "hidden",
-    ]);
+    expect(json.data.capabilities.builtInFields.email.states).toEqual(["required"]);
     expect(json.data.capabilities.customFieldTypes).toEqual([
       "text",
       "textarea",
@@ -153,21 +149,19 @@ describe("PUT", () => {
     expect(after.json.data.policy).toEqual(json.data.policy);
   });
 
-  it("clears the column when the policy is the defaults", async () => {
-    // "Never customised" and "customised back to the defaults" are one row
-    // state, which is also the documented rollback for the whole feature.
+  it("preserves the mandatory email setting when resetting the form", async () => {
     await put(fullPolicy({ email: "required" }));
     expect(await storedColumn()).not.toBeNull();
 
     await put(fullPolicy());
-    expect(await storedColumn()).toBeNull();
+    expect(JSON.parse((await storedColumn())!).email).toBe("required");
   });
 
   it("replaces rather than merges — an omitted key takes its default", async () => {
     await put(fullPolicy({ email: "required", address: "required" }));
     const { json } = await put({ address: "required" });
     expect(json.data.policy.address).toBe("required");
-    expect(json.data.policy.email).toBe("hidden");
+    expect(json.data.policy.email).toBe("required");
   });
 
   it("refuses an unknown key instead of dropping it", async () => {

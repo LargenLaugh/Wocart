@@ -37,6 +37,7 @@ export const huOrderForm: OrderFormStrings = {
   formStopDesk: "Átvétel csomagponton",
   formNotesLabel: "Megjegyzés",
   formNotesPlaceholder: "További tudnivalók a szállításhoz...",
+  formMarketingOptIn: "Szeretnék e-mailben híreket és ajánlatokat kapni (nem kötelező)",
   formEmailLabel: "E-mail",
   formEmailPlaceholder: "pelda@email.hu",
   formRequiredField: "Kérjük, válassz egy lehetőséget",

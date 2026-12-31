@@ -16,7 +16,6 @@ function Probe() {
 }
 
 beforeEach(() => {
-  window.localStorage.setItem("locale", "en");
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -30,7 +29,7 @@ afterEach(() => {
 });
 
 const dialog = () => document.querySelector<HTMLElement>('[role="alertdialog"]')!;
-const confirmButton = () => Array.from(dialog().querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "Delete")!;
+const confirmButton = () => Array.from(dialog().querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "删除")!;
 
 function type(value: string) {
   const input = dialog().querySelector("input")!;
@@ -44,7 +43,7 @@ function type(value: string) {
 function open(options: Partial<ConfirmDialogOptions> = {}) {
   let answer!: Promise<boolean>;
   act(() => {
-    answer = ask!({ title: "Delete Robe?", confirmLabel: "Delete", tone: "danger", ...options });
+    answer = ask!({ title: "Delete Robe?", confirmLabel: "删除", tone: "danger", ...options });
   });
   return answer;
 }
@@ -52,7 +51,7 @@ function open(options: Partial<ConfirmDialogOptions> = {}) {
 describe("a confirmation that must be typed", () => {
   it("keeps Delete off until the exact name is typed, then confirms", async () => {
     const answer = open({ confirmText: "Robe d'été" });
-    expect(dialog().textContent).toContain("Type Robe d'été to confirm");
+    expect(dialog().textContent).toContain("请输入 Robe d'été 以确认");
     expect(document.activeElement).toBe(dialog().querySelector("input"));
     expect(confirmButton().disabled).toBe(true);
     type("robe d'été");
@@ -76,7 +75,7 @@ describe("a confirmation that must be typed", () => {
   it("starts empty again on the next request", async () => {
     const first = open({ confirmText: "A" });
     type("A");
-    act(() => (Array.from(dialog().querySelectorAll("button")).find((b) => b.textContent === "Cancel") as HTMLButtonElement).click());
+    act(() => (Array.from(dialog().querySelectorAll("button")).find((b) => b.textContent === "取消") as HTMLButtonElement).click());
     await expect(first).resolves.toBe(false);
     open({ confirmText: "B" });
     expect(dialog().querySelector("input")!.value).toBe("");
@@ -89,23 +88,23 @@ describe("copying the text to type", () => {
     const copied: string[] = [];
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void copied.push(text) }, configurable: true });
     const answer = open({ confirmText: "ساعة أنيقة" });
-    const chip = dialog().querySelector<HTMLButtonElement>('button[aria-label^="Copy"]')!;
+    const chip = dialog().querySelector<HTMLButtonElement>('button[aria-label^="复制"]')!;
     expect(chip.textContent).toContain("ساعة أنيقة");
     await act(async () => chip.click());
     expect(copied).toEqual(["ساعة أنيقة"]);
-    expect(chip.title).toBe("Copied to clipboard");
+    expect(chip.title).toBe("已复制到剪贴板");
     expect(confirmButton().disabled).toBe(true);
     type("ساعة أنيقة");
     act(() => confirmButton().click());
     await expect(answer).resolves.toBe(true);
   });
 
-  it("keeps each language's sentence around the chip", () => {
+  it("keeps Chinese instructions despite a stored language", () => {
     window.localStorage.setItem("locale", "fr");
     act(() => root.render(<ConfirmDialogProvider><Probe /></ConfirmDialogProvider>));
-    open({ confirmText: "ORD-1", confirmLabel: "Delete" });
-    expect(dialog().textContent).toContain("Saisissez ORD-1");
-    expect(dialog().textContent).toContain("pour confirmer");
+    open({ confirmText: "ORD-1", confirmLabel: "删除" });
+    expect(dialog().textContent).toContain("请输入 ORD-1");
+    expect(dialog().textContent).toContain("以确认");
   });
 });
 

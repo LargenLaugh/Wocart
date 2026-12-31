@@ -104,7 +104,7 @@ async function order(lines: Line[], couponCode?: string, phone = "0551234567") {
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone, ...HOME, items: items(lines), ...(couponCode === undefined ? {} : { couponCode }) }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone, ...HOME, items: items(lines), ...(couponCode === undefined ? {} : { couponCode }) }),
   });
   return { status: response.status, json: (await response.json()) as any };
 }

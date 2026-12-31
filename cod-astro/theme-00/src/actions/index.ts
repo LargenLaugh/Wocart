@@ -12,6 +12,7 @@ import { continuePayment, continuePaymentInput, lookupOrder, orderLookupInput, p
 import { getStoreClient } from "@/theme/sdk";
 
 const marketInput = placeOrderInput.extend({
+  marketingOptIn: z.literal("yes").optional(),
   countryCode: z.enum(INTERNATIONAL_MARKETS).optional(),
   postalCode: z.string().trim().min(1).max(20).optional(),
   city: z.string().trim().min(1).max(120).optional(),
@@ -32,11 +33,23 @@ const marketInput = placeOrderInput.extend({
   }
 });
 
+function orderContext(request: Request, config: { ga4MeasurementId?: string } | undefined, choice?: string) {
+  const cookies = request.headers.get("cookie")?.split(/;\s*/) ?? [];
+  const consent = config?.ga4MeasurementId && cookies.includes("wc_ga4_choice=" + config.ga4MeasurementId);
+  const cookie = consent ? cookies.find((pair) => pair.startsWith("wc_ga4="))?.slice(7) : undefined;
+  const match = /^(\d{1,12}\.\d{1,12})(?:\.(\d{10}))?$/.exec(cookie ?? "");
+  return {
+    sourceDomain: new URL(request.url).host,
+    marketingOptIn: choice === "yes",
+    ...(match && { analytics: { clientId: match[1], sessionId: match[2] } }),
+  };
+}
+
 export const server = {
   placeOrder: defineAction({
     accept: "form",
     input: marketInput,
-    handler: (input, context) => placeOrder(input as Parameters<typeof placeOrder>[0], context.request, context.locals.store.client, { paymentPage: context.locals.store.href(storefrontPath("payment")) }),
+    handler: (input, context) => placeOrder({ ...input, ...orderContext(context.request, context.locals.store.config, input.marketingOptIn) } as Parameters<typeof placeOrder>[0], context.request, context.locals.store.client, { paymentPage: context.locals.store.href(storefrontPath("payment")) }),
   }),
 
   // The payment page's buttons: pay again, or on delivery after all.

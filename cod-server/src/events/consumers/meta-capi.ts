@@ -117,7 +117,7 @@ export const metaCapi: ConsumerKind = {
         eventName: decision.eventName,
         eventId: conversionEventId(order.id),
         eventTime: Math.floor(Date.parse(event.occurredAt) / 1000),
-        eventSourceUrl: conversionSourceUrl(store.domain, attribution.landingPageSlug),
+        eventSourceUrl: conversionSourceUrl(order.sourceDomain ?? store.domain, attribution.landingPageSlug),
         userData: {
           phone: order.customer.phone,
           email: order.customer.email,

@@ -54,7 +54,7 @@ describe("apiFetch", () => {
     vi.stubGlobal("window", { location: { hostname: "localhost", replace } });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "Insufficient permissions" }), { status: 403 })));
 
-    await expect(apiFetch("/api/orders")).rejects.toMatchObject({ status: 403 });
+    await expect(apiFetch("/api/orders")).rejects.toMatchObject({ status: 403, message: "你没有权限执行此操作。" });
     expect(replace).not.toHaveBeenCalled();
   });
 

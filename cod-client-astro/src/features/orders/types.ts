@@ -55,6 +55,8 @@ export interface OrderProduct {
 }
 
 export interface OrderBase {
+  sourceDomain?: string | null;
+  marketingOptIn?: boolean;
   countryCode?: string | null;
   postalCode?: string | null;
   region?: string | null;
@@ -170,6 +172,7 @@ export interface Shipment {
   carrierName: string | null;
   driverId: string | null;
   handoffState: HandoffState;
+  external?: boolean;
   carrierParcelId: string | null;
   trackingNumber: string | null;
   deliveryType: DeliveryType;

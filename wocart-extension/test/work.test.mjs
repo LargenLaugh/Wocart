@@ -79,7 +79,8 @@ test("always gives every declared setting, a stored value only while its field s
 });
 
 test("handles only the store's events, each with the scopes that open what it carries", () => {
-  assert.equal(EVENT_TYPES.length, 27);
+  assert.equal(EVENT_TYPES.length, 28);
+  assert.ok(EVENT_TYPES.includes("shipment.tracking_updated"));
   assert.deepEqual(checkEventHandlers(undefined, new Set()), []);
   assert.deepEqual(checkEventHandlers({ "order.confirmed": run }, new Set(["orders:read"])), []);
   assert.deepEqual(checkEventHandlers([], new Set()), ["its events are { type: handler }"]);

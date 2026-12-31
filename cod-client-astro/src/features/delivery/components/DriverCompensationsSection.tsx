@@ -232,7 +232,7 @@ export function DriverCompensationsSection({
                 </option>
                 {availableWilayas.map((wilaya) => (
                   <option key={wilaya.id} value={String(wilaya.id)}>
-                    {`${String(wilaya.id).padStart(2, "0")} — ${wilaya.nameAr} · ${wilaya.name}`}
+                    {`${String(wilaya.id).padStart(2, "0")} — ${wilaya.name}`}
                   </option>
                 ))}
               </Select>

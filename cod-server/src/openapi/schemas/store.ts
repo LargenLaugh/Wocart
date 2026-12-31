@@ -516,6 +516,7 @@ export const StoreConfigSchema = z
     id: z.string().openapi({ description: "Store UUID" }),
     name: z.string().openapi({ example: "متجري" }),
     domain: z.string().nullable(),
+    domainAllowed: z.boolean().optional(),
     logo: MediaImageSchema.nullable(),
     lang: StoreLocaleEnum.openapi({ description: "The store's primary language", example: "ar" }),
     locale: StoreLocaleEnum.openapi({
@@ -627,7 +628,7 @@ export const StoreConfigSchema = z
       .object({
         address: z.enum(["required", "optional"]),
         notes: z.enum(["optional", "hidden"]),
-        email: z.enum(["required", "optional", "hidden"]),
+        email: z.literal("required"),
         deliveryOptions: z.object({ home: z.boolean(), stopDesk: z.boolean() }),
         customFields: z.array(
           z.object({
@@ -656,6 +657,7 @@ export const StoreConfigSchema = z
         "being on in `surfaces`. The raw stored column is never exposed.",
     }),
     tags: StoreTagsSchema,
+    ga4MeasurementId: z.string().optional().openapi({ description: "The enabled GA4 integration’s public web stream ID. Only load analytics with the shopper’s consent." }),
   })
   .openapi("StoreConfig");
 

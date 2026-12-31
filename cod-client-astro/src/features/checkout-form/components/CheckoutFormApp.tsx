@@ -199,9 +199,8 @@ function CheckoutFormContent() {
                 icon={Mail}
                 label={fieldLabel("email")}
                 hint={t("fields.email_hint")}
-                value={draft.email}
-                states={capabilities.builtInFields.email?.states}
-                onChange={(state) => patch({ email: state })}
+                locked
+                lockedNote={t("fields.locked_note")}
                 stateLabel={stateLabel}
               />
               <FieldStateControl

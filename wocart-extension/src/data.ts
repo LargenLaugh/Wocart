@@ -52,6 +52,8 @@ export interface OrderSnapshot {
   placedAt: string;
   /** The language the order was placed in; null for one placed before it was recorded. */
   locale: "ar" | "fr" | "en" | "hu" | "pl" | "nl" | "da" | null;
+  sourceDomain?: string | null;
+  marketingOptIn?: boolean;
   customer: { id: string; name: string; phone: string; email: string | null };
   destination: {
     wilaya: Place<number> | null;
@@ -97,6 +99,7 @@ export interface ShipmentSnapshot {
   carrier: { companyId: string; name: string; provider: string | null } | null;
   driver: { id: string; name: string; phone: string } | null;
   trackingNumber: string | null;
+  trackingUrl?: string | null;
   deliveryType: "home" | "stop_desk";
   stationCode: string | null;
   /** The cash the courier or driver collects. */

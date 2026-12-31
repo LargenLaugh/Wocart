@@ -20,4 +20,14 @@ import { createStorefrontMiddleware } from "@wocart/storefront/astro";
 import { STORE, storeContext } from "@/theme/runtime/store";
 import { PREVIEW } from "@/theme/sdk";
 
-export const onRequest = createStorefrontMiddleware({ ...STORE, preview: PREVIEW, context: storeContext, getActionContext });
+export const onRequest: import("astro").MiddlewareHandler = async (context, next) => {
+  const middleware = createStorefrontMiddleware({
+    ...STORE, preview: PREVIEW, context: storeContext, getActionContext,
+    client: (locale) => STORE.client(locale, context.url.host),
+  });
+  return middleware(context, (rewrite) => {
+    const config = context.locals.store?.config as { domainAllowed?: boolean } | undefined;
+    if (config?.domainAllowed === false) return Promise.resolve(new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } }));
+    return next(rewrite);
+  });
+};

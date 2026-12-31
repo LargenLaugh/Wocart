@@ -5,6 +5,10 @@
  */
 
 export type LayoutStrings = {
+  analyticsSettings: string;
+  analyticsNotice: string;
+  analyticsDeny: string;
+  analyticsAllow: string;
   announcementText: string;
   /** The announcement bar's arrows' accessible names. */
   announcePrevious: string;

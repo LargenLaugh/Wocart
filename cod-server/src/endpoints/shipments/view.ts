@@ -40,6 +40,7 @@ function eventView(event: ShipmentEventRow) {
 /** The company carrying a carrier shipment, as its view needs it. */
 export interface ShipmentCarrier {
   name: string;
+  external?: boolean;
   capabilities: CarrierCapabilities | null;
 }
 
@@ -49,6 +50,7 @@ export function shipmentView(row: ShipmentRow, carrier: ShipmentCarrier | null, 
     orderId: row.orderId,
     kind: row.kind,
     companyId: row.companyId,
+    ...(carrier?.external && { external: true }),
     carrierName: carrier?.name ?? null,
     driverId: row.driverId,
     handoffState: row.handoffState,
@@ -89,11 +91,11 @@ export type ShipmentView = ReturnType<typeof shipmentView>;
 export async function carrierFor(db: AppDb, row: Pick<ShipmentRow, "companyId">): Promise<ShipmentCarrier | null> {
   if (!row.companyId) return null;
   const company = await db
-    .select({ name: deliveryCompanies.name, provider: deliveryCompanies.provider, providerConfig: deliveryCompanies.providerConfig })
+    .select({ name: deliveryCompanies.name, template: deliveryCompanies.externalTrackingTemplate, provider: deliveryCompanies.provider, providerConfig: deliveryCompanies.providerConfig })
     .from(deliveryCompanies)
     .where(eq(deliveryCompanies.id, row.companyId))
     .get();
-  return company ? { name: company.name, capabilities: carrierCapabilities(company) } : null;
+  return company ? { name: company.name, external: company.template != null && !company.provider, capabilities: carrierCapabilities(company) } : null;
 }
 
 export async function loadShipmentView(db: AppDb, shipmentId: string, options: { events: boolean }): Promise<ShipmentView> {

@@ -47,7 +47,7 @@ import { ExportButton } from "@/components/ExportButton";
 import { orderSheets } from "@/features/orders/export";
 import { OrderDesktopRow, OrderMobileCard } from "@/features/orders/components/OrderRow";
 import { OrderQueueCards } from "@/features/orders/components/OrderQueueCards";
-import { BulkHandoffDialog } from "@/features/orders/components/BulkHandoffDialog";
+import { DispatchDialog } from "@/features/orders/components/DispatchDialog";
 import { GiveOrdersDialog } from "@/features/confirmation/components/GiveOrdersDialog";
 import { getTeam } from "@/features/confirmation/api";
 import { TEAM_QUEUES, type TeamOverview, type TeamQueue } from "@/features/confirmation/types";
@@ -462,7 +462,7 @@ export function OrdersList() {
           <>
             <div className="divide-y divide-border border-t border-border lg:hidden">
               {orders.map((order) => (
-                <OrderMobileCard key={order.id} order={order} selection={selection(order)} showAssignee={showTeam} />
+                <OrderMobileCard key={order.id} order={order} selection={selection(order)} showAssignee={showTeam} {...rowProps} />
               ))}
             </div>
             <div className="relative hidden overflow-x-auto lg:block">
@@ -578,7 +578,7 @@ export function OrdersList() {
       {giveOpen && <GiveOrdersDialog orderIds={[...selected]} onClose={() => setGiveOpen(false)} onDone={() => void load()} />}
 
       {bulkOpen && (
-        <BulkHandoffDialog
+        <DispatchDialog
           orders={(orders ?? []).filter((order) => selected.has(order.id))}
           kinds={kinds}
           companies={companies}

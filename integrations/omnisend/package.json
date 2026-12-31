@@ -1,0 +1,22 @@
+{
+  "name": "wocart-extension-omnisend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WoCart 店铺的 Omnisend 商品与订单同步",
+  "type": "module",
+  "exports": {
+    "./server": "./src/server.ts",
+    "./dashboard": "./src/dashboard.ts"
+  },
+  "dependencies": {
+    "@wocart/extension": "1.0.0"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=1.0.0",
+    "react": ">=19"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts"
+  }
+}

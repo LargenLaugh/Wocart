@@ -62,7 +62,6 @@ async function open(identity: ReturnType<typeof member> | null, permission = "sa
 }
 
 beforeEach(() => {
-  window.localStorage.setItem("locale", "en");
   on.keys = new Set(["sales-reports"]);
   seen = null;
   mounts = 0;
@@ -91,14 +90,14 @@ describe("an extension page", () => {
 
   it("shows the dashboard's no-access message to a member without it, and never mounts the screen", async () => {
     await open(member("staff", ["orders:read", "sales-reports:export"]));
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("You do not have permission to access this page. Please contact your administrator if you believe this is an error.");
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("你没有权限访问此页面。如认为有误，请联系管理员。");
     expect(mounts).toBe(0);
   });
 
   it("offers a way back to the dashboard on a full-screen page, which has no sidebar", async () => {
     await open(member("staff", ["orders:read"]), "sales-reports:view", "full");
     const back = host.querySelector<HTMLAnchorElement>("a[data-extension-back]");
-    expect([back?.getAttribute("href"), back?.textContent]).toEqual(["/", "Back to dashboard"]);
+    expect([back?.getAttribute("href"), back?.textContent]).toEqual(["/", "返回后台"]);
     expect(mounts).toBe(0);
   });
 
@@ -111,11 +110,11 @@ describe("an extension page", () => {
     on.keys = new Set(["other"]);
     await open(member("admin", []));
     const off = () => host.querySelector('[data-extension-off="sales-reports"]');
-    expect([off()?.querySelector("h2")?.textContent, off()?.querySelector("a")?.getAttribute("href")]).toEqual(["This extension is off", "/apps/extensions/sales-reports"]);
+    expect([off()?.querySelector("h2")?.textContent, off()?.querySelector("a")?.getAttribute("href")]).toEqual(["此扩展已关闭", "/apps/extensions/sales-reports"]);
     act(() => root.unmount());
     root = createRoot(host);
     await open(member("staff", ["sales-reports:view"]), "sales-reports:view", "full");
-    expect([off()?.querySelector("p")?.textContent, off()?.querySelector("a")?.getAttribute("href")]).toEqual(["An admin can turn it on.", "/"]);
+    expect([off()?.querySelector("p")?.textContent, off()?.querySelector("a")?.getAttribute("href")]).toEqual(["请联系管理员开启此扩展。", "/"]);
     expect(mounts).toBe(0);
   });
 
@@ -168,17 +167,17 @@ describe("the dashboard's dialogs", () => {
 });
 
 describe("useExtension", () => {
-  it("gives the screen its key, the member's language and direction, and their permissions", async () => {
+  it("gives the screen its key, the extension bridge language and direction, and their permissions", async () => {
     window.localStorage.setItem("locale", "ar");
     await open(member("staff", ["sales-reports:view", "orders:read"]));
-    expect(seen).toMatchObject({ key: "sales-reports", locale: "ar", dir: "rtl" });
+    expect(seen).toMatchObject({ key: "sales-reports", locale: "en", dir: "ltr" });
     expect([seen!.can("orders:read"), seen!.can("sales-reports:export")]).toEqual([true, false]);
   });
 
-  it("is left to right in English and French", async () => {
+  it("uses the LTR extension bridge even with a previous French preference", async () => {
     window.localStorage.setItem("locale", "fr");
     await open(member("staff", ["sales-reports:view"]));
-    expect(seen).toMatchObject({ locale: "fr", dir: "ltr" });
+    expect(seen).toMatchObject({ locale: "en", dir: "ltr" });
   });
 
   it("works only on an extension page", async () => {

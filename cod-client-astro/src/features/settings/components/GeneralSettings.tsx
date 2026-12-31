@@ -15,7 +15,7 @@ export function GeneralSettings({
   onSave,
 }: {
   storeConfig: StoreConfig;
-  onSave: (payload: Pick<UpdateStoreData, "name" | "logoKey" | "currency" | "currencySymbol" | "domain" | "country" | "timezone" | "intlCheckout">) => Promise<void>;
+  onSave: (payload: Pick<UpdateStoreData, "name" | "logoKey" | "currency" | "currencySymbol" | "country" | "timezone" | "intlCheckout">) => Promise<void>;
 }) {
   const t = useT("settings");
   const [name, setName] = useState(storeConfig.name);
@@ -27,7 +27,6 @@ export function GeneralSettings({
   const [geo, setGeo] = useState(storeConfig.intlCheckout?.geolocationEnabled ?? false);
   const [currency, setCurrency] = useState(storeConfig.currency);
   const [currencySymbol, setCurrencySymbol] = useState(storeConfig.currencySymbol);
-  const [domain, setDomain] = useState(storeConfig.domain ?? "");
 
   return (
     <SettingsSection
@@ -41,9 +40,6 @@ export function GeneralSettings({
           country, timezone, intlCheckout: { geolocationEnabled: geo && country !== "DZ" },
           currency,
           currencySymbol: currencySymbol.trim() || defaultCurrencySymbol(currency, storeConfig.lang),
-          // Empty input clears the domain (links fall back to the deployment's
-          // storefront URL); otherwise send the trimmed hostname.
-          domain: domain.trim() === "" ? null : domain.trim(),
         });
       }}
     >
@@ -100,16 +96,6 @@ export function GeneralSettings({
           onChange={(event) => setCurrencySymbol(event.currentTarget.value)}
           maxLength={10}
           className="max-w-32"
-        />
-      </FieldRow>
-      <FieldRow label={t("store.domain_label")} help={t("store.domain_hint")}>
-        <Input
-          value={domain}
-          onChange={(event) => setDomain(event.currentTarget.value)}
-          placeholder={t("store.domain_placeholder")}
-          dir="ltr"
-          spellCheck={false}
-          autoComplete="off"
         />
       </FieldRow>
     </SettingsSection>

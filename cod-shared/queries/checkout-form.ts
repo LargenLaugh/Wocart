@@ -19,7 +19,7 @@
  * merchant can do from the dashboard.
  */
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { stores } from "../db/schema";
 import type { AppDb } from "../db/client";
 import {
@@ -32,6 +32,7 @@ import { DEFAULT_STORE_LOCALE, type StoreLocale } from "../i18n/locales";
 
 export interface StoreCheckoutForm {
   policy: CheckoutFormPolicy;
+  domainsManaged?: boolean;
   /** `stores.lang` — the language a policy rejection must be written in. */
   lang: StoreLocale;
   /** Off, the order must be paid online. */
@@ -50,13 +51,14 @@ export async function getCheckoutFormPolicy(
   storeId: string,
 ): Promise<StoreCheckoutForm> {
   const row = await db
-    .select({ checkoutFormJson: stores.checkoutFormJson, lang: stores.lang, country: stores.country, cashOnDelivery: stores.cashOnDelivery })
+    .select({ domainsManaged: sql<number>`exists(select 1 from storefront_domains)`, checkoutFormJson: stores.checkoutFormJson, lang: stores.lang, country: stores.country, cashOnDelivery: stores.cashOnDelivery })
     .from(stores)
     .where(eq(stores.id, storeId))
     .get();
 
   return {
-    policy: parseCheckoutFormPolicy(row?.checkoutFormJson ?? null),
+    domainsManaged: !!row?.domainsManaged,
+    policy: { ...parseCheckoutFormPolicy(row?.checkoutFormJson ?? null), email: "required" },
     lang: row?.lang ?? DEFAULT_STORE_LOCALE,
     country: row?.country ?? "DZ",
     cashOnDelivery: row?.cashOnDelivery ?? true,
@@ -68,6 +70,7 @@ export async function saveCheckoutFormPolicy(
   storeId: string,
   policy: CheckoutFormPolicy,
 ): Promise<CheckoutFormPolicy> {
+  policy = { ...policy, email: "required" };
   await db
     .update(stores)
     .set({

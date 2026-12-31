@@ -83,6 +83,7 @@ describe("an order freezes what each line cost", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         customerName: "Amel Kaci",
+        email: "amel@example.com",
         phone: "0551234567",
         wilayaId: 16,
         communeId: "c-16-001",

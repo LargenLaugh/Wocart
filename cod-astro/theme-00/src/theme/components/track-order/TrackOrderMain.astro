@@ -31,6 +31,8 @@ const lookup: OrderLookup | { status: "missing" } | null = result?.data?.lookup 
 const asked = result?.data?.asked ?? { orderNumber: (Astro.url.searchParams.get("order") ?? "").trim().slice(0, 64), phone: "" };
 const order = lookup?.status === "found" ? lookup.order : null;
 
+const carrierUrl = (order?.tracking as { url?: string } | null)?.url;
+
 function refusal(answer: typeof lookup): string | null {
   switch (answer?.status) {
     case "missing":
@@ -114,7 +116,16 @@ const pagePath = store.href(storefrontPath("trackOrder"));
         <div><dt>{content.trackDeliveryLabel}</dt><dd>{order.deliveryType === "stop_desk" ? content.trackDeliveryStopDesk : content.trackDeliveryHome}</dd></div>
         {paidOnline > 0 && <div><dt>{content.trackPaidLabel}</dt><dd class="num">{prefixCurrency && <span>{config.currencySymbol}</span>}{formatAmount(paidOnline, Astro.locals.store.locale, config.currency)}{!prefixCurrency && <> <span>{config.currencySymbol}</span></>}</dd></div>}
         <div><dt>{content.trackTotalLabel}</dt><dd class="num">{prefixCurrency && <span>{config.currencySymbol}</span>}{formatAmount(due, Astro.locals.store.locale, config.currency)}{!prefixCurrency && <> <span>{config.currencySymbol}</span></>}</dd></div>
-        {order.tracking && <div class="is-wide"><dt>{content.trackTrackingLabel}</dt><dd dir="ltr">{order.tracking.carrier ? `${order.tracking.carrier} · ${order.tracking.number}` : order.tracking.number}</dd></div>}
+        {order.tracking && (
+          <div class="is-wide">
+            <dt>{content.trackTrackingLabel}</dt>
+            <dd class="track-parcel">
+              <bdi dir="ltr">{order.tracking.carrier && <>{order.tracking.carrier} · </>}<span>{order.tracking.number}</span></bdi>
+              <button type="button" data-copy-tracking={order.tracking.number} data-copied={content.trackCopied} aria-live="polite">{content.trackCopy}</button>
+              {carrierUrl?.startsWith("https://") && <a href={carrierUrl} target="_blank" rel="noopener noreferrer">{content.trackCarrierLink} ↗</a>}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <section aria-labelledby="track-items">
@@ -150,7 +161,27 @@ const pagePath = store.href(storefrontPath("trackOrder"));
   )}
 </Section>
 
+<script>
+  import { bindEach } from "@wocart/theme/lifecycle";
+
+  bindEach<HTMLButtonElement>("[data-copy-tracking]", (button) => {
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyTracking!);
+        button.textContent = button.dataset.copied!;
+      } catch {
+        const number = button.parentElement?.querySelector("bdi span");
+        if (number) window.getSelection()?.selectAllChildren(number);
+      }
+    };
+    button.addEventListener("click", copy);
+    return () => button.removeEventListener("click", copy);
+  });
+</script>
+
 <style>
+  .track-parcel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; overflow-wrap: anywhere; }
+  .track-parcel :is(a, button) { color: var(--clr-primary); text-decoration: underline; cursor: pointer; padding-block: 0.5rem; }
   .track-head { max-width: 34rem; margin: 0 auto 1.75rem; text-align: center; }
   .track-head h1 { color: var(--clr-ink); font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); font-weight: 600; }
   .track-head p { margin-top: 0.625rem; color: var(--clr-muted); font-size: var(--text-sm); }

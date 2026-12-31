@@ -37,7 +37,7 @@ import { validateCheckoutFormPolicyInput } from "../../../../cod-shared/checkout
  * changed here changes the UI on the next load, with no client deploy.
  */
 const CAPABILITIES = {
-  builtInFields: BUILT_IN_FIELDS,
+  builtInFields: { ...BUILT_IN_FIELDS, email: { states: ["required"], default: "required" } },
   customFieldTypes: CUSTOM_FIELD_TYPES,
   limits: CHECKOUT_FORM_LIMITS,
 } as const;

@@ -38,6 +38,7 @@ export type OrderFormStrings = {
   formNotesLabel: string;
   formNotesPlaceholder: string;
   /** Email row — rendered only when the merchant enables the field. */
+  formMarketingOptIn: string;
   formEmailLabel: string;
   formEmailPlaceholder: string;
   /** Shown under a required dropdown the shopper submitted without answering. */

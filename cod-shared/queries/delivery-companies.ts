@@ -102,7 +102,7 @@ export async function getAllDeliveryCompanies(
   db: AppDb,
   filters?: DeliveryCompanyFilters,
 ) {
-  const conditions = [];
+  const conditions = [sql`${deliveryCompanies.externalTrackingTemplate} is null`];
 
   if (filters?.active !== undefined) {
     conditions.push(eq(deliveryCompanies.active, filters.active));
@@ -133,7 +133,7 @@ export async function getDeliveryCompanyById(db: AppDb, id: string) {
   const row = await db
     .select()
     .from(deliveryCompanies)
-    .where(eq(deliveryCompanies.id, id))
+    .where(and(eq(deliveryCompanies.id, id), sql`${deliveryCompanies.externalTrackingTemplate} is null`))
     .get();
   return row ? sanitize(row) : null;
 }
@@ -226,7 +226,7 @@ export async function deleteDeliveryCompany(db: AppDb, id: string): Promise<Comp
   const results = await db.batch([
     db.delete(companyApiLogs).where(and(eq(companyApiLogs.companyId, id), noShipment)),
     db.delete(webhookEvents).where(and(eq(webhookEvents.companyId, id), noShipment)),
-    db.delete(deliveryCompanies).where(and(eq(deliveryCompanies.id, id), noShipment)),
+    db.delete(deliveryCompanies).where(and(eq(deliveryCompanies.id, id), sql`${deliveryCompanies.externalTrackingTemplate} is null`, noShipment)),
   ]);
   if (((results[2] as { meta?: { changes?: number } }).meta?.changes ?? 0) > 0) return { ok: true };
 

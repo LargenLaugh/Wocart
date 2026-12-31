@@ -35,6 +35,9 @@ export type TrackOrderStrings = Plural<"trackRateLimited"> & {
   trackTotalLabel: string;
   trackPaidLabel: string;
   trackTrackingLabel: string;
+  trackCarrierLink: string;
+  trackCopy: string;
+  trackCopied: string;
   trackContact: string;
   /** The WhatsApp message the contact button starts: {store}, {order}. */
   trackWhatsAppPrefill: string;

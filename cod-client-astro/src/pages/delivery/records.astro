@@ -1,0 +1,13 @@
+---
+import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import { PageSkeleton } from "@/components/layout/PageSkeleton";
+import ExternalPage from "@/features/delivery/components/ExternalPage";
+const panel = "records";
+---
+
+<DashboardLayout>
+  <PageSkeleton gate="required" />
+  <div data-auth-gate="required" hidden>
+    <ExternalPage panel={panel} client:only="react" />
+  </div>
+</DashboardLayout>

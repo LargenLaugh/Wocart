@@ -224,6 +224,7 @@ describe("Store API routes (OpenAPIHono)", () => {
 
   describe("POST /store/orders", () => {
     const validOrder = {
+      email: "amel@example.com",
       customerName: "أحمد بن علي",
       phone: "0551234567",
       wilayaId: 16,

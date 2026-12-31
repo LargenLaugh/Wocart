@@ -21,7 +21,6 @@ const EMPTY_FORM: TeamMemberFormValues = {
   email: "",
   role: "staff",
   scopes: [],
-  language: "en",
 };
 
 export function InviteDialog({ open, onClose, onSuccess }: Props) {
@@ -96,7 +95,6 @@ export function InviteDialog({ open, onClose, onSuccess }: Props) {
         email: form.email.trim(),
         role: form.role,
         scopes: isAdmin ? [] : form.scopes,
-        language: form.language,
       });
       setCreatedApiKey(result.apiKey);
       setCreatedTempPassword(result.tempPassword);
@@ -213,7 +211,7 @@ export function InviteDialog({ open, onClose, onSuccess }: Props) {
               dir="ltr"
             />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div>
             <Field label={t("invite_dialog.role")} help={t("invite_dialog.role_help")}>
               <Select
                 value={form.role}
@@ -225,16 +223,6 @@ export function InviteDialog({ open, onClose, onSuccess }: Props) {
               >
                 <option value="staff">{common("roles.staff")}</option>
                 <option value="admin">{common("roles.admin")}</option>
-              </Select>
-            </Field>
-            <Field label={t("invite_dialog_extra.email_language_label")} help={t("invite_dialog.language_help")}>
-              <Select
-                value={form.language}
-                onChange={(event) => update("language", event.currentTarget.value as "ar" | "en")}
-                disabled={loading}
-              >
-                <option value="en">English</option>
-                <option value="ar">العربية</option>
               </Select>
             </Field>
           </div>

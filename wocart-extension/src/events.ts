@@ -86,6 +86,7 @@ export interface EventDataMap {
   "order.callback_cleared": { order: OrderSnapshot; previousAt: string };
   "order.callback_due": { order: OrderSnapshot; at: string };
   "shipment.handed_off": ShipmentChange;
+  "shipment.tracking_updated": ShipmentChange;
   "shipment.out_for_delivery": ShipmentReport;
   "shipment.delivery_failed": FailedAttempt;
   "shipment.delivered": ShipmentReport;
@@ -118,6 +119,7 @@ export const EVENT_SCOPES = {
   "order.callback_cleared": ["orders:read"],
   "order.callback_due": ["orders:read"],
   "shipment.handed_off": ["orders:read"],
+  "shipment.tracking_updated": ["orders:read"],
   "shipment.out_for_delivery": ["orders:read"],
   "shipment.delivery_failed": ["orders:read"],
   "shipment.delivered": ["orders:read"],

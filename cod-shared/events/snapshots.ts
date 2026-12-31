@@ -55,6 +55,8 @@ export interface OrderSnapshot {
   placedAt: string;
   /** The language the order was placed in; null for one placed before it was recorded. */
   locale: StoreLocale | null;
+  sourceDomain?: string | null;
+  marketingOptIn?: boolean;
   customer: { id: string; name: string; phone: string; email: string | null };
   destination: {
     wilaya: Place<number> | null;
@@ -129,6 +131,7 @@ export interface ShipmentSnapshot {
   carrier: { companyId: string; name: string; provider: string | null } | null;
   driver: { id: string; name: string; phone: string } | null;
   trackingNumber: string | null;
+  trackingUrl?: string | null;
   deliveryType: "home" | "stop_desk";
   stationCode: string | null;
   /** The cash the courier or driver collects. */
@@ -196,6 +199,8 @@ const orderJson = (orderId: SQL) => sql`(select json_object(
   'type', o.order_type,
   'placedAt', ${instantSql(sql`o.created_at`)},
   'locale', o.locale,
+  'sourceDomain', o.source_domain,
+  'marketingOptIn', json(case when o.marketing_opt_in then 'true' else 'false' end),
   'customer', json_object('id', o.customer_id, 'name', o.customer_name, 'phone', o.phone, 'email', o.customer_email),
   'destination', json_object(
     'wilaya', json((select json_object('id', w.id, 'name', w.name, 'nameAr', w.name_ar) from wilayas w where w.id = o.wilaya_id)),
@@ -268,8 +273,9 @@ const shipmentJson = (shipmentId: SQL) => sql`(select json_object(
 ) from shipments s where s.id = ${shipmentId})`;
 
 /** The shipment as it stands where this statement runs in the batch. */
-export function shipmentSnapshot(shipmentId: string | SQL): SqlJson<ShipmentSnapshot> {
-  return new SqlJson(shipmentJson(idSql(shipmentId)));
+export function shipmentSnapshot(shipmentId: string | SQL, trackingUrl?: string | null): SqlJson<ShipmentSnapshot> {
+  const snapshot = shipmentJson(idSql(shipmentId));
+  return new SqlJson(trackingUrl ? sql`json_set(${snapshot}, '$.trackingUrl', ${trackingUrl})` : snapshot);
 }
 
 const reviewJson = (reviewId: SQL) => sql`(select json_object(

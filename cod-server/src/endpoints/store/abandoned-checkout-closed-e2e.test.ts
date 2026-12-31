@@ -66,7 +66,7 @@ beforeEach(async () => {
   await d1.db.insert(schema.products).values({ id: "robe", name: "Robe", handle: "robe", price: 3000, sku: "SKU-robe", status: "ACTIVE", trackInventory: true, inventory: 50, createdAt: T, updatedAt: T });
 });
 
-const ORDER = { customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: [{ productId: "robe", productName: "Robe", quantity: 1 }] };
+const ORDER = { email: "amel@example.com", customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: [{ productId: "robe", productName: "Robe", quantity: 1 }] };
 
 async function order(extra: Record<string, unknown> = {}) {
   const response = await app.request("/store/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...ORDER, ...extra }) });

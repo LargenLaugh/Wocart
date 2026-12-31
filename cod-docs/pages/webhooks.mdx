@@ -354,6 +354,7 @@ An event delivered again keeps its id, so your endpoint recognises it.
 | `order.callback_cleared` | The time set to call the customer back was removed. Confirming or cancelling the order removes it too, without this event. |
 | `order.callback_due` | The time set to call the customer back has come and the order still waits; sent once for each time set. |
 | `shipment.handed_off` | The order was handed to a carrier or to one of the store's drivers. |
+| `shipment.tracking_updated` | The merchant corrected the carrier or tracking number of an external shipment. |
 | `shipment.out_for_delivery` | The parcel left for the customer. |
 | `shipment.delivery_failed` | An attempt to deliver the parcel failed. |
 | `shipment.delivered` | The parcel was delivered and paid for on delivery. |

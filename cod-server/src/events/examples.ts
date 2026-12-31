@@ -188,6 +188,7 @@ const EXAMPLES: { [T in EventType]: Example<T> } = {
     origin: "schedule",
     data: { order: order("unreachable", { unansweredCalls: 1, callbackAt: CALLBACK_AT }), at: CALLBACK_AT },
   },
+  "shipment.tracking_updated": { occurredAt: "2026-10-25T11:08:40.000Z", actor: STAFF, origin: "dashboard", data: { shipment: shipment({ trackingNumber: "002345" }), order: order("ready") } },
   "shipment.handed_off": { occurredAt: "2026-10-25T11:02:40.000Z", actor: STAFF, origin: "dashboard", data: { shipment: shipment(), order: order("ready") } },
   "shipment.out_for_delivery": { occurredAt: "2026-10-26T08:31:00.000Z", actor: CARRIER, origin: "carrier_webhook", data: { shipment: shipment(outForDelivery), order: order("ready"), reason: null } },
   "shipment.delivery_failed": {

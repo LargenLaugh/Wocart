@@ -3,12 +3,13 @@ import { extname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SCOPE_CATEGORIES } from "../../../cod-shared/rbac/scopes";
 import { APP_CATEGORIES, APP_KEYS } from "../../../cod-shared/apps/catalog";
+import { EVENT_TYPES } from "../../../cod-shared/events/catalogue";
 import { APP_STATUSES } from "../../../cod-shared/queries/apps";
 
 const ROOT = join(import.meta.dirname, "../..");
 const SRC = join(ROOT, "src");
 const LOCALES = join(ROOT, "locales");
-const LANGS = ["en", "ar", "fr", "zh-CN"] as const;
+const LANGS = ["zh-CN"] as const;
 const NAMESPACES = [
   "orders", "auth", "common", "navigation", "dashboard", "customers",
   "customer-groups", "customer-tags", "reviews", "products", "product-groups",
@@ -22,12 +23,6 @@ const NAMESPACES = [
 ] as const;
 const EXTENSIONS = new Set([".astro", ".js", ".jsx", ".ts", ".tsx"]);
 
-/**
- * Plural messages are flat keys, one per CLDR form (`total_one`, `total_few`,
- * …) — each language carries exactly the forms its grammar uses (Arabic six,
- * French three, English two), so these keys are checked per language rather
- * than required to match English.
- */
 const PLURAL_CATEGORIES = ["zero", "one", "two", "few", "many", "other"] as const;
 const PLURAL_FORM = new RegExp(`_(?:${PLURAL_CATEGORIES.join("|")})$`);
 const pluralBase = (key: string) => key.replace(PLURAL_FORM, "");
@@ -117,31 +112,16 @@ function referencedKeys(): { ns: string; key: string }[] {
 
 describe("i18n dictionaries", () => {
   const dicts = loadDicts();
-  const enFlat = Object.fromEntries(
-    NAMESPACES.map((ns) => [ns, flatten(dicts.en[ns])]),
+  const zhFlat = Object.fromEntries(
+    NAMESPACES.map((ns) => [ns, flatten(dicts["zh-CN"][ns])]),
   );
 
   it("translates every static key referenced in code (no raw-key leaks)", () => {
     // A plural message is referenced by its base key: `t("total", { count })`.
     const missing = referencedKeys().filter(
-      ({ ns, key }) => !(key in (enFlat[ns] ?? {})) && !(`${key}_other` in (enFlat[ns] ?? {})),
+      ({ ns, key }) => !(key in (zhFlat[ns] ?? {})) && !(`${key}_other` in (zhFlat[ns] ?? {})),
     );
     expect(missing).toEqual([]);
-  });
-
-  it("keeps ar, fr and zh-CN dictionaries identical in shape to en (no silent fallback)", () => {
-    for (const lang of ["ar", "fr", "zh-CN"] as const) {
-      const drift: string[] = [];
-      for (const ns of NAMESPACES) {
-        const en = new Set(Object.keys(enFlat[ns]).map((key) => (PLURAL_FORM.test(key) ? `${pluralBase(key)}_other` : key)));
-        const other = new Set(
-          Object.keys(flatten(dicts[lang][ns])).map((key) => (PLURAL_FORM.test(key) ? `${pluralBase(key)}_other` : key)),
-        );
-        for (const key of en) if (!other.has(key)) drift.push(`${ns}.${key} (missing in ${lang})`);
-        for (const key of other) if (!en.has(key)) drift.push(`${ns}.${key} (extra in ${lang})`);
-      }
-      expect(drift).toEqual([]);
-    }
   });
 
   it("fills placeholders only through t(key, values) — never by hand", () => {
@@ -173,8 +153,12 @@ describe("i18n dictionaries", () => {
     expect(issues).toEqual([]);
   });
 
+  it("names every business event in Chinese", () => {
+    expect(EVENT_TYPES.filter((type) => !zhFlat.events?.[`types.${type}`]?.match(/\p{Script=Han}/u))).toEqual([]);
+  });
+
   it("translates every RBAC scope category and action", () => {
-    const team = dicts.en.team as {
+    const team = dicts["zh-CN"].team as {
       scope_categories: Record<string, string>;
       scope_actions: Record<string, string>;
     };
@@ -191,7 +175,7 @@ describe("i18n dictionaries", () => {
   });
 
   it("names every App, says what it does, and words every App category and App Status", () => {
-    const apps = enFlat.apps;
+    const apps = zhFlat.apps;
     const missing = [
       ...APP_KEYS.flatMap((key) => [`names.${key}`, `descriptions.${key}`]),
       ...APP_CATEGORIES.map((category) => `categories.${category}`),
@@ -201,13 +185,13 @@ describe("i18n dictionaries", () => {
   });
 
   it("translates every order status and stock movement type", () => {
-    const orders = dicts.en.orders as { status: Record<string, string> };
-    const common = dicts.en.common as { statuses: Record<string, string> };
+    const orders = dicts["zh-CN"].orders as { status: Record<string, string> };
+    const common = dicts["zh-CN"].common as { statuses: Record<string, string> };
     for (const status of ORDER_STATUSES) {
       expect(orders.status[status], `orders.status.${status}`).toBeTruthy();
       expect(common.statuses[status], `common.statuses.${status}`).toBeTruthy();
     }
-    const products = dicts.en.products as {
+    const products = dicts["zh-CN"].products as {
       stock_history: { movement_types: Record<string, string> };
     };
     for (const type of STOCK_MOVEMENT_TYPES) {

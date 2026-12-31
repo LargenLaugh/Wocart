@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import "@/test-utils/english-fixture";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -424,7 +425,7 @@ describe.each(["ar", "fr"])("in %s", (locale) => {
   it("every string resolves: no raw translation key reaches the screen", async () => {
     window.localStorage.setItem("locale", locale);
     await open();
-    await click(buttons(host, locale === "ar" ? "إضافة مصروف" : "Ajouter une dépense")[0]);
+    await click(buttons(host, "Add a cost")[0]);
     expect(document.body.textContent).not.toMatch(/\b(totals|missing|rates|list|when|empty|charge|kinds|category|presets|sheet|rate_sheet|feedback|errors)\.[a-z_]+/);
   });
 });

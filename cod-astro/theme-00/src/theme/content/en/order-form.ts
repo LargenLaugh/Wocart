@@ -37,6 +37,7 @@ export const enOrderForm: OrderFormStrings = {
   formStopDesk: "Pick up at the desk",
   formNotesLabel: "Notes",
   formNotesPlaceholder: "Any additional delivery details...",
+  formMarketingOptIn: "Email me news and offers (optional)",
   formEmailLabel: "Email",
   formEmailPlaceholder: "you@example.com",
   formRequiredField: "Please choose an option",

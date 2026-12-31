@@ -26,7 +26,6 @@ function Profile() {
   const [open, setOpen] = useSection(SECTIONS);
   const [account, setAccount] = useState<Account>(() => ({
     name: identity?.user.name ?? "",
-    language: identity?.user.language === "ar" ? "ar" : "en",
     image: identity?.user.image ?? null,
   }));
 

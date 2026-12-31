@@ -1,3 +1,4 @@
+import { ExternalDispatch, ReportExternal } from "@/features/delivery/components/ExternalDispatch";
 import { useState } from "react";
 import {
   AlertTriangle,
@@ -119,6 +120,8 @@ export function OrderShipmentCard({
   const confirm = useConfirmDialog();
   const [open, setOpen] = useState<Open>(null);
   const [busy, setBusy] = useState<ShipmentAction | null>(null);
+  const externalText = useT("delivery_companies");
+  const [correcting, setCorrecting] = useState(false);
   const actions = new Set(offeredActions(shipment, (scope) => canScope(identity, scope)));
   const carrier = shipment.carrierName ?? t("delivery.a_carrier");
   const latest = latestStatusLabel(shipment);
@@ -193,7 +196,7 @@ export function OrderShipmentCard({
         }),
     },
   ];
-  const offered = steps.filter((step) => actions.has(step.action));
+  const offered = steps.filter((step) => actions.has(step.action) && !(shipment.external && step.action === "report"));
   const remarks = actions.has("addRemark") || actions.has("listRemarks");
   // The one step the merchant most likely came here for; a driver's progress is reported, a carrier's arrives on its own.
   const primary = offered.find(
@@ -248,6 +251,14 @@ export function OrderShipmentCard({
           {shipment.lastSyncedAt && <Fact label={t("delivery.checked")}>{relativeTime(shipment.lastSyncedAt, locale)}</Fact>}
         </dl>
 
+        {shipment.external && actions.has("report") && shipment.companyId && shipment.trackingNumber && (
+          <div className="space-y-3">
+            <Button variant="secondary" onClick={() => setCorrecting(true)}>{externalText("external.correct")}</Button>
+            <ReportExternal numbers={[order.orderNumber]} returnOnly={Boolean(shipment.returnStartedAt)} onDone={onChanged} />
+            {correcting && <ExternalDispatch numbers={[order.orderNumber]} previous={{ shipmentId: shipment.id, companyId: shipment.companyId, trackingNumber: shipment.trackingNumber }}
+              onClose={() => setCorrecting(false)} onDone={onChanged} />}
+          </div>
+        )}
         {(primary || label || rest.length > 0 || remarks || canVoid) && (
           <div className="flex items-center gap-2">
             {primary && (

@@ -29,7 +29,7 @@ const international = country !== "DZ";
 const policy: CheckoutFormPolicy = {
   address: "optional",
   notes: "optional",
-  email: "hidden",
+  email: "required",
   deliveryOptions: { home: true, stopDesk: true },
   customFields: [],
   ...(formPolicy ?? {}),
@@ -130,6 +130,10 @@ const wilayaOptions = WILAYAS.map((w) => ({
         aria-invalid={fieldErrors.email ? "true" : undefined}
         aria-describedby={fieldErrors.email ? "f-email-error" : undefined}
       />
+      <label class="marketing-choice">
+        <input type="checkbox" name="marketingOptIn" value="yes" />
+        <span>{content.formMarketingOptIn}</span>
+      </label>
       {fieldErrors.email && (
         <p id="f-email-error" class="field-error">{fieldErrors.email[0]}</p>
       )}
@@ -274,6 +278,8 @@ const wilayaOptions = WILAYAS.map((w) => ({
 </div>
 
 <style>
+  .marketing-choice { display: flex; gap: .5rem; align-items: center; margin-top: .75rem; font-size: .875rem; }
+  .marketing-choice input { width: 1rem; height: 1rem; flex-shrink: 0; }
   /* Two fields share a line only where the form is wide enough for each placeholder to show whole. */
   .fields { display: flex; flex-direction: column; gap: 0.75rem; container-type: inline-size; }
   .field-pair { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }

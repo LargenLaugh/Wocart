@@ -5,6 +5,10 @@
 import type { LayoutStrings } from "../types/layout";
 
 export const arLayout: LayoutStrings = {
+  analyticsSettings: "إعدادات التحليلات",
+  analyticsNotice: "هل تسمح لنا باستخدام ملفات تعريف الارتباط من Google Analytics لفهم كيفية تصفحك وتسوقك؟ يمكنك تغيير اختيارك هنا في أي وقت.",
+  analyticsDeny: "رفض",
+  analyticsAllow: "سماح",
   announcementText: "الدفع عند الاستلام متاح لجميع الولايات",
   announcePrevious: "الإعلان السابق",
   announceNext: "الإعلان التالي",

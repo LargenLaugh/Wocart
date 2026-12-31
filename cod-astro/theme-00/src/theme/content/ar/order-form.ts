@@ -37,6 +37,7 @@ export const arOrderForm: OrderFormStrings = {
   formStopDesk: "الاستلام من المكتب",
   formNotesLabel: "ملاحظات",
   formNotesPlaceholder: "أي تفاصيل إضافية للتوصيل...",
+  formMarketingOptIn: "أرغب في تلقي العروض والأخبار عبر البريد الإلكتروني (اختياري)",
   formEmailLabel: "البريد الإلكتروني",
   formEmailPlaceholder: "you@example.com",
   formRequiredField: "يرجى اختيار أحد الخيارات",

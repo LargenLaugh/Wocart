@@ -22,8 +22,8 @@ const source = (of: ExportSource<string>["of"] = "orders"): ExportSource<string>
 const bar = () => document.querySelector('[role="progressbar"]');
 const start = async (narrowed = false) => {
   await show(<ExportButton source={source()} narrowed={narrowed} />);
-  await press(button("Export orders"));
-  await press(button("Download"));
+  await press(button("导出订单"));
+  await press(button("下载"));
 };
 
 beforeEach(() => {
@@ -39,36 +39,36 @@ afterEach(() => {
 describe("exporting a list", () => {
   it("reads every page, says how far it is, and saves one file named after the store's day", async () => {
     await start();
-    expect([words().includes("Preparing your file"), bar()!.getAttribute("aria-valuenow")]).toEqual([true, "0"]);
-    expect((await button("Download")).disabled).toBe(true);
+    expect([words().includes("正在准备文件"), bar()!.getAttribute("aria-valuenow")]).toEqual([true, "0"]);
+    expect((await button("下载")).disabled).toBe(true);
     await answers[0]!.give({ rows: ["a", "b"], next: "n", total: 8 });
-    expect([words().includes("2 of 8"), bar()!.getAttribute("aria-valuenow")]).toEqual([true, "25"]);
+    expect([words().includes("2 / 8"), bar()!.getAttribute("aria-valuenow")]).toEqual([true, "25"]);
     expect(saved.saveFile).not.toHaveBeenCalled();
     await answers[1]!.give({ rows: ["c"], next: null, total: null });
     await until(() => saved.saveFile.mock.calls.length === 1);
     expect(answers.map(({ from }) => from)).toEqual([null, "n"]);
     expect(saved.workbook.mock.calls).toEqual([[[{ name: "S", cells: [["a"], ["b"], ["c"]] }], { rightToLeft: false }]]);
     expect(saved.saveFile.mock.calls[0]![1]).toBe("orders-2026-12-23.xlsx");
-    expect(notify.success).toHaveBeenCalledWith("Your file is downloaded, with 3 lines.");
+    expect(notify.success).toHaveBeenCalledWith("文件已下载，共 3 行。");
     await until(() => !document.querySelector('[role="dialog"]'));
   });
 
   it("says what the file will hold: everything, or what the list is narrowed to", async () => {
     await show(<ExportButton source={source()} narrowed={false} />);
-    await press(button("Export orders"));
-    expect(words()).toContain("Everything on this list");
-    expect(words()).toContain("a line for each product sold");
+    await press(button("导出订单"));
+    expect(words()).toContain("此列表中的全部内容");
+    expect(words()).toContain("每件已售商品的明细");
     clear();
     await show(<ExportButton source={source("customers")} narrowed />);
-    await press(button("Export customers"));
-    expect(words()).toContain("with your search and filters");
-    expect(words()).not.toContain("product sold");
+    await press(button("导出客户"));
+    expect(words()).toContain("当前搜索和筛选");
+    expect(words()).not.toContain("已售商品");
     expect(answers).toEqual([]);
   });
 
   it("cancelled, it stops asking and saves nothing", async () => {
     await start();
-    await press(button("Cancel"));
+    await press(button("取消"));
     await answers[0]!.give({ rows: ["a"], next: "n", total: 2 });
     expect(answers).toHaveLength(1);
     expect([saved.workbook.mock.calls.length, saved.saveFile.mock.calls.length, notify.success.mock.calls.length]).toEqual([0, 0, 0]);
@@ -88,10 +88,10 @@ describe("exporting a list", () => {
     await start();
     await answers[0]!.give({ rows: ["a"], next: "n", total: 2 });
     await answers[1]!.fail();
-    expect(words()).toContain("The file could not be made");
+    expect(words()).toContain("无法生成文件");
     expect([bar(), saved.saveFile.mock.calls.length]).toEqual([null, 0]);
-    await press(button("Download"));
-    expect(words()).not.toContain("The file could not be made");
+    await press(button("下载"));
+    expect(words()).not.toContain("无法生成文件");
     expect(answers[2]!.from).toBeNull();
     await answers[2]!.give({ rows: ["a", "b"], next: null, total: 2 });
     await until(() => saved.saveFile.mock.calls.length === 1);
@@ -100,7 +100,7 @@ describe("exporting a list", () => {
 
   it("a failure after it was closed says nothing", async () => {
     await start();
-    await press(button("Cancel"));
+    await press(button("取消"));
     await answers[0]!.fail();
     expect(notify.error).not.toHaveBeenCalled();
   });
@@ -108,21 +108,21 @@ describe("exporting a list", () => {
   it("makes no file of nothing, and says so", async () => {
     await start();
     await answers[0]!.give({ rows: [], next: null, total: 0 });
-    expect(notify.error).toHaveBeenCalledWith("There is nothing to put in the file.");
+    expect(notify.error).toHaveBeenCalledWith("没有可导出的内容。");
     expect(saved.saveFile).not.toHaveBeenCalled();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it("starts from the right for an Arabic reader", async () => {
+  it("keeps Chinese and left-to-right export despite legacy preferences", async () => {
     await show(<ExportButton source={source()} narrowed={false} />);
     await act(async () => {
       window.localStorage.setItem("locale", "ar");
       window.dispatchEvent(new Event("codflow:locale"));
     });
-    await press(button("تصدير الطلبات"));
-    await press(button("تنزيل"));
+    await press(button("导出订单"));
+    await press(button("下载"));
     await answers[0]!.give({ rows: ["a"], next: null, total: 1 });
     await until(() => saved.saveFile.mock.calls.length === 1);
-    expect(saved.workbook.mock.calls[0]![1]).toEqual({ rightToLeft: true });
+    expect(saved.workbook.mock.calls[0]![1]).toEqual({ rightToLeft: false });
   });
 });

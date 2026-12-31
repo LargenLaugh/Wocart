@@ -1,5 +1,6 @@
 import { PUBLIC_API_URL } from "astro:env/client";
 
+import { api_errors as errors } from "../../locales/zh-CN/common.json";
 import { currentJwt, refreshJwt } from "@/lib/session";
 
 /**
@@ -24,6 +25,22 @@ export function publicApiUrl(): string {
   return PUBLIC_API_URL;
 }
 
+const errorByStatus: Readonly<Partial<Record<number, string>>> = errors;
+
+function requestError(status: number, message: string | undefined) {
+  if (typeof message === "string" && /[\p{Script=Han}]/u.test(message)) return message;
+  return errorByStatus[status] ?? errors.failed;
+}
+
+async function request(url: string, init: RequestInit) {
+  try {
+    return await fetch(url, init);
+  } catch (cause) {
+    if (cause instanceof TypeError) throw new ApiError(errors.network, 0);
+    throw cause;
+  }
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -46,7 +63,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const apiUrl = publicApiUrl();
   const call = () =>
     currentJwt().then((jwt) =>
-      fetch(`${apiUrl}${path}`, {
+      request(`${apiUrl}${path}`, {
         ...init,
         credentials: "include",
         headers: {
@@ -62,7 +79,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     res = await call();
   }
   if (!res.ok) {
-    let message = `Request failed (${res.status})`;
+    let message: string | undefined;
     let code: string | undefined;
     let category: string | undefined;
     let context: Record<string, unknown> | undefined;
@@ -73,13 +90,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
         category?: string;
         context?: Record<string, unknown>;
       };
-      message = body.error ?? message;
+      message = body.error;
       code = body.code;
       category = body.category;
       context = body.context;
     } catch {}
     leaveIfTurnedOff(res.status, code);
-    throw new ApiError(message, res.status, code, category, context);
+    throw new ApiError(requestError(res.status, message), res.status, code, category, context);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -89,7 +106,7 @@ export async function apiFetchBlob(path: string): Promise<Blob> {
   const apiUrl = publicApiUrl();
   const call = () =>
     currentJwt().then((jwt) =>
-      fetch(`${apiUrl}${path}`, {
+      request(`${apiUrl}${path}`, {
         credentials: "include",
         headers: jwt ? { Authorization: `Bearer ${jwt}` } : undefined,
       })
@@ -101,15 +118,15 @@ export async function apiFetchBlob(path: string): Promise<Blob> {
     res = await call();
   }
   if (!res.ok) {
-    let message = `Request failed (${res.status})`;
+    let message: string | undefined;
     let code: string | undefined;
     try {
       const body = (await res.json()) as { error?: string; code?: string };
-      message = body.error ?? message;
+      message = body.error;
       code = body.code;
     } catch {}
     leaveIfTurnedOff(res.status, code);
-    throw new ApiError(message, res.status, code);
+    throw new ApiError(requestError(res.status, message), res.status, code);
   }
   return res.blob();
 }

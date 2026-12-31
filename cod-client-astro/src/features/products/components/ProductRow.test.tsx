@@ -27,16 +27,16 @@ afterEach(() => {
 
 describe("a product's status in the list", () => {
   it("warns that a product without options and without a SKU cannot be ordered", async () => {
-    expect(await badge(product({ sku: null }))).toBe("No SKU, can't be ordered");
-    expect(await badge(product({ sku: null }), "fr")).toBe("Sans SKU, non commandable");
+    expect(await badge(product({ sku: null }))).toBe("无 SKU，无法下单");
+    expect(await badge(product({ sku: null }), "fr")).toBe("无 SKU，无法下单");
   });
 
   it("is active once it has a SKU, or options that carry theirs", async () => {
-    expect(await badge(product({}))).toBe("Active");
-    expect(await badge(product({ sku: null, hasVariants: true }))).toBe("Active");
+    expect(await badge(product({}))).toBe("上架中");
+    expect(await badge(product({ sku: null, hasVariants: true }))).toBe("上架中");
   });
 
   it("says draft before anything else", async () => {
-    expect(await badge(product({ sku: null, status: "DRAFT" }))).toBe("Draft");
+    expect(await badge(product({ sku: null, status: "DRAFT" }))).toBe("草稿");
   });
 });

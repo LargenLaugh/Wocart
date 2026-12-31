@@ -76,7 +76,7 @@ async function place(extra: Record<string, unknown>) {
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 1 }], ...extra }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 1 }], ...extra }),
   });
   expect(response.status).toBe(201);
   const { data } = (await response.json()) as { data: { orderId: string } };
@@ -249,7 +249,7 @@ describe("a storefront order's attribution", () => {
     const response = await app.request("/store/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 1 }], attribution: { first: null, last: adTouch() } }),
+      body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 1 }], attribution: { first: null, last: adTouch() } }),
     });
     expect(response.status).toBeGreaterThanOrEqual(400);
     expect(await d1.db.select().from(schema.orderAttribution)).toEqual([]);

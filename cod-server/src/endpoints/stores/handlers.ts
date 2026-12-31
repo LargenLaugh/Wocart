@@ -58,6 +58,12 @@ export async function getStoreSummary(c: Context<AppContext>) {
  */
 export async function saveStoreSettings(env: AppContext["Bindings"], db: ReturnType<typeof getDb>, store: NonNullable<Awaited<ReturnType<typeof queries.getStore>>>, input: z.infer<typeof updateStoreSchema>) {
   const { languages, ...columns } = input;
+  if (columns.domain !== undefined && columns.domain !== store.domain) {
+    const { domainList } = await import("../../../../cod-shared/queries/storefront-domains");
+    if ((await domainList(db)).some(entry => entry.createdAt)) {
+      throw new ConflictError("Use domain management to change the default", ERROR_CODES.VALIDATION_FAILED);
+    }
+  }
   if (columns.currency && columns.currency !== store.currency) {
     columns.currencySymbol ??= defaultCurrencySymbol(columns.currency, columns.lang ?? store.lang);
   }

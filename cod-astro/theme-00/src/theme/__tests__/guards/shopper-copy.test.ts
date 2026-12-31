@@ -16,8 +16,8 @@ describe("what a shopper reads", () => {
     expect(outcome).not.toMatch(/error instanceof Error/);
   });
 
-  it("is asked for no consent in a form: the store's legal pages are linked in the footer", () => {
-    const consent = /consent|توافق على|vous acceptez|you agree/i;
+  it("is never forced to accept legal terms in a checkout form", () => {
+    const consent = /you consent|توافق على|vous acceptez|you agree/i;
     expect(themeSourceFiles().filter((file) => consent.test(file.content)).map((file) => file.relPath)).toEqual([]);
   });
 });

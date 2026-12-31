@@ -124,6 +124,7 @@ export interface EventDataMap {
         at: string;
     };
     "shipment.handed_off": ShipmentChange;
+    "shipment.tracking_updated": ShipmentChange;
     "shipment.out_for_delivery": ShipmentReport;
     "shipment.delivery_failed": FailedAttempt;
     "shipment.delivered": ShipmentReport;
@@ -163,6 +164,7 @@ export declare const EVENT_SCOPES: {
     readonly "order.callback_cleared": readonly ["orders:read"];
     readonly "order.callback_due": readonly ["orders:read"];
     readonly "shipment.handed_off": readonly ["orders:read"];
+    readonly "shipment.tracking_updated": readonly ["orders:read"];
     readonly "shipment.out_for_delivery": readonly ["orders:read"];
     readonly "shipment.delivery_failed": readonly ["orders:read"];
     readonly "shipment.delivered": readonly ["orders:read"];

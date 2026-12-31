@@ -354,6 +354,7 @@ def verify_webhook(secret: str, headers: dict, raw_body: bytes) -> bool:
 | `order.callback_cleared` | أُلغي موعد إعادة الاتصال بالزبون. تأكيد الطلب أو إلغاؤه يلغيه أيضًا، دون هذا الحدث. |
 | `order.callback_due` | حان موعد إعادة الاتصال بالزبون والطلب ما زال في الانتظار؛ يُرسل مرة واحدة لكل موعد محدد. |
 | `shipment.handed_off` | سُلّم الطلب إلى شركة توصيل أو إلى أحد سائقي المتجر. |
+| `shipment.tracking_updated` | صحّح التاجر شركة التوصيل أو رقم تتبّع شحنة خارجية. |
 | `shipment.out_for_delivery` | خرج الطرد نحو الزبون. |
 | `shipment.delivery_failed` | فشلت محاولة لتوصيل الطرد. |
 | `shipment.delivered` | سُلّم الطرد ودُفع ثمنه عند الاستلام. |

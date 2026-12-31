@@ -9,6 +9,7 @@
  * tracking number once it is on its way — never the address, the notes or the
  * merchant's own statuses.
  */
+import { trackingLink } from "../shipments/external";
 import { asc, eq, sql } from "drizzle-orm";
 import { deliveryCompanies, orderProducts, orders, shipments } from "../db/schema";
 import type { AppDb } from "../db/client";
@@ -36,7 +37,7 @@ export interface ShopperOrderStatus {
   /** Paid online already; the rest is paid on delivery. */
   paidOnline: number;
   /** The carrier's tracking number once the parcel is with it; null before, or with the store's own driver. */
-  tracking: { number: string; carrier: string | null } | null;
+  tracking: { number: string; carrier: string | null; url?: string } | null;
 }
 
 async function heldOrderStatus(db: AppDb, orderNumber: string, phone: string): Promise<ShopperOrderStatus | null> {
@@ -76,6 +77,7 @@ export async function findShopperOrder(db: AppDb, proof: { orderNumber: string; 
       cancelledAt: shipments.cancelledAt,
       attentionSince: shipments.attentionSince,
       carrier: deliveryCompanies.name,
+      trackingTemplate: deliveryCompanies.externalTrackingTemplate,
     })
     .from(orders)
     .leftJoin(shipments, eq(shipments.orderId, orders.id))
@@ -104,6 +106,7 @@ export async function findShopperOrder(db: AppDb, proof: { orderNumber: string; 
     .orderBy(asc(orderProducts.createdAt), asc(orderProducts.id))
     .all();
 
+  const url = trackingLink(found.trackingTemplate, found.trackingNumber ?? "");
   const withCarrier = found.kind === "carrier" && found.handoffState === "accepted" && found.trackingNumber;
   return {
     orderNumber: found.orderNumber,
@@ -113,6 +116,6 @@ export async function findShopperOrder(db: AppDb, proof: { orderNumber: string; 
     lines,
     total: found.total,
     paidOnline: found.paidOnline,
-    tracking: withCarrier ? { number: found.trackingNumber!, carrier: found.carrier ?? null } : null,
+    tracking: withCarrier ? { number: found.trackingNumber!, carrier: found.carrier ?? null, ...(url && { url }) } : null,
   };
 }

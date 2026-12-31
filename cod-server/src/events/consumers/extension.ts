@@ -5,6 +5,7 @@
  * runs out of time or spends too much is an Attempt to retry; an extension
  * that is off, or no longer handles the type, skips the event.
  */
+import { readConversion } from "../../../../cod-shared/queries/storefront-domains";
 import { BUILT } from "@/extensions";
 import type { BuiltExtension } from "@/extensions/gate";
 import { closedMessage, openExtension } from "@/extensions/gate";
@@ -40,9 +41,11 @@ export const extensionKind = (installed: () => ReadonlyMap<string, BuiltExtensio
     const opened = await openExtension(built, { ...env, DB: d1 }, now);
     if (!opened.ok) return opened.standing === "on" ? { kind: "retry", error: closedMessage(built.passport.name, opened) } : { kind: "skipped", reason: closedMessage(built.passport.name, opened) };
     const { id, sequence, type, occurredAt, actor, data } = event;
+    const analytics = built.passport.key === "ga4" && event.orderId && "order" in data ? await readConversion(d1, event.orderId) : null;
+    const payload = analytics && "order" in data ? { ...data, order: { ...data.order, analytics } } : data;
     const result = await inBackground(
       { built, env, values: opened.values, budget: EXTENSION_EVENT_BUDGET, seconds: EVENT_TIMEOUT_SECONDS, what: `its handler of ${type}`, d1, fetch: send },
-      (ctx) => handler({ id, sequence, type, occurredAt, actor, data } as StoreEvent, ctx),
+      (ctx) => handler({ id, sequence, type, occurredAt, actor, data: payload } as StoreEvent, ctx),
     );
     return result.ok ? { kind: "delivered" } : { kind: "retry", error: result.error };
   },

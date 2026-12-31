@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 /** Home as a member sees it: what waits, the orders and the money of a period, each part on its own. */
+import "@/test-utils/english-fixture";
 import { act, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { button, clear, press, show, words } from "@/test-utils/screen";

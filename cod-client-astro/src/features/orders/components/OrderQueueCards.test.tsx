@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import "@/test-utils/english-fixture";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clear, press, show } from "@/test-utils/screen";
 import type { OrderView } from "@/features/orders/model";

@@ -21,6 +21,10 @@ vi.mock("@/db", () => ({
   getDb: vi.fn(() => mockDb),
 }));
 vi.mock("./queries");
+vi.mock("../../../../cod-shared/queries/storefront-domains", async importOriginal => ({
+  ...await importOriginal<typeof import("../../../../cod-shared/queries/storefront-domains")>(),
+  domainList: async () => [],
+}));
 
 const NOW = new Date().toISOString();
 

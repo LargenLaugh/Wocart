@@ -20,7 +20,7 @@ import type { StoreFrontContent } from "@/theme/content";
 export const UNAVAILABLE_STORE: StoreConfig = unavailableStoreConfig({ serverUrl: storeServerUrl(), locale: "ar" });
 
 export interface StoreContext {
-  config: StoreConfig & { country?: string; timezone?: string; intlCheckout?: { geolocationEnabled: boolean } | null };
+  config: StoreConfig & { ga4MeasurementId?: string; country?: string; timezone?: string; intlCheckout?: { geolocationEnabled: boolean } | null };
   /** The theme's pack for `locale`, with the store's overrides merged. */
   content: StoreFrontContent;
   /** The ways to pay the store offers. Without `cash`, nothing on the page may speak of paying on delivery. */

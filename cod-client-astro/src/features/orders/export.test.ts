@@ -1,3 +1,4 @@
+import "@/test-utils/english-fixture";
 import { describe, expect, it } from "vitest";
 import type { Locale } from "@/i18n/config";
 import { makeT } from "@/i18n/core";

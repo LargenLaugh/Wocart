@@ -4,12 +4,12 @@ import { getDict } from "@/i18n/dictionaries";
 import { leftToCollect, paymentLabel, paymentStanding, refundable, refundError } from "./payment";
 import type { OrderPayment } from "./types";
 
-const t = makeT(getDict("en", "orders"), getDict("en", "orders"), "en");
+const t = makeT(getDict("zh-CN", "orders"), {}, "zh-CN");
 const online = { paymentMethod: "chargily", paidOnline: 5000, refundedOnline: 0, paymentTest: false };
 
 describe("how an order is paid", () => {
   it("is said for both ways, and not guessed when the server does not say", () => {
-    expect(paymentLabel("cod", t)).toBe("Cash on delivery");
+    expect(paymentLabel("cod", t)).toBe("货到付款");
     expect(paymentLabel("chargily", t)).toBe("Chargily");
     expect(paymentLabel("a-later-provider", t)).toBe("a-later-provider");
     expect(paymentLabel(undefined, t)).toBeNull();
@@ -43,8 +43,8 @@ describe("a refund", () => {
   });
 
   it("says why it was refused", () => {
-    expect(refundError({ code: "ORDER_CHANGED" }, t)).toContain("Another refund was recorded meanwhile");
-    expect(refundError({ code: "REFUND_TOO_MUCH" }, t)).toContain("more than what is left");
-    expect(refundError(new Error("x"), t)).toBe("The refund could not be recorded. Try again.");
+    expect(refundError({ code: "ORDER_CHANGED" }, t)).toContain("在此期间已记录了其他退款");
+    expect(refundError({ code: "REFUND_TOO_MUCH" }, t)).toContain("超过了该笔付款的剩余可退金额");
+    expect(refundError(new Error("x"), t)).toBe("无法记录退款，请重试。");
   });
 });

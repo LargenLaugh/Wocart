@@ -37,6 +37,7 @@ export const plOrderForm: OrderFormStrings = {
   formStopDesk: "Odbiór w punkcie",
   formNotesLabel: "Uwagi",
   formNotesPlaceholder: "Dodatkowe informacje dla kuriera...",
+  formMarketingOptIn: "Chcę otrzymywać e-mailem aktualności i oferty (opcjonalnie)",
   formEmailLabel: "E-mail",
   formEmailPlaceholder: "jan@przyklad.pl",
   formRequiredField: "Wybierz jedną z opcji",

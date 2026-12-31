@@ -1,3 +1,4 @@
+import { publicAnalytics } from "@/extensions/ga4";
 import { hasGeocoder } from "./geo";
 import { normalizePhoneForCountry } from "../../../../cod-shared/lib/phone";
 import { Context } from "hono";
@@ -62,6 +63,8 @@ async function servedLanguage(c: Context<AppContext>, db: ReturnType<typeof getD
   return served;
 }
 
+import { storefrontAccess } from "../../../../cod-shared/queries/storefront-domains";
+
 export async function getStoreConfig(c: Context<AppContext>) {
   const storeId = c.get("storeId")!;
   const db = getDb(c.env.DB);
@@ -75,8 +78,12 @@ export async function getStoreConfig(c: Context<AppContext>) {
   if (store.intlCheckout && (!hasGeocoder(c.env) || !c.env.REVIEW_RATE_LIMITER || store.country === "DZ")) {
     store.intlCheckout.geolocationEnabled = false;
   }
+  const host = c.req.header("X-Storefront-Host");
+  const domainAccess = host ? { domainAllowed: await storefrontAccess(db, host, true) } : {};
   c.header("Content-Language", store.locale);
-  return c.json({ success: true, data: { ...store, payments: await onlineMethods(db, storeId) } }, 200);
+  if (host) c.header("Vary", "X-Storefront-Host");
+  const [payments, analytics] = await Promise.all([onlineMethods(db, storeId), publicAnalytics(c.env)]);
+  return c.json({ success: true, data: { ...store, ...domainAccess, payments, ...analytics } }, 200);
 }
 
 function storeProductsParams(c: Context<AppContext>): StoreProductsParams {
@@ -313,6 +320,10 @@ export async function createStoreOrder(c: Context<AppContext>) {
   const submitted: import("./validation").StoreOrderInput =
     bodyData ?? storeOrderSchema.parse(await c.req.json());
 
+  if ((submitted.sourceDomain && !await storefrontAccess(db, submitted.sourceDomain)) ||
+      (submitted.paymentReturnUrl && submitted.sourceDomain && new URL(submitted.paymentReturnUrl).host !== submitted.sourceDomain)) {
+    throw new ValidationError("Unrecognized storefront", ERROR_CODES.VALIDATION_FAILED, { field: "sourceDomain" });
+  }
   // The same checkout attempt again answers with its order, before any gate:
   // its Turnstile token was spent by the first request.
   if (submitted.checkoutKey) {
@@ -323,7 +334,7 @@ export async function createStoreOrder(c: Context<AppContext>) {
   const method = submitted.paymentMethod;
   const asked: Asked = { phone: submitted.phone, checkoutKey: submitted.checkoutKey, request: method ? await requestOf(submitted) : null };
   if (method) {
-    const same = await samePayment(paying, asked, await payingBack(c, paying, submitted.paymentReturnUrl));
+    const same = await samePayment(paying, asked, await payingBack(c, paying, submitted.paymentReturnUrl, submitted.sourceDomain));
     if (same) return payAnswer(c, db, same, asked);
   }
 
@@ -345,7 +356,8 @@ export async function createStoreOrder(c: Context<AppContext>) {
   // Position is load-bearing: after the bot gate, so bots never pay for the
   // read, and before the delivery fee is resolved, because a delivery type the
   // merchant turned off must never reach pricing.
-  const { policy, lang, cashOnDelivery, country = "DZ" } = await queries.getCheckoutFormPolicy(db, c.get("storeId")!);
+  const { policy, lang, cashOnDelivery, country = "DZ", domainsManaged } = await queries.getCheckoutFormPolicy(db, c.get("storeId")!);
+  if (domainsManaged && !submitted.sourceDomain) throw new ValidationError("Missing storefront", ERROR_CODES.VALIDATION_FAILED, { field: "sourceDomain" });
   if (country !== (submitted.countryCode ?? "DZ")) {
     throw new ValidationError("Wrong market for this store", ERROR_CODES.VALIDATION_FAILED, { field: "countryCode" });
   }
@@ -430,7 +442,7 @@ export async function createStoreOrder(c: Context<AppContext>) {
     // An order to hold for a person to look at is not taken paid: in cash, it is screened again and held.
     // A store that takes no cash has no such way around, and money in hand is no joke order: it is taken, and flagged.
     if (screening?.verdict === "spam" && cashOnDelivery) throw unavailable(method, "cash_only");
-    const returnUrl = await returnUrlOf(db, storeId, data.paymentReturnUrl);
+    const returnUrl = await returnUrlOf(db, storeId, data.paymentReturnUrl, data.sourceDomain);
     try {
       const plan = await planOnlineOrder(db, toCommit, now);
       const setup = await assertPayable(paying, method, onlineTotal(plan));
@@ -494,8 +506,8 @@ export async function createStoreOrder(c: Context<AppContext>) {
 const payingIn = (c: Context<AppContext>, db: ReturnType<typeof getDb>): PaymentContext => paymentContext(c.env, db, c.get("storeId")!);
 
 /** The language of the provider's page, and where the shopper comes back to. */
-async function payingBack(c: Context<AppContext>, paying: PaymentContext, returnUrl: string | undefined) {
-  const [{ locale }, back] = await Promise.all([servedLanguage(c, paying.db), returnUrlOf(paying.db, paying.storeId, returnUrl)]);
+async function payingBack(c: Context<AppContext>, paying: PaymentContext, returnUrl: string | undefined, sourceDomain?: string) {
+  const [{ locale }, back] = await Promise.all([servedLanguage(c, paying.db), returnUrlOf(paying.db, paying.storeId, returnUrl, sourceDomain)]);
   return { locale, returnUrl: back };
 }
 
@@ -524,7 +536,11 @@ export async function getStorePayment(c: Context<AppContext>) {
 export async function retryStorePayment(c: Context<AppContext>) {
   const paying = payingIn(c, getDb(c.env.DB));
   const { paymentReturnUrl } = (c.req as any).valid("json") as { paymentReturnUrl?: string };
-  return paymentAnswer(c, await retryPayment(paying, c.req.param("orderId")!, await payingBack(c, paying, paymentReturnUrl)));
+  if (paymentReturnUrl && !await storefrontAccess(paying.db, new URL(paymentReturnUrl).host)) {
+    throw new ValidationError("Unrecognized storefront", ERROR_CODES.VALIDATION_FAILED, { field: "paymentReturnUrl" });
+  }
+  const { locale } = await servedLanguage(c, paying.db);
+  return paymentAnswer(c, await retryPayment(paying, c.req.param("orderId")!, { locale, returnUrl: paymentReturnUrl }));
 }
 
 export async function payStoreOrderInCash(c: Context<AppContext>) {

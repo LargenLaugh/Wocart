@@ -1,4 +1,3 @@
-import { detectLocale } from "@/i18n/config";
 import { makeT as coreMakeT, type Translate } from "@/i18n/core";
 import type { Dict } from "@/i18n/dictionaries";
 import { STUDIO_MANIFEST_ZH_CN, STUDIO_UI_ZH_CN } from "./studio-zh-cn";
@@ -16,8 +15,8 @@ function isStudioDict(dict: Dict): boolean {
 }
 
 export function extensionMakeT(localeDict: Dict, englishDict: Dict, locale = "en"): Translate {
-  if (detectLocale() === "zh-CN" && isStudioDict(englishDict)) {
-    return coreMakeT(STUDIO_UI_ZH_CN, englishDict, "zh-CN");
+  if (isStudioDict(englishDict)) {
+    return coreMakeT(STUDIO_UI_ZH_CN, {}, "zh-CN");
   }
   return coreMakeT(localeDict, englishDict, locale);
 }

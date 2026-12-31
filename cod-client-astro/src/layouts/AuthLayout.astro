@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import GateSpinner from "@/features/auth/components/GateSpinner";
-import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { AuthHero } from "@/features/auth/components/AuthHero";
 ---
 
@@ -10,10 +9,6 @@ import { AuthHero } from "@/features/auth/components/AuthHero";
     <div class="cf-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="relative grid w-full max-w-4xl overflow-hidden rounded-[28px] bg-card shadow-card lg:grid-cols-2 lg:p-2">
       <section class="flex flex-col p-6 sm:p-10 lg:p-10">
-        <header class="flex items-center justify-end gap-3">
-          <LanguageSwitcher client:only="react" />
-        </header>
-
         <div class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <div data-auth-gate="reverse" hidden>
             <slot />

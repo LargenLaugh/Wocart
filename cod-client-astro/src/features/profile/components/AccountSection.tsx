@@ -1,7 +1,7 @@
 import { useState, type SyntheticEvent } from "react";
 import { UserRound } from "lucide-react";
 import { SectionCard } from "@/components/layout/SectionCard";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
 import { useIdentity } from "@/features/auth/components/RequireAuth";
 import { MemberPhoto } from "@/features/team/components/MemberPhoto";
 import { useT } from "@/i18n/react";
@@ -11,11 +11,10 @@ import { renewIdentity } from "@/lib/session";
 
 export interface Account {
   name: string;
-  language: "ar" | "en";
   image: string | null;
 }
 
-/** What a member says about themselves: their photo, saved as it is chosen, their name and the language of their emails. */
+/** What a member says about themselves: their photo, saved as it is chosen, and their name. */
 export function AccountSection({ account, onChange }: { account: Account; onChange: (changed: Partial<Account>) => void }) {
   const t = useT("profile");
   const identity = useIdentity();
@@ -27,7 +26,7 @@ export function AccountSection({ account, onChange }: { account: Account; onChan
     event.preventDefault();
     setSaving(true);
     try {
-      const updates: { name: string; language: Account["language"] } = { name: account.name.trim(), language: account.language };
+      const updates = { name: account.name.trim() };
       const { error } = await authClient.updateUser(updates);
       if (error) throw error;
       notify.success(t("saved"));
@@ -67,16 +66,6 @@ export function AccountSection({ account, onChange }: { account: Account; onChan
             </label>
             <Input id="profile-email" dir="ltr" value={email} readOnly disabled className="opacity-70" />
             <p className="text-xs text-muted-foreground">{t("email_hint")}</p>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground" htmlFor="profile-language">
-              {t("language_label")}
-            </label>
-            <Select id="profile-language" value={account.language} onChange={(event) => onChange({ language: event.currentTarget.value as Account["language"] })} disabled={saving}>
-              <option value="ar">{t("language_ar")}</option>
-              <option value="en">{t("language_en")}</option>
-            </Select>
-            <p className="text-xs text-muted-foreground">{t("language_hint")}</p>
           </div>
         </div>
       </SectionCard>

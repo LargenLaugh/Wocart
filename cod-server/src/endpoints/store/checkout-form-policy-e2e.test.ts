@@ -160,6 +160,7 @@ async function setPolicy(over: Partial<CheckoutFormPolicy>) {
 /** A complete, valid order body — the shape the storefront form posts. */
 function orderBody(over: Record<string, unknown> = {}) {
   return {
+    email: "amel@example.com",
     customerName: "Ahmed Benali",
     phone: "0551234567",
     wilayaId: WILAYA,
@@ -189,22 +190,21 @@ async function onlyOrder() {
 }
 
 describe("a store that never opened the page is untouched", () => {
-  it("takes an order with no email, no custom answers, notes kept", async () => {
+  it("takes an order with email, no custom answers, notes kept", async () => {
     const { status, json } = await postOrder(orderBody({ notes: "ring twice" }));
     expect(status).toBe(201);
     expect(json.success).toBe(true);
 
     const order = await onlyOrder();
     expect(order.notes).toBe("ring twice");
-    expect(order.customerEmail).toBeNull();
+    expect(order.customerEmail).toBe("amel@example.com");
     expect(order.customFieldsJson).toBeNull();
   });
 
-  it("ignores an email when the field was never enabled", async () => {
-    // A theme could post one; until the merchant asks for it, it is not data
-    // this store agreed to collect.
-    await postOrder(orderBody({ email: "shopper@example.com" }));
-    expect((await onlyOrder()).customerEmail).toBeNull();
+  it("rejects a checkout without a notification address by default", async () => {
+    const { status, json } = await postOrder(orderBody({ email: undefined }));
+    expect(status).toBe(400);
+    expect(json.context?.reason).toBe("EMAIL_REQUIRED");
   });
 });
 
@@ -276,7 +276,7 @@ describe("delivery options", () => {
 describe("email", () => {
   it("refuses an order with no email when the merchant requires one", async () => {
     await setPolicy({ email: "required" });
-    const { status, json } = await postOrder(orderBody());
+    const { status, json } = await postOrder(orderBody({ email: undefined }));
     expect(status).toBe(400);
     expect(json.context?.reason).toBe("EMAIL_REQUIRED");
   });
@@ -288,11 +288,11 @@ describe("email", () => {
     expect((await onlyOrder()).customerEmail).toBe("shopper@example.com");
   });
 
-  it("takes an order without one when it is optional", async () => {
+  it("requires a notification address even when an old setting said optional", async () => {
     await setPolicy({ email: "optional" });
-    const { status } = await postOrder(orderBody());
-    expect(status).toBe(201);
-    expect((await onlyOrder()).customerEmail).toBeNull();
+    const { status, json } = await postOrder(orderBody({ email: "" }));
+    expect(status).toBe(400);
+    expect(json.context.reason).toBe("EMAIL_REQUIRED");
   });
 
   it("refuses a malformed address rather than dropping it", async () => {
@@ -317,6 +317,7 @@ describe("email", () => {
   it("fills a returning customer's email while they have none", async () => {
     await setPolicy({ email: "optional" });
     await postOrder(orderBody({}));
+    await harness.db.update(schema.customers).set({ email: null });
     expect(await harness.db.select({ email: schema.customers.email }).from(schema.customers)).toEqual([{ email: null }]);
     await postOrder(orderBody({ email: "late@example.com" }));
     expect(await harness.db.select({ email: schema.customers.email }).from(schema.customers)).toEqual([{ email: "late@example.com" }]);
@@ -413,7 +414,7 @@ describe("the message the shopper reads", () => {
       .run();
     await setPolicy({ email: "required" });
 
-    const { json } = await postOrder(orderBody());
+    const { json } = await postOrder(orderBody({ email: undefined }));
     expect(json.error).toContain("البريد");
   });
 });
@@ -435,6 +436,7 @@ describe("a basket order obeys the same policy", () => {
     });
 
     const basket = {
+      email: "amel@example.com",
       customerName: "Ahmed Benali",
       phone: "0551234567",
       wilayaId: WILAYA,
@@ -558,6 +560,6 @@ describe("GET /store/config", () => {
     const body = (await res.json()) as any;
     // The theme holds no form rules of its own, so this projection is what
     // "today's form" means for every store that has not opted in.
-    expect(body.data.checkoutForm).toEqual(DEFAULT_CHECKOUT_FORM_POLICY);
+    expect(body.data.checkoutForm).toEqual({ ...DEFAULT_CHECKOUT_FORM_POLICY, email: "required" });
   });
 });

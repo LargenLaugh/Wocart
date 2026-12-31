@@ -25,9 +25,9 @@ describe("Studio zh-CN localization", () => {
     expect(t("unknown.key")).toBe("unknown.key");
   });
 
-  it("passes through unchanged for non-zh-CN locales and non-Studio dictionaries", () => {
+  it("ignores stored legacy languages without changing unrelated extension dictionaries", () => {
     window.localStorage.setItem("locale", "en");
-    expect(extensionMakeT(studioEn, studioEn, "en")("publish.action")).toBe("Publish");
+    expect(extensionMakeT(studioEn, studioEn, "en")("publish.action")).toBe("发布");
 
     window.localStorage.setItem("locale", "zh-CN");
     const other = { title: "Other App", publish: { action: "Go" } };
@@ -71,6 +71,6 @@ describe("Studio zh-CN localization", () => {
   it("translates known Studio passport strings in pickLocalized without affecting other labels", () => {
     expect(pickLocalized({ ar: "التصميم", fr: "Apparence", en: "Design" }, "zh-CN")).toBe("主题设计");
     expect(pickLocalized({ ar: "التقارير", fr: "Rapports", en: "Reports" }, "zh-CN")).toBe("Reports");
-    expect(pickLocalized({ ar: "التصميم", fr: "Apparence", en: "Design" }, "en")).toBe("Design");
+    expect(pickLocalized({ ar: "التصميم", fr: "Apparence", en: "Design" }, "en")).toBe("主题设计");
   });
 });

@@ -5,6 +5,10 @@
 import type { LayoutStrings } from "../types/layout";
 
 export const nlLayout: LayoutStrings = {
+  analyticsSettings: "Analytische cookies",
+  analyticsNotice: "Mogen we Google Analytics-cookies gebruiken om te begrijpen hoe je winkelt en onze site gebruikt? Je kunt je keuze hier altijd wijzigen.",
+  analyticsDeny: "Weigeren",
+  analyticsAllow: "Toestaan",
   announcementText: "Betalen bij levering beschikbaar, landelijk bezorgd",
   announcePrevious: "Vorige aankondiging",
   announceNext: "Volgende aankondiging",

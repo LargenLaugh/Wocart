@@ -43,7 +43,7 @@ afterAll(async () => d1?.dispose());
 
 beforeEach(async () => {
   later = [];
-  for (const table of ["order_attempts", "order_rules", "store_order_protection_config", "business_events", "order_products", "stock_movements", "payments", "pending_orders", "orders", "abandoned_orders", "coupons", "customers", "offers", "products", "shipping_rules", "shipping_profiles", "store_chargily_config", "stores"]) await d1.db.run(sql.raw(`DELETE FROM ${table}`));
+  for (const table of ["storefront_domains", "order_attempts", "order_rules", "store_order_protection_config", "business_events", "order_products", "stock_movements", "payments", "pending_orders", "orders", "abandoned_orders", "coupons", "customers", "offers", "products", "shipping_rules", "shipping_profiles", "store_chargily_config", "stores"]) await d1.db.run(sql.raw(`DELETE FROM ${table}`));
   await d1.db.insert(schema.stores).values({ id: STORE, name: "Boutique", lang: "fr", domain: "boutique.example.com", createdAt: T, updatedAt: T });
   await d1.db.insert(schema.shippingProfiles).values({ id: "default", name: "Default", isDefault: true, createdAt: T, updatedAt: T });
   await d1.db.insert(schema.shippingRules).values({ id: "r16", profileId: "default", wilayaId: 16, homePrice: 600, stopDeskPrice: 300, homeEnabled: true, stopDeskEnabled: true, createdAt: T });
@@ -69,6 +69,7 @@ async function call(method: string, path: string, body?: unknown, headers: Recor
 }
 const checkout = (extra: Record<string, unknown> = {}, items = [{ productId: "robe", quantity: 2 }]) =>
   call("POST", "/store/orders", {
+    email: "amel@example.com",
     customerName: "Amel Kaci",
     phone: "0551234567",
     wilayaId: 16,
@@ -140,6 +141,18 @@ describe("checking out to pay online", () => {
     expect(await stock()).toBe(3);
   });
 
+  it("returns to the order's domain on checkout and retry even without an explicit return page", async () => {
+    const host = "second.example.com";
+    await d1.db.insert(schema.storefrontDomains).values({ host, createdAt: T });
+    const { orderId } = (await checkout({ sourceDomain: host })).json.data;
+    const back = `https://${host}/payment?order=${orderId}`;
+    expect(checkouts()[0]).toMatchObject({ success_url: back, failure_url: back });
+    pay.settle(lastRef(), "failed");
+    await status(orderId);
+    expect((await call("POST", `/store/payments/${orderId}/retry`, {})).status).toBe(200);
+    expect(checkouts()[1]).toMatchObject({ success_url: back, failure_url: back });
+  });
+
   it("comes back to the storefront's own page, in its language", async () => {
     await d1.db.insert(schema.storeLocales).values({ storeId: STORE, locale: "ar", published: true, createdAt: T, updatedAt: T } as never).onConflictDoNothing();
     const { json } = await checkout({ paymentReturnUrl: "http://localhost:4322/ar/payment?x=1" });
@@ -172,7 +185,7 @@ describe("checking out to pay online", () => {
   });
 
   it.each(["drop", 500, 401, "html"] as const)("gives everything back when Chargily fails (%s)", async (how) => {
-    pay.failNext(how);
+    pay.failNext(how, "/checkouts");
     expect(await checkout()).toMatchObject({ status: 502, json: { code: "PAYMENT_PROVIDER_FAILED" } });
     expect([await pendings(), await stock(), (await orders()).length]).toEqual([["ended"], 5, 0]);
     expect((await checkout()).status).toBe(201);
@@ -435,20 +448,24 @@ describe("Order Protection", () => {
 
 describe("who paid", () => {
   const PAYER = { name: "Karim", email: "karim@example.com", phone: "0661000000" };
+  const setPayer = () => {
+    const checkout = pay.checkouts.get(lastRef())!;
+    Object.assign(pay.customers.get(String(checkout.customer_id))!, PAYER);
+  };
   const paid = () => d1.db.select().from(schema.payments).all();
 
   it("is read with the payment, whoever tells the store of it", async () => {
     await checkout();
-    pay.types(lastRef(), PAYER);
+    setPayer();
     pay.settle(lastRef(), "paid");
     await webhook(lastRef());
     expect((await paid()).map((row) => JSON.parse(row.payerJson!))).toEqual([PAYER]);
-    expect(await orders()).toMatchObject([{ customerName: "Amel Kaci", phone: "0551234567", customerEmail: "karim@example.com" }]);
+    expect(await orders()).toMatchObject([{ customerName: "Amel Kaci", phone: "0551234567", customerEmail: "amel@example.com" }]);
   });
 
   it("is never told to a shopper, nor asked before the payment is made", async () => {
     const { orderId } = (await checkout()).json.data;
-    pay.types(lastRef(), PAYER);
+    setPayer();
     const asked = vi.fn(pay.fetch);
     vi.stubGlobal("fetch", asked);
     await status(orderId);
@@ -463,22 +480,22 @@ describe("who paid", () => {
 
   it.each([500, "drop", "html", 404] as const)("is read later when Chargily does not say (%s): the order never waits for it", async (how) => {
     const { orderId } = (await checkout()).json.data;
-    pay.types(lastRef(), PAYER);
+    setPayer();
     pay.settle(lastRef(), "paid");
     pay.failNext(how, "/customers");
     await webhook(lastRef());
-    expect(await orders()).toMatchObject([{ id: orderId, paidOnline: 6600, customerEmail: null }]);
+    expect(await orders()).toMatchObject([{ id: orderId, paidOnline: 6600, customerEmail: "amel@example.com" }]);
     pay.failNext(how, "/customers");
     await sweepPayments(context(5));
     expect((await paid())[0]!.payerJson).toBeNull();
     await sweepPayments(context(10));
     expect(JSON.parse((await paid())[0]!.payerJson!)).toEqual(PAYER);
-    expect(await orders()).toMatchObject([{ customerEmail: "karim@example.com" }]);
+    expect(await orders()).toMatchObject([{ customerEmail: "amel@example.com" }]);
   });
 
   it("does not wait behind payments nobody can read any more", async () => {
     await checkout();
-    pay.types(lastRef(), PAYER);
+    setPayer();
     pay.settle(lastRef(), "paid");
     pay.failNext(500, "/customers");
     await webhook(lastRef());
@@ -491,7 +508,7 @@ describe("who paid", () => {
 
   it("is no longer asked for after a day", async () => {
     await checkout();
-    pay.types(lastRef(), PAYER);
+    setPayer();
     pay.settle(lastRef(), "paid");
     pay.failNext(500, "/customers");
     await webhook(lastRef());

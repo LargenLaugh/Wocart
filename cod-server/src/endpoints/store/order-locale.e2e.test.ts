@@ -55,7 +55,7 @@ async function checkout(query: string) {
   const response = await app.request(`/store/orders${query}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 1 }] }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 1 }] }),
   });
   expect(response.status).toBe(201);
   const { data } = (await response.json()) as { data: { orderId: string } };

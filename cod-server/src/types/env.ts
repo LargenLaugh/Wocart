@@ -6,7 +6,9 @@
 import type { DrainMessage } from "@/events/drain";
 import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
-export interface Env {
+import type { BindingConfig } from "@/lib/storefront-binding";
+
+export interface Env extends BindingConfig {
   /** D1 database binding */
   DB: D1Database;
   REVERSE_GEOCODER_URL?: string;

@@ -29,7 +29,7 @@ import { orderEventsAccess } from "@/features/events/model";
 import { OrderMobileActionBar } from "@/features/orders/components/OrderMobileActionBar";
 import { EditOrderDialog } from "@/features/orders/components/EditOrderDialog";
 import { EditOrderLinesDialog } from "@/features/orders/components/EditOrderLinesDialog";
-import { HandoffDialog } from "@/features/orders/components/HandoffDialog";
+import { DispatchDialog } from "@/features/orders/components/DispatchDialog";
 import { useStatusMove } from "@/features/orders/components/useStatusMove";
 
 /**
@@ -276,7 +276,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
       {editing && <EditOrderDialog order={order} onClose={() => setEditing(false)} onChanged={load} onError={setError} />}
       {editingLines && <EditOrderLinesDialog order={order} locale={locale} onClose={() => setEditingLines(false)} onChanged={load} />}
-      {shipping && <HandoffDialog order={order} kinds={kinds} companies={companies} drivers={drivers} onClose={() => setShipping(false)} onDone={load} />}
+      {shipping && <DispatchDialog order={order} kinds={kinds} companies={companies} drivers={drivers} onClose={() => setShipping(false)} onDone={load} />}
     </div>
   );
 }

@@ -13,6 +13,7 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppContext } from "@/types";
 import { defineRoute } from "@/lib/route-builder";
+import { listDomains, editDomains, domainBinding } from "./domains";
 import * as handlers from "./handlers";
 import { registerTranslationRoutes } from "../translations/routes";
 import { getStore } from "../../../../cod-shared/queries/stores";
@@ -128,6 +129,9 @@ const saveMyPaymentChoiceRoute = defineRoute({
 
 const router = new OpenAPIHono<AppContext>();
 
+router.openapi(domainBinding.route, domainBinding.handler);
+router.openapi(listDomains.route, listDomains.handler);
+router.openapi(editDomains.route, editDomains.handler);
 router.openapi(getMyStoreRoute.route, getMyStoreRoute.handler);
 router.openapi(getStoreSummaryRoute.route, getStoreSummaryRoute.handler);
 router.openapi(updateMyStoreRoute.route, updateMyStoreRoute.handler);

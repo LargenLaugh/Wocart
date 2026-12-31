@@ -5,6 +5,10 @@
 import type { LayoutStrings } from "../types/layout";
 
 export const huLayout: LayoutStrings = {
+  analyticsSettings: "Analitikai beállítások",
+  analyticsNotice: "Használhatunk Google Analytics sütiket a böngészési és vásárlási szokások megértéséhez? Döntését itt bármikor módosíthatja.",
+  analyticsDeny: "Elutasítom",
+  analyticsAllow: "Elfogadom",
   announcementText: "Utánvétes fizetés elérhető országszerte",
   announcePrevious: "Előző közlemény",
   announceNext: "Következő közlemény",

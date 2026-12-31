@@ -10,12 +10,8 @@ import type { Namespace } from "@/i18n/dictionaries";
  * of their user-visible labels live in module-level maps — accordion options,
  * mark labels, highlight colours — where a React hook cannot run. A plain
  * function is therefore the only shape that works in both places.
- *
- * Reading the locale at call time is safe here by design: `switchLocale`
- * reloads the page and every island remounts with the new dictionary
- * (see cod-client-astro/CONTEXT.md, "Language switching").
  */
 export function editorT(key: string, ns: Namespace = "products"): string {
   const locale = detectLocale();
-  return makeT(getDict(locale, ns), getDict("en", ns), locale)(key);
+  return makeT(getDict(locale, ns), {}, locale)(key);
 }

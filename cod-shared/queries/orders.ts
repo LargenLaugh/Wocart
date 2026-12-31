@@ -224,7 +224,7 @@ function matching(filters: OrderFilters): SQL[] {
     conditions.push(parts.length === 1 ? parts[0]! : or(...parts)!);
   }
 
-  const searched = searchIn(filters.search, { text: [orders.orderNumber, orders.customerName, shipments.trackingNumber], phones: [orders.phone] });
+  const searched = searchIn(filters.search, { text: [orders.orderNumber, orders.customerName, orders.sourceDomain, shipments.trackingNumber], phones: [orders.phone] });
   if (searched) conditions.push(searched);
   return conditions;
 }

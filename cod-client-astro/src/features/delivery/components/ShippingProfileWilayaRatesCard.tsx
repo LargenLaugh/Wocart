@@ -155,9 +155,6 @@ export function ShippingProfileWilayaRatesCard({
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">
-                        {wilaya.nameAr}
-                      </p>
-                      <p className="truncate text-xs font-medium text-muted-foreground">
                         {wilaya.name}
                       </p>
                     </div>

@@ -3,6 +3,7 @@
  * Extensions' panels inside the dashboard's own pages: whose code is loaded,
  * what it is given, and that one that fails takes nothing with it.
  */
+import "@/test-utils/english-fixture";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -106,6 +106,9 @@ export const HELP = {
 };
 
 export const FIELD = {
+  trackCarrierLink: text("تتبع الشحنة", "Suivre le colis", "Track parcel", "Csomag nyomon követése", "Śledź przesyłkę", "Pakket volgen", "Spor pakke"),
+  trackCopy: text("نسخ الرقم", "Copier le numéro", "Copy number", "Szám másolása", "Kopiuj numer", "Nummer kopiëren", "Kopiér nummer"),
+  trackCopied: text("تم النسخ", "Copié", "Copied", "Másolva", "Skopiowano", "Gekopieerd", "Kopieret"),
   showCategoryNav: text("أزرار الفئات", "Boutons des catégories", "Category buttons", "Kategóriagombok", "Przyciski kategorii", "Categorieknoppen", "Kategoriknapper"),
   showDescription: text("إظهار الوصف", "Afficher la description", "Show the description", "Leírás megjelenítése", "Pokaż opis", "Beschrijving tonen", "Vis beskrivelse"),
   showCount: text("إظهار عدد المنتجات", "Afficher le nombre de produits", "Show the product count", "Termékszám megjelenítése", "Pokaż liczbę produktów", "Aantal producten tonen", "Vis antal produkter"),

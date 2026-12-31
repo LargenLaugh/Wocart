@@ -617,7 +617,7 @@ const ShopperOrderStatusSchema = z
     total: z.number().openapi({ description: "What the shopper pays on delivery; 0 for an order paid online" }),
     paidOnline: z.number().openapi({ description: "What the shopper paid online, less what was given back" }),
     tracking: z
-      .object({ number: z.string(), carrier: z.string().nullable() })
+      .object({ number: z.string(), carrier: z.string().nullable(), url: z.string().url().optional() })
       .nullable()
       .openapi({ description: "The carrier's tracking number once the parcel is with it; null before, or with the store's own driver" }),
   })

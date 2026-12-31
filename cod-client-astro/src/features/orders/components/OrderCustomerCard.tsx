@@ -12,7 +12,7 @@ interface OrderCustomerCardProps {
     OrderDetail,
     "customerName" | "phone" | "wilaya" | "commune" | "address" | "customerEmail" | "deliveryType" | "stationCode"
   > &
-    Partial<Pick<OrderDetail, "countryCode" | "region" | "postalCode" | "city" | "wilayaId" | "communeId" | "customerId" | "customerRecord" | "communeRecord">
+    Partial<Pick<OrderDetail, "sourceDomain" | "countryCode" | "region" | "postalCode" | "city" | "wilayaId" | "communeId" | "customerId" | "customerRecord" | "communeRecord">
   >;
   /** Opens a chat with the customer; none when their number is on no WhatsApp. */
   chat?: string | null;
@@ -119,6 +119,7 @@ export function OrderCustomerCard({ order, chat = null, canOpenCustomer = false 
             <OftenReturns record={order.customerRecord} />
           </p>
           {order.customerRecord && <CustomerHistory record={order.customerRecord} />}
+          {order.sourceDomain && <p className="break-all text-xs text-muted-foreground">{t("source_domain")} <bdi>{order.sourceDomain}</bdi></p>}
           {order.customerEmail && (
             <a href={`mailto:${order.customerEmail}`} className="mt-1 flex items-center gap-1 text-sm text-link" dir="ltr">
               <Mail size={13} />

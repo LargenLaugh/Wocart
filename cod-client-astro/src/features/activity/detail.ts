@@ -1,3 +1,4 @@
+import { storeLanguageName } from "@/i18n/store-language";
 import { storeClock } from "@/features/confirmation/model";
 import { formatMoney } from "@/features/orders/model";
 import { permissionGroups } from "@/features/team/model";
@@ -8,7 +9,7 @@ import { formatIn } from "@/lib/money";
 import { communeLabel, wilayaLabel } from "@/lib/places";
 import type { ActivityAction } from "../../../../cod-shared/activity/actions";
 import { isAppKey } from "../../../../cod-shared/apps/catalog";
-import { isStoreLocale, STORE_LOCALE_INFO } from "../../../../cod-shared/i18n/locales";
+import { isStoreLocale } from "../../../../cod-shared/i18n/locales";
 import type { ActivityLog } from "./types";
 
 export interface Words {
@@ -76,7 +77,7 @@ const fields: Detail = ({ fields: names }, { activity, locale }) => (Array.isArr
 const rating: Detail = (kept, { activity }) => (number(kept.rating) === null ? null : activity("detail.rating", { count: number(kept.rating)! }));
 const customer: Detail = (kept) => text(kept.customer);
 const role: Detail = (kept, { common }) => word(common, "roles", kept.role);
-const language: Detail = ({ locale }) => (isStoreLocale(locale) ? STORE_LOCALE_INFO[locale].nativeName : null);
+const language: Detail = ({ locale }) => (isStoreLocale(locale) ? storeLanguageName(locale) : null);
 const receiving: Detail = (kept, { activity }) => yesNo(kept.receiving, activity("detail.receiving"), activity("detail.not_receiving"));
 const pay: Detail = (kept, words) => joined([word(words.confirmation, "pay", kept.kind), dinars(kept.amount, words)]);
 const permission: Detail = ({ scope }, { team, apps, locale }) => {

@@ -119,6 +119,17 @@ describe("placeOrder binding (src/actions/index.ts)", () => {
     expect(createOrder).toHaveBeenCalledWith(expect.objectContaining(market), expect.anything());
   });
 
+  it.each(["G-TEST0000", "G-OTHER001", "off"])("uses the current stream's consent independently of marketing (%s)", async choice => {
+    const ctx = contextOf(orderRequest({ cookie: `wc_ga4_choice=${choice}; wc_ga4=123.456.1700000000` }));
+    Object.assign(ctx.locals.store, { config: { ga4MeasurementId: "G-TEST0000" } });
+    createOrder.mockResolvedValueOnce({ success: false, error: "refused", domainError: refusal("INSUFFICIENT_STOCK") });
+    await action.handler(parsedSingleProductOrder, ctx);
+    const sent = createOrder.mock.calls[0]![0];
+    expect(sent).toMatchObject({ sourceDomain: "shop.example", marketingOptIn: false });
+    if (choice === "G-TEST0000") expect(sent.analytics).toEqual({ clientId: "123.456", sessionId: "1700000000" });
+    else expect(sent).not.toHaveProperty("analytics");
+  });
+
   it("answers an order with neither a basket nor a product as failed, and never calls cod-server", async () => {
     await expect(
       action.handler(

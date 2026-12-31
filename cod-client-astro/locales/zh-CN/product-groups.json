@@ -28,7 +28,7 @@
     "name_label": "名称（英语）",
     "name_ar_label": "名称（阿拉伯语）",
     "name_placeholder": "例如：服装",
-    "name_ar_placeholder": "مثال: ملابس",
+    "name_ar_placeholder": "例如 服装",
     "slug_label": "链接别名",
     "description_label": "描述",
     "description_ar_label": "描述（阿拉伯语）",

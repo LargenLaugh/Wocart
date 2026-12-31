@@ -14,7 +14,9 @@ import { openApiValidationHook } from "@/openapi/validation-hook";
 import { createTestD1, type TestD1 } from "@/test-utils/d1";
 import * as schema from "@/db/schema";
 import storeRouter from "./routes";
-import { ADMIN, apiAs } from "@/test-utils/api";
+import storesRouter from "../stores/routes";
+import { readConversion } from "../../../../cod-shared/queries/storefront-domains";
+import { ADMIN, apiAs, staff } from "@/test-utils/api";
 import profiles from "../shipping-profiles/routes";
 import customers from "../customers/routes";
 import drivers from "../drivers/routes";
@@ -44,7 +46,7 @@ beforeAll(async () => {
 afterAll(async () => d1?.dispose());
 
 beforeEach(async () => {
-  for (const table of ["business_events", "order_products", "stock_movements", "orders", "coupons", "customers", "products", "shipping_rules", "shipping_profiles", "store_turnstile_config", "stores"]) {
+  for (const table of ["storefront_domains", "business_events", "order_products", "stock_movements", "orders", "coupons", "customers", "products", "shipping_rules", "shipping_profiles", "store_turnstile_config", "stores"]) {
     await d1.db.run(sql.raw(`DELETE FROM ${table}`));
   }
   await d1.db.insert(schema.stores).values({ id: STORE, name: "Boutique", lang: "fr", createdAt: T, updatedAt: T });
@@ -59,7 +61,7 @@ async function checkout(extra: Record<string, unknown> = {}, phone = "0551234567
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone, postalCode: "01234", city: "Example", region: "Region", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 2 }], ...extra }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone, postalCode: "01234", city: "Example", region: "Region", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 2 }], ...extra }),
   });
   return { status: response.status, json: (await response.json()) as any };
 }
@@ -222,4 +224,43 @@ it("accepts the merchant dashboard's international customer and driver contacts 
   expect(driver.body.data).toMatchObject({ phone: "+36301234569" });
   expect((await admin.patch("/api/drivers/" + driver.body.data.id, { phone2: "+36301234560" })).body.data)
     .toMatchObject({ phone2: "+36301234560" });
+});
+
+describe("storefront domains", () => {
+  it("limits changes to admins, protects the default and scopes a purchase to the verified host", async () => {
+    const routes = { "/api/stores": storesRouter };
+    const admin = apiAs(d1, ADMIN, routes);
+    const path = "/api/stores/me/domains";
+    const edit = (action: string, host: string) => admin.post(path, { action, host });
+    expect((await apiAs(d1, staff(["orders:read"]), routes).get(path)).status).toBe(403);
+    expect((await edit("add", "https://bad.invalid/")).status).toBe(400);
+    await d1.db.update(schema.stores).set({ country: "HU", currency: "HUF", domain: "a.example.org" });
+    await d1.db.update(schema.shippingProfiles).set({ flatHomePrice: 1490 });
+    expect((await edit("add", "B.example.org")).body.data).toEqual(expect.arrayContaining([
+      expect.objectContaining({ host: "a.example.org", isDefault: true }),
+      expect.objectContaining({ host: "b.example.org", isDefault: false }),
+    ]));
+    expect((await edit("disable", "a.example.org")).status).toBe(409);
+    expect((await edit("add", "b.example.org")).status).toBe(409);
+    expect((await admin.post(path + "/binding", { host: "b.example.org", attach: false })).body.data).toBe("unconfigured");
+    const submit = (extra = {}) => checkout({ countryCode: "HU", sourceDomain: "b.example.org", ...extra }, "+36301234567");
+    for (const bad of [{ email: "" }, { sourceDomain: undefined }, { sourceDomain: "bad.example.org" }, { paymentReturnUrl: "https://a.example.org/payment" }])
+      expect((await submit(bad)).status).toBe(400);
+    const analytics = { clientId: "987654321.123456789", sessionId: "1780000000" };
+    const created = await submit({ marketingOptIn: true, analytics });
+    expect(created.status, JSON.stringify(created.json)).toBe(201);
+    const [row] = await d1.db.select().from(schema.orders);
+    expect(row).toMatchObject({ sourceDomain: "b.example.org", marketingOptIn: true, customerEmail: "amel@example.com" });
+    expect(await readConversion(d1.raw, row.id)).toEqual(analytics);
+    const events = JSON.stringify(await d1.db.select().from(schema.businessEvents));
+    expect(events).toContain("b.example.org");
+    expect(events).not.toContain(analytics.clientId);
+    expect((await exportOrders(d1.db, { search: "b.example.org" })).rows[0]?.sourceDomain).toBe("b.example.org");
+    expect((await edit("default", "b.example.org")).body.data).toContainEqual(expect.objectContaining({ host: "b.example.org", orders: 1, isDefault: true }));
+    expect((await edit("disable", "a.example.org")).status).toBe(200);
+    expect((await submit({ sourceDomain: "a.example.org" })).status).toBe(400);
+    expect((await edit("default", "a.example.org")).status).toBe(409);
+    expect((await edit("enable", "a.example.org")).status).toBe(200);
+    expect(await findShopperOrder(d1.db, { orderNumber: row.orderNumber, phone: row.phone })).toMatchObject({ orderNumber: row.orderNumber });
+  });
 });

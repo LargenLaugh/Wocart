@@ -109,6 +109,7 @@ const SAMPLE: EventDataMap = {
   "shipment.return_started": report,
   "shipment.returned": report,
   "shipment.cancelled": report,
+  "shipment.tracking_updated": { shipment, order },
   "shipment.voided": { shipment, order },
   "review.submitted": {
     review: { id: "r-1", product: { id: "p-1", name: "Robe" }, rating: 5, title: null, body: "", status: "approved", verified: true, customerName: "Amina B.", photos: 0, voiceNote: true, submittedAt: "2026-10-27T18:42:10.000Z" },

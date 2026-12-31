@@ -14,7 +14,7 @@ import type { BusinessEvent } from "../log";
 import { CASH_ON_DELIVERY, paymentProviderName } from "../../payments/model";
 import { orderValue } from "../snapshots";
 import type { EventType } from "../catalogue";
-import type { MessageLanguage } from "./language";
+import type { EventOf, MessageLanguage } from "./language";
 import { storeTime } from "./time";
 import { ar } from "./ar";
 import { da } from "./da";
@@ -28,7 +28,16 @@ import { clip, fact, itemName } from "./text";
 export type { MessageLanguage } from "./language";
 export { clip } from "./text";
 
-export const MESSAGE_LANGUAGES: Readonly<Record<StoreLocale, MessageLanguage>> = { ar, fr, en, hu, pl, nl, da };
+const forTeam = (language: MessageLanguage) => ({
+  ...language,
+  headline: {
+    ...language.headline,
+    "shipment.tracking_updated": (event: EventOf<"shipment.tracking_updated">) => `订单 #${event.data.order.number} 的运单已更正`,
+  },
+});
+export const MESSAGE_LANGUAGES = {
+  ar: forTeam(ar), fr: forTeam(fr), en: forTeam(en), hu: forTeam(hu), pl: forTeam(pl), nl: forTeam(nl), da: forTeam(da),
+} satisfies Record<StoreLocale, MessageLanguage>;
 
 /** The longest message Telegram delivers. */
 export const MESSAGE_TEXT_MAX = 4096;
@@ -150,6 +159,7 @@ function facts(language: MessageLanguage, event: BusinessEvent, timezone?: strin
     case "order.assigned":
     case "order.unassigned":
       return [customer(order), total];
+    case "shipment.tracking_updated":
     case "shipment.handed_off":
     case "shipment.voided":
     case "shipment.out_for_delivery":
@@ -168,8 +178,8 @@ function facts(language: MessageLanguage, event: BusinessEvent, timezone?: strin
   }
 }
 
-function headline<T extends EventType>(language: MessageLanguage, event: Extract<BusinessEvent, { type: T }>, timezone?: string): string {
-  return (language.headline[event.type as T] as (e: typeof event, zone?: string) => string)(event, timezone);
+function headline<T extends EventType>(language: ReturnType<typeof forTeam>, event: Extract<BusinessEvent, { type: T }>, timezone?: string): string {
+  return (language.headline[event.type] as (e: typeof event, zone?: string) => string)(event, timezone);
 }
 
 /** What `event` tells the team, in `locale`: plain text, at most `MESSAGE_TEXT_MAX` long. */

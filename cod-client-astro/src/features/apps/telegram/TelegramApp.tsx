@@ -1,3 +1,4 @@
+import { storeLanguageName } from "@/i18n/store-language";
 import { useEffect, useRef, useState } from "react";
 import { Bell, Bot, ExternalLink, MessageCircle, Send } from "lucide-react";
 import { Alert, Button, Card, Input, Select, SwitchField } from "@/components/ui";
@@ -13,7 +14,7 @@ import type { AppBodyProps } from "@/features/apps/types";
 import { changeTelegramApp, getTelegramApp, openTelegramPairing, saveTelegramBot, sendTelegramTest } from "@/features/apps/telegram/api";
 import { connectedSince, telegramAttentionKey, telegramErrorKey } from "@/features/apps/telegram/model";
 import type { TelegramApp as TelegramAppView, TelegramPairing, TelegramTest } from "@/features/apps/telegram/types";
-import { STORE_LOCALES, STORE_LOCALE_INFO, type StoreLocale } from "../../../../../cod-shared/i18n/locales";
+import { STORE_LOCALES, type StoreLocale } from "../../../../../cod-shared/i18n/locales";
 import type { EventType } from "../../../../../cod-shared/events/catalogue";
 
 const POLL_MS = 3000;
@@ -311,10 +312,10 @@ function NotificationsSection({ app, canManage, onChanged }: { app: TelegramAppV
       <SwitchField label={t("telegram.enabled_label")} help={app.chat ? t("telegram.enabled_hint") : t("telegram.enabled_needs_chat")} checked={enabled} onChange={setEnabled} disabled={!app.chat} />
       <FieldRow label={t("telegram.language_label")} help={t("telegram.language_hint")}>
         <Select value={language} onChange={(event) => setLanguage(event.currentTarget.value as StoreLocale | "")}>
-          <option value="">{app.language === null ? t("telegram.language_store_now", { language: STORE_LOCALE_INFO[app.writesIn].nativeName }) : t("telegram.language_store")}</option>
+          <option value="">{app.language === null ? t("telegram.language_store_now", { language: storeLanguageName(app.writesIn) }) : t("telegram.language_store")}</option>
           {STORE_LOCALES.map((code) => (
             <option key={code} value={code}>
-              {STORE_LOCALE_INFO[code].nativeName}
+              {storeLanguageName(code)}
             </option>
           ))}
         </Select>

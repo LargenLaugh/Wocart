@@ -8,7 +8,7 @@ import { canHandOff, handoffKinds, moveLabel, orderDeletionConsequences, orderRe
 import { isFinishedStage } from "../../../../../cod-shared/orders/stage";
 import type { DeliveryCompany, Driver, OrderListItem } from "@/features/orders/types";
 import { DropdownItem, DropdownLink, DropdownMenu, useConfirmDialog } from "@/components/ui";
-import { HandoffDialog } from "@/features/orders/components/HandoffDialog";
+import { DispatchDialog } from "@/features/orders/components/DispatchDialog";
 import { MoveIcon } from "@/features/orders/components/StageBadge";
 import { useStatusMove } from "@/features/orders/components/useStatusMove";
 
@@ -133,7 +133,7 @@ export function OrderRowActions({
         )}
       </DropdownMenu>
       {shipping && (
-        <HandoffDialog
+        <DispatchDialog
           order={order}
           kinds={kinds}
           companies={companies}

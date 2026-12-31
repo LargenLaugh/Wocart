@@ -50,6 +50,7 @@ const WIDGET_TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 
 function orderBody(overrides: Record<string, unknown> = {}) {
   return {
+    email: "amel@example.com",
     customerName: "Karim Benali",
     phone: "0551234567",
     wilayaId: 16,

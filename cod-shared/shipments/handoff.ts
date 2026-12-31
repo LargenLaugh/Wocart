@@ -226,10 +226,10 @@ const standsAt = (shipmentId: string, revision: string) =>
 const orderOfShipment = (shipmentId: string) => sql`(select ${shipments.orderId} from ${shipments} where ${shipments.id} = ${shipmentId})`;
 
 /** `shipment.handed_off`, recorded while the handoff's own revision stands. */
-function handedOff(db: AppDb, h: { shipmentId: string; orderId: string | SQL; revision: string; now: string; author: Author }): BatchStatement {
+export function handedOff(db: AppDb, h: { trackingUrl?: string | null; corrected?: boolean; shipmentId: string; orderId: string | SQL; revision: string; now: string; author: Author }): BatchStatement {
   return recordEvent(
     db,
-    { type: "shipment.handed_off", subjectId: h.shipmentId, orderId: h.orderId, occurredAt: h.now, ...h.author, data: { shipment: shipmentSnapshot(h.shipmentId), order: orderSnapshot(h.orderId) } },
+    { type: h.corrected ? "shipment.tracking_updated" : "shipment.handed_off", subjectId: h.shipmentId, orderId: h.orderId, occurredAt: h.now, ...h.author, data: { shipment: shipmentSnapshot(h.shipmentId, h.trackingUrl), order: orderSnapshot(h.orderId) } },
     standsAt(h.shipmentId, h.revision),
   );
 }
@@ -264,13 +264,13 @@ async function driverRefusals(db: AppDb, orderIds: readonly string[], driverId: 
  * a note that changes nothing, while the shipment exists). It never touches
  * the carrier's provider status.
  */
-function codflowEvent(
+export function codflowEvent(
   db: AppDb,
   shipmentId: string,
   revision: string | null,
   source: ShipmentEventSource,
   step: string,
-  extra: { reason?: string | null; actorId?: string | null } = {},
+  extra: { reason?: string | null; actorId?: string | null; occurredAt?: string } = {},
 ) {
   const now = new Date().toISOString();
   const where = revision === null ? eq(shipments.id, shipmentId) : and(eq(shipments.id, shipmentId), eq(shipments.revision, revision));
@@ -286,7 +286,7 @@ function codflowEvent(
           providerStatus: sql`${step}`,
           interpretation: sql`'progress'`,
           reason: sql`${extra.reason ?? null}`,
-          occurredAt: sql`${now}`,
+          occurredAt: sql`${extra.occurredAt ?? now}`,
           recordedAt: sql`${now}`,
           actorId: sql`${extra.actorId ?? null}`,
         }),

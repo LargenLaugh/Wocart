@@ -31,8 +31,10 @@ const ProductDetailDecimalSchema = ProductSchema.extend({
 });
 
 const StoreConfigDecimalSchema = StoreConfigSchema.extend({
+  domainAllowed: z.boolean().optional(),
   country: z.string().length(2).optional(),
   timezone: z.string().optional(),
+  ga4MeasurementId: z.string().regex(/^G-[A-Z0-9]{4,20}$/).optional().catch(undefined),
   intlCheckout: z.object({ geolocationEnabled: z.boolean() }).nullish(),
   freeShippingThreshold: z.number().nullable(),
 });
@@ -42,6 +44,7 @@ const LandingPageDecimalSchema = LandingPageSchema.extend({
 });
 
 export interface DecimalClientOptions {
+  host?: string;
   serverUrl: string;
   apiKey: string;
   theme: string;
@@ -70,6 +73,7 @@ async function fetchJson(
   url: string,
   apiKey: string,
   retries = 2,
+  host?: string,
 ): Promise<{ status: number; body: unknown }> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -78,6 +82,7 @@ async function fetchJson(
         method: "GET",
         headers: {
           "X-Store-API-Key": apiKey,
+          ...(host && { "X-Storefront-Host": host }),
           "Content-Type": "application/json",
         },
       });
@@ -111,7 +116,7 @@ export function withDecimalSupport<T extends DecimalClientTarget>(client: T, opt
   const configGet = async (): Promise<StoreConfig | null> => {
     if (cachedConfig !== null) return cachedConfig;
     try {
-      const { status, body } = await fetchJson(localizedUrl(opts, "/store/config", { theme: opts.theme }), opts.apiKey);
+      const { status, body } = await fetchJson(localizedUrl(opts, "/store/config", { theme: opts.theme }), opts.apiKey, 2, opts.host);
       if (status < 200 || status >= 300) {
         opts.onError({ operation: "config.get", code: `HTTP_${status}` });
         return null;

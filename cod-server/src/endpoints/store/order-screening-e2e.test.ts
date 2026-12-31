@@ -98,7 +98,7 @@ async function order({ phone = REAL_PHONE, items = [{ productId: "robe", quantit
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json", "CF-Connecting-IP": WORKER_IP, "X-Forwarded-For": SHOPPER_IP, ...headers },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone, wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: items.map((line) => ({ ...line, productName: line.productId })), ...extra }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone, wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: items.map((line) => ({ ...line, productName: line.productId })), ...extra }),
   });
   return { status: response.status, headers: Object.fromEntries(response.headers), json: (await response.json()) as any };
 }

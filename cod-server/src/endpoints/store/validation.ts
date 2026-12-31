@@ -130,12 +130,16 @@ export const paymentReturnUrlField = z
   .max(500)
   .refine((value) => {
     if (!URL.canParse(value)) return false;
-    const { protocol, hostname } = new URL(value);
+    const { protocol, hostname, username, password } = new URL(value);
+    if (username || password) return false;
     return protocol === "https:" || (protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(hostname));
   }, "An https address");
 
 export const storeOrderSchema = z.object({
   ...orderLineFields,
+  sourceDomain: z.string().trim().toLowerCase().max(253).optional(),
+  marketingOptIn: z.boolean().optional(),
+  analytics: z.object({ clientId: z.string().regex(/^\d{1,12}\.\d{1,12}$/), sessionId: z.string().regex(/^\d{10}$/).optional() }).optional(),
   customerName: z.string().min(2).max(100),
   ...marketAddress,
   address: z.string().max(300).optional(),

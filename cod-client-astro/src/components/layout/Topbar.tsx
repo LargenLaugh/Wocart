@@ -6,8 +6,7 @@ import { leaveThisBrowser } from "@/features/push/PushKeeper";
 import { GlobalSearch } from "@/features/search/GlobalSearch";
 import { authClient } from "@/lib/auth/client";
 import { notify } from "@/lib/notify";
-import { LOCALES, type Locale } from "@/i18n/config";
-import { switchLocale, useLocale, useT } from "@/i18n/react";
+import { useT } from "@/i18n/react";
 import { AppearancePicker } from "@/components/layout/AppearancePicker";
 import {
   DropdownItem,
@@ -17,21 +16,13 @@ import {
   Initial,
 } from "@/components/ui";
 
-/** Who is signed in, and everything about their session: profile, language, appearance, sign-out. */
+/** Who is signed in, and everything about their session: profile, appearance, sign-out. */
 export function AccountMenu({ align = "end" }: { align?: "start" | "end" }) {
   const identity = useIdentity();
   const tA = useT("auth");
   const tN = useT("navigation");
-  const locale = useLocale();
   const [signingOut, setSigningOut] = useState(false);
   const name = identity?.user.name || identity?.user.email || "";
-  const languages: Record<Locale, string> = {
-    ar: tN("language.arabic"),
-    en: tN("language.english"),
-    fr: tN("language.french"),
-    "zh-CN": tN("language.chinese"),
-  };
-
   async function signOut() {
     if (signingOut) return;
     setSigningOut(true);
@@ -77,13 +68,6 @@ export function AccountMenu({ align = "end" }: { align?: "start" | "end" }) {
         <BellRing aria-hidden="true" />
         {tN("account.notifications")}
       </DropdownLink>
-      <DropdownSeparator />
-      <p className="px-2 pb-1 pt-0.5 text-xs font-medium text-muted-foreground">{tN("language.label")}</p>
-      {LOCALES.map((code) => (
-        <DropdownItem key={code} checked={code === locale} onClick={() => switchLocale(code)}>
-          <span lang={code}>{languages[code]}</span>
-        </DropdownItem>
-      ))}
       <DropdownSeparator />
       <p className="px-2 pb-1.5 pt-0.5 text-xs font-medium text-muted-foreground">{tN("theme.label")}</p>
       <div className="px-1 pb-1.5">

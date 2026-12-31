@@ -1,8 +1,9 @@
+import { storeLanguageName } from "@/i18n/store-language";
 import { useState } from "react";
 import { Languages, Star, Trash2 } from "lucide-react";
 import { Badge, Button, Select, useConfirmDialog } from "@/components/ui";
 import { useT } from "@/i18n/react";
-import { STORE_LOCALE_INFO, type StoreLocale } from "../../../../../cod-shared/i18n/locales";
+import type { StoreLocale } from "../../../../../cod-shared/i18n/locales";
 import { FieldRow, SettingsSection } from "@/features/settings/components/SettingsSection";
 import {
   addLanguage,
@@ -35,7 +36,7 @@ export function LanguagesSettings({
 
   async function confirmRemove(locale: StoreLocale) {
     const ok = await confirm({
-      title: t("languages.remove_title", { language: STORE_LOCALE_INFO[locale].nativeName }),
+      title: t("languages.remove_title", { language: storeLanguageName(locale) }),
       description: t("languages.remove_description"),
       confirmLabel: t("languages.remove"),
       tone: "danger",
@@ -45,7 +46,7 @@ export function LanguagesSettings({
 
   async function confirmDefault(locale: StoreLocale) {
     const ok = await confirm({
-      title: t("languages.default_title", { language: STORE_LOCALE_INFO[locale].nativeName }),
+      title: t("languages.default_title", { language: storeLanguageName(locale) }),
       description: t("languages.default_description"),
       confirmLabel: t("languages.make_default"),
     });
@@ -62,11 +63,11 @@ export function LanguagesSettings({
       <ul className="divide-y divide-border rounded-lg border border-border">
         {draft.languages.map(({ locale, published }) => {
           const isDefault = locale === draft.primary;
-          const info = STORE_LOCALE_INFO[locale];
+          const name = storeLanguageName(locale);
           return (
             <li key={locale} data-locale={locale} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span lang={locale} className="min-w-24 text-sm font-semibold text-foreground">
-                {info.nativeName}
+              <span className="min-w-24 text-sm font-semibold text-foreground">
+                {name}
               </span>
               {isDefault ? (
                 <Badge tone="brand" size="sm">{t("languages.default")}</Badge>
@@ -94,7 +95,7 @@ export function LanguagesSettings({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      aria-label={t("languages.remove_title", { language: info.nativeName })}
+                      aria-label={t("languages.remove_title", { language: name })}
                       onClick={() => void confirmRemove(locale)}
                     >
                       <Trash2 size={14} aria-hidden="true" />
@@ -113,8 +114,8 @@ export function LanguagesSettings({
             <Select value={toAdd} onChange={(event) => setToAdd(event.currentTarget.value as StoreLocale | "")}>
               <option value="">{t("languages.add_placeholder")}</option>
               {addable.map((locale) => (
-                <option key={locale} value={locale} lang={locale}>
-                  {STORE_LOCALE_INFO[locale].nativeName}
+                <option key={locale} value={locale}>
+                  {storeLanguageName(locale)}
                 </option>
               ))}
             </Select>

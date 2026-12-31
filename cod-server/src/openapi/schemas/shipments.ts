@@ -34,6 +34,7 @@ export const ShipmentSchema = z
     orderId: z.string(),
     kind: z.enum(SHIPMENT_KINDS),
     companyId: z.string().nullable(),
+    external: z.boolean().optional(),
     carrierName: z.string().nullable().openapi({ description: "The delivery company carrying it; null for the store's driver" }),
     driverId: z.string().nullable(),
     handoffState: z.enum(HANDOFF_STATES).openapi({

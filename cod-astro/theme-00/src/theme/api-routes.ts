@@ -17,6 +17,12 @@ const sdkRoutes = createStorefrontRoutes<APIContext>({
 
 export const routes = {
   ...sdkRoutes,
+  revokeAnalytics: createProxyEndpoint({
+    method: "POST",
+    inputSchema: z.object({ client: z.string().regex(/^\d{1,12}\.\d{1,12}$/) }),
+    forwardAttribution: true,
+    client: async (request, headers) => (await import("./sdk")).revokeAnalytics(request, headers),
+  }),
   geoReverse: createProxyEndpoint({
     method: "POST",
     inputSchema: z.object({

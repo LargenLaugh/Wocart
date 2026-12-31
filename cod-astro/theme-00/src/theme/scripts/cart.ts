@@ -16,6 +16,7 @@
  * localStorage to "no cart", never to a broken storefront, and without a
  * `window` (SSR, tests) it falls back to memory.
  */
+import { recordCartChange } from "./analytics-events";
 import {
   MAX_BASKET_LINES,
   MAX_BASKET_LINE_QUANTITY,
@@ -57,22 +58,29 @@ export function cartSubtotal(lines: BasketLine[] = getCart()): number {
   return lines.reduce((total, line) => total + line.unitPrice * line.quantity, 0);
 }
 
+function changeCart(change: () => readonly BasketLine[]): BasketLine[] {
+  const before = getCart();
+  const after = [...change()];
+  recordCartChange(before, after);
+  return after;
+}
+
 /** Returns the resulting cart so callers can render without a second read. */
 export function addLine(line: BasketLine): BasketLine[] {
-  return [...store.addLine(line)];
+  return changeCart(() => store.addLine(line));
 }
 
 /** An offer chosen piece by piece: one line per variant, all of them or none. Returns the resulting cart. */
 export function addSelections(line: BasketSelectionLine, selections: readonly CreateOrderVariantSelection[]): BasketLine[] {
-  return [...store.addSelections(line, selections)];
+  return changeCart(() => store.addSelections(line, selections));
 }
 
 export function setQuantity(key: string, quantity: number): BasketLine[] {
-  return [...store.setQuantity(key, quantity)];
+  return changeCart(() => store.setQuantity(key, quantity));
 }
 
 export function removeLine(key: string): BasketLine[] {
-  return [...store.removeLine(key)];
+  return changeCart(() => store.removeLine(key));
 }
 
 export function clearCart(): BasketLine[] {

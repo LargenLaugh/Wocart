@@ -188,7 +188,7 @@ export function TranslationsCard({
                 selected ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >
-              <span lang={locale}>{languageInfo(locale).nativeName}</span>
+              <span>{languageInfo(locale).nativeName}</span>
               {!published && <Badge tone="neutral" size="sm">{t("draft")}</Badge>}
               {unsaved.has(locale) ? (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">

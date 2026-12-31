@@ -38,7 +38,6 @@ beforeEach(async () => {
   vi.resetModules();
   ({ FrameSidebar, FrameTopbar } = await import("./frame"));
   ({ storeSummaryChanged } = await import("@/features/settings/store-summary"));
-  window.localStorage.setItem("locale", "en");
   sessionStorage.clear();
   session.fetchIdentity.mockReset().mockResolvedValue(admin);
   session.knownIdentity.mockReset().mockReturnValue(admin);
@@ -185,8 +184,8 @@ describe("the dashboard frame", () => {
     await mount(<FrameSidebar />, "/apps/meta");
     const admin = Array.from(host.querySelectorAll<HTMLAnchorElement>("a[href]")).map((link) => link.getAttribute("href"));
     expect(admin.slice(admin.indexOf("/apps"))).toEqual(["/apps", "/integrations", "/mcp", "/team", "/activity", "/settings"]);
-    expect(host.querySelector<HTMLAnchorElement>('a[href="/apps"]')!.textContent).toBe("AppsNew");
-    expect(host.querySelector<HTMLAnchorElement>('a[href="/integrations"]')!.textContent).toBe("Integrations");
+    expect(host.querySelector<HTMLAnchorElement>('a[href="/apps"]')!.textContent).toBe("应用新");
+    expect(host.querySelector<HTMLAnchorElement>('a[href="/integrations"]')!.textContent).toBe("集成");
     expect(host.querySelector('a[href="/whatsapp"]')).toBeNull();
     expect(current()).toEqual(["/apps"]);
   });

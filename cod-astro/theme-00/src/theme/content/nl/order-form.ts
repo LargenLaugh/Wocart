@@ -37,6 +37,7 @@ export const nlOrderForm: OrderFormStrings = {
   formStopDesk: "Ophalen bij afhaalpunt",
   formNotesLabel: "Opmerkingen",
   formNotesPlaceholder: "Extra gegevens voor de bezorging...",
+  formMarketingOptIn: "Ik ontvang graag nieuws en aanbiedingen per e-mail (optioneel)",
   formEmailLabel: "E-mail",
   formEmailPlaceholder: "jij@voorbeeld.nl",
   formRequiredField: "Kies een optie",

@@ -126,15 +126,15 @@ describe("the permissions the Team page offers", () => {
     expect(teamScopeCount(member({ role: "admin", scopes: ["*"] }), [])).toBe(platformScopes.length);
   });
 
-  it("add one group per extension after the platform's, titled with its name and labelled in the member's language", () => {
+  it("add one group per extension after the platform's, titled with its name and using the extension language bridge", () => {
     const groups = permissionGroups(t, t, "fr", [reports]);
     expect(groups.slice(0, -1).map((group) => group.key)).toEqual(Object.keys(SCOPE_CATEGORIES));
     expect(groups.at(-1)).toEqual({
       key: "ext-sales-reports",
       title: "Sales reports",
       permissions: [
-        { scope: "sales-reports:view", label: "See the reports (fr)" },
-        { scope: "sales-reports:export", label: "Export the reports (fr)" },
+        { scope: "sales-reports:view", label: "See the reports" },
+        { scope: "sales-reports:export", label: "Export the reports" },
       ],
     });
   });

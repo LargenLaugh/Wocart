@@ -1,5 +1,4 @@
 import {
-  Building2,
   ClipboardList,
   FileText,
   ListTree,
@@ -194,6 +193,13 @@ export function useNavSections(): NavSection[] {
           children: [
             {
               kind: "leaf",
+              href: "/delivery/companies",
+              label: tN("sidebar.delivery_carriers"),
+              icon: Truck,
+              scope: "delivery:read",
+            },
+            {
+              kind: "leaf",
               href: "/delivery/results",
               label: tN("sidebar.delivery_results"),
               icon: BarChart3,
@@ -201,10 +207,17 @@ export function useNavSections(): NavSection[] {
             },
             {
               kind: "leaf",
-              href: "/delivery/drivers",
-              label: tN("sidebar.delivery_drivers"),
-              icon: Building2,
-              scope: "delivery:read",
+              href: "/delivery/import",
+              label: tN("sidebar.delivery_import"),
+              icon: FileText,
+              scope: "delivery:dispatch",
+            },
+            {
+              kind: "leaf",
+              href: "/delivery/records",
+              label: tN("sidebar.delivery_records"),
+              icon: ClipboardList,
+              scope: "delivery:dispatch",
             },
             {
               kind: "leaf",

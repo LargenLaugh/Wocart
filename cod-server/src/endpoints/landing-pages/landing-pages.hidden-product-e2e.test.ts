@@ -194,6 +194,7 @@ describe("store-hidden products (showInStore=false) — landing pages keep selli
     await seedPublishedLp("hidden-order", id);
 
     const res = await postAndSettle("/store/orders", {
+      email: "amel@example.com",
       customerName: "Hidden Product Buyer",
       phone: "0555987654",
       wilayaId: 16,

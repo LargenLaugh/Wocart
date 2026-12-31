@@ -37,6 +37,7 @@ export const daOrderForm: OrderFormStrings = {
   formStopDesk: "Afhentning på udleveringssted",
   formNotesLabel: "Bemærkninger",
   formNotesPlaceholder: "Eventuelle ekstra leveringsoplysninger...",
+  formMarketingOptIn: "Send mig nyheder og tilbud på e-mail (valgfrit)",
   formEmailLabel: "E-mail",
   formEmailPlaceholder: "dig@eksempel.dk",
   formRequiredField: "Vælg venligst en mulighed",

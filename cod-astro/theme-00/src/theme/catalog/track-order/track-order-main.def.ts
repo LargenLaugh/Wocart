@@ -19,6 +19,9 @@ export const trackOrderMain = defineComponent({
   fields: [
     { key: "trackTitle", kind: "text", label: FIELD.title, contentKey: "trackTitle" },
     { key: "trackIntro", kind: "textarea", label: FIELD.intro, contentKey: "trackIntro" },
+    { key: "trackCarrierLink", kind: "text", label: FIELD.trackCarrierLink, contentKey: "trackCarrierLink" },
+    { key: "trackCopy", kind: "text", label: FIELD.trackCopy, contentKey: "trackCopy" },
+    { key: "trackCopied", kind: "text", label: FIELD.trackCopied, contentKey: "trackCopied" },
     schemeField(),
     styleField({ spacing: { paddingBlockStart: { base: "s7", lg: "s9" }, paddingBlockEnd: { base: "s8", lg: "s10" } }, size: { width: { base: "narrow" } } }),
   ],

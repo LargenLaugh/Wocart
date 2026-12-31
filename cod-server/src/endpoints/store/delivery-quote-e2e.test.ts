@@ -130,6 +130,7 @@ async function order(lines: Line[], destination: Destination) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      email: "amel@example.com",
       customerName: "Ahmed Benali",
       phone: "0551234567",
       wilayaId: destination.wilayaId,
@@ -297,6 +298,7 @@ async function orderForm(form: ProductForm, destination: Destination) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      email: "amel@example.com",
       customerName: "Ahmed Benali",
       phone: "0551234567",
       wilayaId: destination.wilayaId,

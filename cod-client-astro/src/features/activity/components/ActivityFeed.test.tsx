@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import "@/test-utils/english-fixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { button, clear, pick, press, show, words } from "@/test-utils/screen";
 import { typeIn, until } from "@/test-utils/until";

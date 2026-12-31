@@ -78,6 +78,12 @@
             "null"
           ]
         },
+        "trackingUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "deliveryType": {
           "type": "string",
           "enum": [
@@ -283,6 +289,15 @@
               "type": "null"
             }
           ]
+        },
+        "sourceDomain": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marketingOptIn": {
+          "type": "boolean"
         },
         "customer": {
           "type": "object",

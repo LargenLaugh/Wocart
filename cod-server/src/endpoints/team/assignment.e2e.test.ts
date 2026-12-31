@@ -75,7 +75,7 @@ const checkout = async () => {
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "sac", productName: "Sac", quantity: 1 }] }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone: "0551234567", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "sac", productName: "Sac", quantity: 1 }] }),
   });
   expect(response.status).toBeLessThan(300);
   return (await d1.db.select({ id: schema.orders.id }).from(schema.orders).orderBy(sql`rowid desc`).get())!.id;

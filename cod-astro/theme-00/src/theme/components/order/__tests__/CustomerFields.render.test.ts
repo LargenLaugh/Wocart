@@ -44,8 +44,8 @@ async function render(formPolicy?: Partial<CheckoutFormPolicy>) {
   });
 }
 
-describe("no policy at all — a storefront talking to an older server", () => {
-  it("renders the form exactly as it has always been", async () => {
+describe("checkout defaults", () => {
+  it("requires email without preselecting marketing", async () => {
     const html = await render(undefined);
     expect(html).toContain('name="customerName"');
     expect(html).toContain('name="phone"');
@@ -53,8 +53,8 @@ describe("no policy at all — a storefront talking to an older server", () => {
     expect(html).toContain('name="notes"');
     expect(html).toContain('value="home"');
     expect(html).toContain('value="stop_desk"');
-    // No email field, which is what "before this feature" means.
-    expect(html).not.toContain('name="email"');
+    expect(html).toMatch(/<input[^>]*name="email"[^>]*required/);
+    expect(html).toMatch(/<input[^>]*name="marketingOptIn"(?![^>]*checked)/);
   });
 });
 

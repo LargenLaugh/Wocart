@@ -22,7 +22,6 @@ export interface TeamMemberFormValues {
   email: string;
   role: TeamRole;
   scopes: string[];
-  language: "ar" | "en";
 }
 
 export interface CreateTeamMemberResult {

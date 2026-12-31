@@ -16,7 +16,6 @@ let host: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-  window.localStorage.setItem("locale", "en");
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -49,20 +48,20 @@ describe("the invite dialog looks like Manage permissions", () => {
   it("shows its icon, title and what it is for in the header", () => {
     mount();
     const header = dialog().querySelector("h2")!;
-    expect(header.textContent).toBe("Invite a team member");
+    expect(header.textContent).toBe("邀请团队成员");
     expect(header.querySelector("svg")).not.toBeNull();
-    expect(dialog().querySelector("#" + CSS.escape(header.id) + " ~ p")?.textContent).toBe("Add someone to your team and choose what they can do.");
+    expect(dialog().querySelector("#" + CSS.escape(header.id) + " ~ p")?.textContent).toBe("将新成员加入团队并设置其可用权限。");
   });
 
   it("keeps Cancel and Send together in the footer, and Send submits the form", () => {
     mount();
     const form = dialog().querySelector("form")!;
-    const cancel = buttonLabelled(/^Cancel$/);
-    const send = buttonLabelled(/Send invite/);
+    const cancel = buttonLabelled(/^取消$/);
+    const send = buttonLabelled(/发送邀请/);
     expect(send.type).toBe("submit");
     expect(form.contains(send)).toBe(true);
     expect(cancel.parentElement).toBe(send.parentElement);
-    expect(dialog().textContent).toContain("Give each person only what their work needs.");
+    expect(dialog().textContent).toContain("请仅授予每位成员工作所需的最小权限。");
   });
 
   it("puts the cursor in the name field", () => {
@@ -70,23 +69,24 @@ describe("the invite dialog looks like Manage permissions", () => {
     expect(document.activeElement).toBe(dialog().querySelector("input"));
   });
 
-  it("explains role and email language with a tip, not a paragraph", () => {
+  it("explains roles with a tip and offers no interface language selector", () => {
     mount();
     expect(dialog().querySelectorAll("form [aria-label], form button[type='button']").length).toBeGreaterThan(0);
-    expect(dialog().textContent).not.toContain("Admins can do everything");
+    expect(dialog().querySelector('option[value="ar"]')).toBeNull();
+    expect(dialog().textContent).not.toContain("管理员拥有全部权限。");
   });
 
   it("offers every permission as a card, by the part of the store it opens, and a part ticked at once", () => {
     mount();
     expect(dialog().querySelectorAll("form input[type='checkbox']")).toHaveLength(80);
-    expect(dialog().textContent).toContain("0 selected");
-    const orders = Array.from(dialog().querySelectorAll("section")).find((section) => section.querySelector("h3")?.textContent === "Orders")!;
-    act(() => Array.from(orders.querySelectorAll("button")).find((b) => b.textContent === "Select all")!.click());
+    expect(dialog().textContent).toContain("已选 0 项");
+    const orders = Array.from(dialog().querySelectorAll("section")).find((section) => section.querySelector("h3")?.textContent === "订单")!;
+    act(() => Array.from(orders.querySelectorAll("button")).find((b) => b.textContent === "全选")!.click());
     const ticked = orders.querySelectorAll("input[type='checkbox']:checked").length;
     expect(ticked).toBe(orders.querySelectorAll("input[type='checkbox']").length);
-    expect(dialog().textContent).toContain(`${ticked} selected`);
-    act(() => Array.from(orders.querySelectorAll("button")).find((b) => b.textContent === "Clear")!.click());
-    expect(dialog().textContent).toContain("0 selected");
+    expect(dialog().textContent).toContain(`已选 ${ticked} 项`);
+    act(() => Array.from(orders.querySelectorAll("button")).find((b) => b.textContent === "清空")!.click());
+    expect(dialog().textContent).toContain("已选 0 项");
   });
 });
 
@@ -95,7 +95,7 @@ describe.each(["ar", "fr"])("in %s", (locale) => {
     window.localStorage.setItem("locale", locale);
     mount();
     expect(dialog().textContent).not.toMatch(/invite_dialog|scope_categories|roles\./);
-    expect(dialog().querySelector("h2")!.textContent).not.toBe("Invite a team member");
+    expect(dialog().querySelector("h2")!.textContent).toBe("邀请团队成员");
   });
 });
 
@@ -103,7 +103,7 @@ describe("inviting a member", () => {
   it("refuses an empty name or email inside the dialog, with an alert, without calling the server", () => {
     mount();
     act(() => dialog().querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
-    expect(dialog().querySelector('[role="alert"]')?.textContent).toBe("Please fill in all required fields");
+    expect(dialog().querySelector('[role="alert"]')?.textContent).toBe("请填写所有必填项");
     expect(api.createTeamMember).not.toHaveBeenCalled();
   });
 
@@ -128,12 +128,12 @@ describe("inviting a member", () => {
     });
 
     expect(api.createTeamMember).toHaveBeenCalledWith(expect.objectContaining({ name: "Sara", email: "sara@example.com", role: "staff", scopes: ["orders:read_assigned"] }));
-    expect(toast.success).toHaveBeenCalledWith("Member added");
-    expect(dialog().querySelector("h2")!.textContent).toBe("Member addedSara");
+    expect(toast.success).toHaveBeenCalledWith("已添加成员");
+    expect(dialog().querySelector("h2")!.textContent).toBe("已添加成员Sara");
     expect(Array.from(dialog().querySelectorAll<HTMLInputElement>("input")).map((i) => i.value)).toEqual(["cod_key_123", "Temp-Pass-9"]);
-    expect(dialog().textContent).toContain("Share the temporary password with the member manually.");
+    expect(dialog().textContent).toContain("请手动将临时密码发送给该成员。");
     expect(dialog().querySelector("form")).toBeNull();
-    const done = buttonLabelled(/^Done$/);
+    const done = buttonLabelled(/^完成$/);
     act(() => done.click());
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSuccess).toHaveBeenCalledTimes(1);
@@ -150,13 +150,13 @@ describe("inviting a member", () => {
     act(() => {
       dialog().querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
-    expect(buttonLabelled(/Sending/).disabled).toBe(true);
-    expect(buttonLabelled(/^Cancel$/).disabled).toBe(true);
+    expect(buttonLabelled(/正在发送/).disabled).toBe(true);
+    expect(buttonLabelled(/^取消$/).disabled).toBe(true);
     act(() => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     });
     expect(onClose).not.toHaveBeenCalled();
     await act(async () => finish({ apiKey: "k", tempPassword: "p", user: { name: "Sara" }, emailSent: true, emailError: null }));
-    expect(toast.success).toHaveBeenCalledWith("Invite sent");
+    expect(toast.success).toHaveBeenCalledWith("邀请已发送");
   });
 });

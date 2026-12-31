@@ -441,7 +441,12 @@ export const deliveryCompanies = sqliteTable("delivery_companies", {
   placesSyncedAt: text("places_synced_at"),
   /** JSON: the carrier's places that name no commune of ours, from that sync — `[{ wilaya, commune }]`. */
   placesUnmatched: text("places_unmatched"),
-});
+  externalTrackingTemplate: text("external_tracking_template"),
+  externalPriority: integer("external_priority").notNull().default(0),
+  externalDefault: integer("external_default", { mode: "boolean" }).notNull().default(false),
+}, (t) => ({
+  oneExternalDefault: uniqueIndex("delivery_companies_one_external_default").on(t.externalDefault).where(sql`external_default = 1`),
+}));
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
 
@@ -581,12 +586,28 @@ export const orders = sqliteTable("orders", {
   countryCode: text("country_code"),
   postalCode: text("postal_code"),
   region: text("region"),
+  sourceDomain: text("source_domain"),
+  marketingOptIn: integer("marketing_opt_in", { mode: "boolean" }).notNull().default(false),
 }, (t) => ({
+  sourceDomainIdx: index("orders_source_domain").on(t.sourceDomain, t.createdAt),
   paidOnlineIdx: index("orders_paid_online").on(t.createdAt).where(sql`payment_method <> 'cod'`),
   checkoutKeyUnique: uniqueIndex("orders_checkout_key").on(t.checkoutKey).where(sql`checkout_key IS NOT NULL`),
 }));
 
 // ─── Product Catalog ─────────────────────────────────────────────────────────
+
+export const storefrontDomains = sqliteTable("storefront_domains", {
+  host: text("host").primaryKey(),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  lastSeenAt: text("last_seen_at"),
+  createdAt: text("created_at").notNull(),
+});
+
+export const orderAnalytics = sqliteTable("order_analytics", {
+  orderId: text("order_id").primaryKey().references(() => orders.id, { onDelete: "cascade" }),
+  clientId: text("client_id").notNull(),
+  sessionId: text("session_id"),
+});
 
 export const productCategories = sqliteTable("product_categories", {
   id: text("id").primaryKey(),

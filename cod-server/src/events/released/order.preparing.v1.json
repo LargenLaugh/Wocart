@@ -53,6 +53,15 @@
             }
           ]
         },
+        "sourceDomain": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marketingOptIn": {
+          "type": "boolean"
+        },
         "customer": {
           "type": "object",
           "properties": {

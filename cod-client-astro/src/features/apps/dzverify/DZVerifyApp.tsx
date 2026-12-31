@@ -1,3 +1,4 @@
+import { storeLanguageName } from "@/i18n/store-language";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button, Input, Select, SwitchField } from "@/components/ui";
@@ -104,9 +105,9 @@ export default function DZVerifyApp({ canManage, onSaved }: AppBodyProps) {
 
       <FieldRow label={t("dzverify.language_label")} help={t("dzverify.language_hint")}>
         <Select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
-          <option value="ar">العربية (WhatsApp)</option>
-          <option value="fr">Français (WhatsApp)</option>
-          <option value="en">English (WhatsApp)</option>
+          {(["ar", "fr", "en"] as const).map((lang) => (
+            <option key={lang} value={lang}>{storeLanguageName(lang)} (WhatsApp)</option>
+          ))}
         </Select>
       </FieldRow>
 

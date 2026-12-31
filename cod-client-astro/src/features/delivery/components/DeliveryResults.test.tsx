@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 /** The delivery results as a member reads them: the totals, and carriers and wilayas that narrow each other. */
+import "@/test-utils/english-fixture";
 import { act, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { button, clear, pick, press, show, words } from "@/test-utils/screen";

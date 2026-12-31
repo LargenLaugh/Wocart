@@ -1,3 +1,5 @@
+import { ExternalCarriers } from "./ExternalCarriers";
+import { LinkButton } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { ChevronRight, SearchX, Truck } from "lucide-react";
 import {
@@ -194,11 +196,21 @@ function DeliveryCompaniesList() {
 }
 
 function Gated() {
+  const identity = useIdentity();
+  const nav = useT("navigation");
+  const [advanced, setAdvanced] = useState(false);
   const t = useT("delivery_companies");
   return (
     <DashboardPage>
       <PageHeader title={t("page_title")} />
-      <DeliveryCompaniesList />
+      {canScope(identity, "delivery:read") && <ExternalCarriers />}
+      <details onToggle={event => setAdvanced(event.currentTarget.open)} className="rounded-xl border border-border p-4">
+        <summary className="cursor-pointer text-sm font-medium">{t("external.advanced")}</summary>
+        {advanced && <div className="mt-4 space-y-4">
+          <LinkButton href="/delivery/drivers" variant="secondary">{nav("sidebar.delivery_drivers")}</LinkButton>
+          <DeliveryCompaniesList />
+        </div>}
+      </details>
     </DashboardPage>
   );
 }

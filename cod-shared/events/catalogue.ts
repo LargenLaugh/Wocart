@@ -34,6 +34,7 @@ export const EVENT_CATALOGUE = {
   "order.callback_cleared": { subject: "order", version: 1, summary: "The time set to call the customer back was removed. Confirming or cancelling the order removes it too, without this event." },
   "order.callback_due": { subject: "order", version: 1, summary: "The time set to call the customer back has come and the order still waits; sent once for each time set." },
   "shipment.handed_off": { subject: "shipment", version: 1, summary: "The order was handed to a carrier or to one of the store's drivers." },
+  "shipment.tracking_updated": { subject: "shipment", version: 1, summary: "The merchant corrected the carrier or tracking number of an external shipment." },
   "shipment.out_for_delivery": { subject: "shipment", version: 1, summary: "The parcel left for the customer." },
   "shipment.delivery_failed": { subject: "shipment", version: 1, summary: "An attempt to deliver the parcel failed." },
   "shipment.delivered": { subject: "shipment", version: 1, summary: "The parcel was delivered and paid for on delivery." },
@@ -140,6 +141,7 @@ export interface EventDataMap {
   /** `at`: the time that was set, which has come. */
   "order.callback_due": { order: OrderSnapshot; at: string };
   "shipment.handed_off": ShipmentChange;
+  "shipment.tracking_updated": ShipmentChange;
   "shipment.out_for_delivery": ShipmentReport;
   "shipment.delivery_failed": FailedAttempt;
   "shipment.delivered": ShipmentReport;

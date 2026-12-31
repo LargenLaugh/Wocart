@@ -40,6 +40,7 @@ const PHONE_E164 = "+213551234567";
 
 function orderBody(overrides: Record<string, unknown> = {}) {
   return {
+    email: "amel@example.com",
     customerName: "Karim Benali",
     phone: PHONE_LOCAL,
     wilayaId: 16,

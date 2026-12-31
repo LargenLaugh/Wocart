@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import "@/test-utils/english-fixture";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -200,7 +201,7 @@ describe("the notifications", () => {
     await click(document.querySelector('input[data-event-type="shipment.delivered"]')!);
     await click(document.querySelector('input[data-event-type="order.cancelled"]')!);
     const select = document.querySelector("select")!;
-    expect(select.options[0]!.textContent).toBe("The store's language (Français)");
+    expect(select.options[0]!.textContent).toBe("The store's language (French)");
     await act(async () => {
       select.value = "ar";
       select.dispatchEvent(new Event("change", { bubbles: true }));

@@ -56,7 +56,7 @@ async function checkout(extra: Record<string, unknown> = {}, phone = "0551234567
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone, wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 2 }], ...extra }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone, wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "Rue 1", items: [{ productId: "robe", productName: "Robe", quantity: 2 }], ...extra }),
   });
   return { status: response.status, json: (await response.json()) as any };
 }

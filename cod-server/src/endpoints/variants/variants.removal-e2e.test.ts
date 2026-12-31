@@ -147,6 +147,7 @@ let phone = 0;
 function order(productId: string, variantId: string | null, variantLabel = "") {
   phone += 1;
   return call("POST", "/store/orders", {
+    email: "amel@example.com",
     customerName: "Buyer", phone: `0555${String(100000 + phone).slice(-6)}`, wilayaId: 16, communeId: "c-16-001",
     address: "x", deliveryType: "home", productId, productName: "Shirt", quantity: 1, pricePerUnit: 1,
     ...(variantId ? { variantId } : {}), ...(variantLabel ? { variantLabel } : {}),

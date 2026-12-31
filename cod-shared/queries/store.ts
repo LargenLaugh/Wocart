@@ -47,6 +47,7 @@ import {
   orders,
   orderProducts,
   orderAttribution,
+  orderAnalytics,
   shippingProfiles,
   shippingRules,
   wilayas,
@@ -141,6 +142,9 @@ export interface StoreOrderData {
    * and never re-derives them, so there is exactly one place these rules live.
    */
   customerEmail?: string;
+  sourceDomain?: string;
+  marketingOptIn?: boolean;
+  analytics?: { clientId: string; sessionId?: string };
   customFieldAnswers?: CustomFieldAnswer[];
   fbc?: string;
   fbp?: string;
@@ -286,7 +290,7 @@ export async function getStoreConfig(
     // The merchant's values for the requesting theme's settings, as saved:
     // the theme resolves them against its declaration and its defaults.
     themeSettings,
-    checkoutForm: parseCheckoutFormPolicy(store.checkoutFormJson),
+    checkoutForm: { ...parseCheckoutFormPolicy(store.checkoutFormJson), email: "required" as const },
     // Null whenever there is nothing to render — switched off, no number, or a
     // number that no longer normalises. The theme holds one rule about this
     // feature: render it, or don't. Its texts come in the served language.
@@ -1078,6 +1082,7 @@ export interface StoreOrderPlan {
   stock: DeductStockInput[];
   attribution: typeof orderAttribution.$inferInsert | null;
   checkoutSession: string | null;
+  analytics?: StoreOrderData["analytics"];
 }
 
 export type StoreOrderToPlan = StoreOrderData & {
@@ -1216,6 +1221,8 @@ export function planStoreOrder(data: StoreOrderToPlan, snapshot: CatalogSnapshot
       userAgent: data.userAgent ?? null,
       landingPageId: data.landingPageId ?? null,
       customerEmail: data.customerEmail ?? null,
+      sourceDomain: data.sourceDomain ?? null,
+      marketingOptIn: data.marketingOptIn ?? false,
       checkoutKey: data.checkoutKey ?? null,
       locale: data.locale,
       customFieldsJson: serializeCustomFieldAnswers(data.customFieldAnswers ?? []),
@@ -1224,6 +1231,7 @@ export function planStoreOrder(data: StoreOrderToPlan, snapshot: CatalogSnapshot
     stock: deductions,
     attribution,
     checkoutSession: data.checkoutSession ?? null,
+    ...(data.analytics && { analytics: data.analytics }),
   };
 }
 
@@ -1250,6 +1258,7 @@ export function writeOrderStatements(
   ];
   for (const line of input.lines ?? plan.lines) statements.push(db.insert(orderProducts).values({ ...line, createdAt: now }));
   statements.push(...(input.stock ?? []));
+  if (plan.analytics) statements.push(db.insert(orderAnalytics).values({ orderId: id, ...plan.analytics }));
   if (plan.attribution) statements.push(db.insert(orderAttribution).values(plan.attribution));
   statements.push(recordEvent(db, { type: "order.created", subjectId: id, orderId: id, occurredAt: now, ...CHECKOUT, data: { order: orderSnapshot(id) } }));
   statements.push(assignedOnCreate(db, id, now, CHECKOUT));

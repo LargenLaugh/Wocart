@@ -61,7 +61,7 @@ async function order(items: { productId: string; variantId?: string; quantity: n
   const response = await app.request("/store/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ customerName: "Amel Kaci", phone: "0662222222", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: items.map((line) => ({ ...line, productName: line.productId })) }),
+    body: JSON.stringify({ email: "amel@example.com", customerName: "Amel Kaci", phone: "0662222222", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: items.map((line) => ({ ...line, productName: line.productId })) }),
   });
   return { status: response.status, json: (await response.json()) as any };
 }

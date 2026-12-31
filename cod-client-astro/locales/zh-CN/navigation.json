@@ -10,6 +10,9 @@
     "customer_groups": "客户分组",
     "customer_tags": "客户标签",
     "delivery": "配送",
+    "delivery_carriers": "物流商管理",
+    "delivery_import": "批量导入发货",
+    "delivery_records": "发货记录",
     "delivery_drivers": "配送员",
     "delivery_companies": "物流商",
     "delivery_shipping": "运费设置",
@@ -104,13 +107,6 @@
     "sign_out": "退出登录"
   },
   "skip_to_content": "跳转到正文",
-  "language": {
-    "label": "语言",
-    "arabic": "العربية",
-    "english": "English",
-    "french": "Français",
-    "chinese": "简体中文"
-  },
   "badge": {
     "new": "新"
   },

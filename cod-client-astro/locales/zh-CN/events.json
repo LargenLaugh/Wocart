@@ -28,6 +28,7 @@
       "refunded": "已记录退款"
     },
     "shipment": {
+      "tracking_updated": "运单已更正",
       "handed_off": "已交付配送",
       "out_for_delivery": "派送中",
       "delivery_failed": "派送尝试失败",

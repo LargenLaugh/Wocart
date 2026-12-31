@@ -7,7 +7,7 @@ const SRC = join(ROOT, "src");
 const LOCALES = join(ROOT, "locales");
 
 /** Text that is the same in every language: a brand, a keyboard hint, an example. */
-const SAME_EVERYWHERE = new Set(["CodFlow", "Ctrl K", "English", "Français", "Alger", "Cloudflare Turnstile", "Français (WhatsApp)", "English (WhatsApp)"]);
+const SAME_EVERYWHERE = new Set(["CodFlow", "Ctrl K", "Alger", "Cloudflare Turnstile", "Meta ROAS", "Facebook · Reels", "Instagram · Reels", "Audience Network", "Microsoft Clarity", "Webhook URL", "API KEY", "API Token", "Meta Pixel"]);
 
 function componentFiles(directory: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -78,18 +78,17 @@ describe("text in code", () => {
 });
 
 describe("translations", () => {
-  it("never leave a sentence in French or Arabic that is still the English one", () => {
-    const untranslated: string[] = [];
-    for (const file of readdirSync(join(LOCALES, "en")).filter((name) => name.endsWith(".json"))) {
-      const en = flatten(JSON.parse(readFileSync(join(LOCALES, "en", file), "utf8")));
-      for (const lang of ["fr", "ar", "zh-CN"] as const) {
-        const other = flatten(JSON.parse(readFileSync(join(LOCALES, lang, file), "utf8")));
-        for (const [key, value] of Object.entries(en)) {
-          const words = (value.replace(/\{[^{}]*\}/g, "").match(WORDS) ?? []).length;
-          if (other[key] === value && words >= 3 && value.includes(" ") && !value.includes("@") && !SAME_EVERYWHERE.has(value)) untranslated.push(`${lang}:${file}:${key}  ${value}`);
+  it("ships Chinese interface messages with well-formed placeholders", () => {
+    const problems: string[] = [];
+    for (const file of readdirSync(join(LOCALES, "zh-CN")).filter((name) => name.endsWith(".json"))) {
+      const dict = flatten(JSON.parse(readFileSync(join(LOCALES, "zh-CN", file), "utf8")));
+      for (const [key, value] of Object.entries(dict)) {
+        const literal = value.replace(/\{\{placement\}\}|\{\w+\}/g, "").trim();
+        if (!value.trim() || /[{}\p{Script=Arabic}]/u.test(literal) || (isSentence(literal) && !SAME_EVERYWHERE.has(literal))) {
+          problems.push(`${file}:${key}  ${value}`);
         }
       }
     }
-    expect(untranslated).toEqual([]);
+    expect(problems).toEqual([]);
   });
 });

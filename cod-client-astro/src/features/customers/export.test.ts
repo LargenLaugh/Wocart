@@ -1,3 +1,4 @@
+import "@/test-utils/english-fixture";
 import { expect, it } from "vitest";
 import { makeT } from "@/i18n/core";
 import { getDict } from "@/i18n/dictionaries";

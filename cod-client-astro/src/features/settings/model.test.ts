@@ -8,6 +8,7 @@ describe("settings model", () => {
   it("exposes the categories in sidebar order", () => {
     expect(SETTINGS_CATEGORIES.map((category) => category.id)).toEqual([
       "general",
+      "domains",
       "languages",
       "seo",
       "cart",

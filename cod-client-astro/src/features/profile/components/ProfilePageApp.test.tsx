@@ -14,7 +14,7 @@ vi.mock("@/features/auth/components/RequireAuth", () => ({
   useIdentity: () => ({ role: "staff", scopes: [], user: { id: "u1", name: "Amina", email: "amina@shop.dz", language: "ar", image: null } }),
 }));
 vi.mock("@/features/team/components/MemberPhoto", () => ({ MemberPhoto: ({ onChange, image }: { onChange: (url: string) => void; image: string | null }) => <button type="button" onClick={() => onChange("new.webp")}>photo:{String(image)}</button> }));
-vi.mock("@/features/push/NotificationsCard", () => ({ NotificationsCard: () => <h2>Notifications</h2> }));
+vi.mock("@/features/push/NotificationsCard", () => ({ NotificationsCard: () => <h2>通知</h2> }));
 
 import ProfilePageApp from "./ProfilePageApp";
 
@@ -24,7 +24,6 @@ let host: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-  window.localStorage.setItem("locale", "en");
   for (const fn of [...Object.values(auth), ...Object.values(toast), renewIdentity]) fn.mockReset();
   auth.updateUser.mockResolvedValue({ error: null });
   auth.changePassword.mockResolvedValue({ error: null });
@@ -57,9 +56,11 @@ const submit = () => act(async () => host.querySelector("form")!.dispatchEvent(n
 
 describe("the profile, a section at a time", () => {
   it("opens on the account, and keeps the open section in the address", async () => {
+    window.localStorage.setItem("locale", "ar");
     await open();
-    expect(Array.from(menu().querySelectorAll("button")).map((button) => button.textContent)).toEqual(["Account", "Notifications", "Password", "Appearance"]);
-    for (const [label, address] of [["Notifications", "?section=notifications"], ["Password", "?section=password"], ["Appearance", "?section=appearance"], ["Account", ""]]) {
+    expect(host.querySelector("#profile-language")).toBeNull();
+    expect(Array.from(menu().querySelectorAll("button")).map((button) => button.textContent)).toEqual(["账户", "通知", "密码", "外观"]);
+    for (const [label, address] of [["通知", "?section=notifications"], ["密码", "?section=password"], ["外观", "?section=appearance"], ["账户", ""]]) {
       await go(label!);
       expect(headings()).toEqual([label]);
       expect(menu().querySelector('[aria-current="page"]')!.textContent).toBe(label);
@@ -70,8 +71,8 @@ describe("the profile, a section at a time", () => {
 
   it("opens the section a link names, an older link's too, which another choice then replaces", async () => {
     await open("/profile#notifications");
-    expect(headings()).toEqual(["Notifications"]);
-    await go("Account");
+    expect(headings()).toEqual(["通知"]);
+    await go("账户");
     expect(window.location.pathname + window.location.search + window.location.hash).toBe("/profile");
   });
 
@@ -79,14 +80,14 @@ describe("the profile, a section at a time", () => {
     await open();
     await type("profile-name", "Amina B ");
     await press("photo:null");
-    await go("Appearance");
-    await go("Account");
+    await go("外观");
+    await go("账户");
     expect(host.querySelector<HTMLInputElement>("#profile-name")!.value).toBe("Amina B ");
     expect(host.textContent).toContain("photo:new.webp");
     await submit();
-    expect(auth.updateUser).toHaveBeenCalledWith({ name: "Amina B", language: "ar" });
+    expect(auth.updateUser).toHaveBeenCalledWith({ name: "Amina B" });
     expect(renewIdentity).toHaveBeenCalledTimes(1);
-    expect(toast.success).toHaveBeenCalledWith("Profile saved");
+    expect(toast.success).toHaveBeenCalledWith("个人资料已保存");
   });
 
   it("says so when the account can't be saved", async () => {
@@ -111,11 +112,11 @@ describe("changing one's password", () => {
   it("asks for the current one, eight characters, and the same twice", async () => {
     await open("/profile?section=password");
     await fill("", "longenough", "longenough");
-    expect(refused()).toBe("This field is required");
+    expect(refused()).toBe("此项为必填");
     await fill("old", "short", "short");
-    expect(refused()).toContain("8 characters");
+    expect(refused()).toContain("8 个字符");
     await fill("old", "longenough", "different1");
-    expect(refused()).toBe("Passwords do not match");
+    expect(refused()).toBe("两次输入的密码不一致");
     expect(auth.changePassword).not.toHaveBeenCalled();
   });
 
@@ -123,7 +124,7 @@ describe("changing one's password", () => {
     await open("/profile?section=password");
     await fill("old", "longenough", "longenough");
     expect(auth.changePassword).toHaveBeenCalledWith({ currentPassword: "old", newPassword: "longenough", revokeOtherSessions: true });
-    expect(toast.success).toHaveBeenCalledWith("Password changed successfully");
+    expect(toast.success).toHaveBeenCalledWith("密码已修改");
     expect(Array.from(host.querySelectorAll<HTMLInputElement>('input[type="password"]')).map((input) => input.value)).toEqual(["", "", ""]);
     expect(refused()).toBeNull();
   });
@@ -132,9 +133,9 @@ describe("changing one's password", () => {
     await open("/profile?section=password");
     auth.changePassword.mockResolvedValueOnce({ error: { code: "INVALID_PASSWORD" } });
     await fill("bad", "longenough", "longenough");
-    expect(refused()).toBe("Your current password is incorrect");
+    expect(refused()).toBe("当前密码不正确");
     auth.changePassword.mockRejectedValueOnce(new Error("offline"));
     await submit();
-    expect(refused()).toBe("Your password could not be changed. Please try again.");
+    expect(refused()).toBe("无法修改密码，请重试。");
   });
 });

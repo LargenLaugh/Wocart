@@ -5,6 +5,7 @@
  * holding its permission, and the Apps page lists what the server says is
  * built into the store.
  */
+import "@/test-utils/english-fixture";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,7 +96,7 @@ describe("the sidebar of a dashboard built with an extension", () => {
     root = createRoot(host);
     window.localStorage.setItem("locale", "fr");
     await render(<FrameSidebar />, member("admin", []));
-    expect(link()?.textContent).toContain("Reports (fr)");
+    expect(link()?.textContent).toContain("Reports");
   });
 
   it("hides it from everyone while the extension is off, asks once for a page, and follows the owner's switch", async () => {

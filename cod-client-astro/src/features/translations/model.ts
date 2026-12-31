@@ -1,3 +1,4 @@
+import { storeLanguageName } from "@/i18n/store-language";
 /**
  * Translation editing — everything that isn't a fetch. What can be translated,
  * and every rule about it, lives in cod-shared/i18n/translations.ts; this file
@@ -105,5 +106,5 @@ export function pendingCount(view: TranslationView, locale: StoreLocale, keys?: 
 
 /** A language's own name and text direction, for its tab and the inputs that hold it. */
 export function languageInfo(locale: StoreLocale): { nativeName: string; direction: "rtl" | "ltr" } {
-  return STORE_LOCALE_INFO[locale];
+  return { nativeName: storeLanguageName(locale), direction: STORE_LOCALE_INFO[locale].direction };
 }

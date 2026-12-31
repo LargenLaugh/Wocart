@@ -70,8 +70,9 @@ function webhookUrl(ctx: PaymentContext, method: string): string | null {
 }
 
 /** Where the shopper comes back to: the storefront's own payment page, told which order. */
-export async function returnUrlOf(db: AppDb, storeId: string, given: string | undefined): Promise<string> {
+export async function returnUrlOf(db: AppDb, storeId: string, given: string | undefined, sourceDomain?: string | null): Promise<string> {
   if (given) return given;
+  if (sourceDomain) return `https://${sourceDomain}${storefrontPath("payment")}`;
   const store = await db.select({ domain: stores.domain }).from(stores).where(eq(stores.id, storeId)).get();
   if (!store?.domain) throw new BusinessLogicError("The storefront gave no address to come back to after paying, and the store has no domain", ERROR_CODES.REQUIRED_FIELD_MISSING, { field: "paymentReturnUrl" });
   return `https://${store.domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "")}${storefrontPath("payment")}`;
@@ -270,14 +271,17 @@ export async function paymentStatus(ctx: PaymentContext, orderId: string): Promi
 }
 
 /** Another try at paying the same order: its open page when it still has one, else a new one. */
-export async function retryPayment(ctx: PaymentContext, orderId: string, input: { locale: StoreLocale; returnUrl: string }): Promise<PaymentView | null> {
+export async function retryPayment(ctx: PaymentContext, orderId: string, input: { locale: StoreLocale; returnUrl?: string }): Promise<PaymentView | null> {
   const view = await paymentStatus(ctx, orderId);
   if (!view || view.state === "paid" || view.state === "cash" || (view.state === "waiting" && view.payUrl)) return view;
   if (view.state === "ended") throw notWaiting();
   const [setup, pending, currency] = await Promise.all([assertPayable(ctx, view.method, view.total), pendingOrder(ctx.db, orderId), storeCurrency(ctx)]);
+  if (!pending) throw notWaiting();
+  const plan = JSON.parse(pending.submissionJson) as StoreOrderPlan;
+  const returnUrl = await returnUrlOf(ctx.db, ctx.storeId, input.returnUrl, plan.row.sourceDomain);
   const again = await payAgain(ctx.db, orderId, { provider: setup.provider.key, live: setup.provider.live, currency }, iso(ctx));
-  if (!again || !pending) throw notWaiting();
-  await open(ctx, { setup, paymentId: again.paymentId, orderId, orderNumber: view.orderNumber, total: again.total, currency, customer: customerOf(JSON.parse(pending.submissionJson) as StoreOrderPlan), ...input });
+  if (!again) throw notWaiting();
+  await open(ctx, { setup, paymentId: again.paymentId, orderId, orderNumber: view.orderNumber, total: again.total, currency, customer: customerOf(plan), locale: input.locale, returnUrl });
   return currentView(ctx, orderId);
 }
 

@@ -18,6 +18,7 @@ import {
   ShipmentOperationResultSchema,
   ShipmentSchema,
 } from "@/openapi/schemas/shipments";
+import { externalRoutes } from "./external";
 import * as handlers from "./handlers";
 import {
   bulkCarrierHandoffSchema,
@@ -311,6 +312,7 @@ const router = new OpenAPIHono<AppContext>();
 router.use("/:id/*", guardShipmentId());
 
 // The bulk routes before /{id}, so "bulk" is never read as an id.
+for (const endpoint of externalRoutes) router.openapi(endpoint.route, endpoint.handler);
 router.openapi(bulkHandoffRoute.route, bulkHandoffRoute.handler);
 router.openapi(driverBulkHandoffRoute.route, driverBulkHandoffRoute.handler);
 router.openapi(getShipmentRoute.route, getShipmentRoute.handler);

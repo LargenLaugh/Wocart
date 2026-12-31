@@ -37,6 +37,7 @@ export const frOrderForm: OrderFormStrings = {
   formStopDesk: "Retrait au bureau",
   formNotesLabel: "Notes",
   formNotesPlaceholder: "Détails supplémentaires pour la livraison...",
+  formMarketingOptIn: "Recevoir les actualités et les offres par e-mail (facultatif)",
   formEmailLabel: "E-mail",
   formEmailPlaceholder: "vous@exemple.com",
   formRequiredField: "Veuillez choisir une option",

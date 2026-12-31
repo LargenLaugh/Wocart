@@ -58,6 +58,9 @@ const filled = rating ? Math.round(rating.avgRating) : 0;
 <a
   href={Astro.locals.store.href(storefrontPath("product", { handle: product.handle }))}
   data-astro-prefetch="hover"
+  data-list-item={product.id}
+  data-item-price={basePrice}
+  data-item-name={product.name}
   class:list={["product-card", isOutOfStock && "is-sold-out"]}
   aria-label={cardStatus ? message(copy, "ariaProductCardAction", { card: cardLabel, action: cardStatus }, locale) : cardLabel}
 >

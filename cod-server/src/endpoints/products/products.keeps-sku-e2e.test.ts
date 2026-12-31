@@ -46,7 +46,7 @@ const edit = (id: string, body: Record<string, unknown>) => request(`/api/produc
 const order = (productId: string) =>
   request("/store/orders", {
     method: "POST",
-    body: { customerName: "Amel Kaci", phone: "0662222222", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: [{ productId, productName: productId, quantity: 1 }] },
+    body: { email: "amel@example.com", customerName: "Amel Kaci", phone: "0662222222", wilayaId: 16, communeId: "c-16-001", deliveryType: "home", address: "12 Rue Didouche", items: [{ productId, productName: productId, quantity: 1 }] },
   });
 const productRow = (id: string) => harness.db.select({ hasVariants: schema.products.hasVariants, sku: schema.products.sku }).from(schema.products).where(eq(schema.products.id, id)).get();
 

@@ -1,6 +1,7 @@
 import { defineConfig, envField, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
+import { storefrontTrackingLink } from "./scripts/storefront-tracking.mjs";
 import { storefrontCurrency } from "./scripts/storefront-currency.mjs";
 import { PAGES_CACHE_TAG } from "@wocart/storefront/server";
 import themeFonts from "./src/theme/fonts.json" with { type: "json" };
@@ -158,7 +159,7 @@ export default defineConfig({
   ],
   vite: {
     cacheDir: devServer ? "node_modules/.vite-dev" : undefined,
-    plugins: [storefrontCurrency(), tailwindcss()],
+    plugins: [storefrontTrackingLink(), storefrontCurrency(), tailwindcss()],
     optimizeDeps: { exclude: ["@wocart/storefront"] },
     environments: {
       ssr: {

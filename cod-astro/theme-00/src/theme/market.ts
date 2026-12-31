@@ -1,6 +1,7 @@
 import { message } from "./content/messages";
 import type { StoreFrontContent } from "./content/types";
 
+export const REVOKE_ANALYTICS_PATH = "/api/analytics/revoke";
 export const GEO_PATH = "/api/geo/reverse";
 export const INTERNATIONAL_MARKETS = ["HU", "PL", "NL", "DK", "US"] as const;
 
