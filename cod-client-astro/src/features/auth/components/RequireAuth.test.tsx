@@ -8,9 +8,14 @@ const session = vi.hoisted(() => {
   return { fetchIdentity: vi.fn(), knownIdentity: vi.fn(), watchIdentity: vi.fn(() => () => undefined), SessionUnavailableError };
 });
 vi.mock("@/lib/session", () => session);
+vi.mock("@/features/settings/api", () => ({
+  getStoreSummary: vi.fn(async () => ({ name: "Test", domain: null, logo: null, lang: "en", currency: "HUF", currencySymbol: "Ft" })),
+}));
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { RequireAuth, useIdentity } from "./RequireAuth";
+import { useT } from "@/i18n/react";
+import { getStoreSummary } from "@/features/settings/api";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 
 function Who() {
@@ -58,6 +63,20 @@ const gate = () => document.querySelector<HTMLElement>('[data-auth-gate="require
 const retryButton = () => Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Retry");
 
 describe("the sign-in gate", () => {
+  it("initialises the store currency on a direct visit without a sidebar or session cache", async () => {
+    sessionStorage.removeItem("codflow:store-summary");
+    session.fetchIdentity.mockResolvedValue(identity);
+    function TierPrice() {
+      const t = useT("offers");
+      return <p>{t("form.tier_price_label")}</p>;
+    }
+    await act(async () => {
+      root.render(<RequireAuth><TierPrice /></RequireAuth>);
+    });
+    expect(host.textContent).toBe("Price for that many (Ft)");
+    expect(getStoreSummary).toHaveBeenCalledTimes(1);
+  });
+
   it("sends a visitor with no session to sign in", async () => {
     session.fetchIdentity.mockResolvedValue(null);
     await mount();

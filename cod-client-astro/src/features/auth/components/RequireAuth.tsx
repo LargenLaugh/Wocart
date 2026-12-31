@@ -4,6 +4,7 @@ import { resolveGate, signInRedirect, type GateState, type Identity } from "@/li
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { Alert, Button } from "@/components/ui";
 import { useT } from "@/i18n/react";
+import { readStoreSummary } from "@/features/settings/store-summary";
 import { revealGate, hideGateSpinner } from "@/lib/reveal";
 
 const IdentityContext = createContext<Identity | null>(null);
@@ -62,9 +63,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
+    const firstVisit = knownIdentity() === undefined;
     if (check > 0) setState("pending");
     fetchIdentity().then(
-      (id) => {
+      async (id) => {
+        if (!alive) return;
+        if (id && firstVisit) await readStoreSummary().catch(() => undefined);
         if (!alive) return;
         setIdentity(id ?? null);
         setState(resolveGate(id));
